@@ -16,6 +16,8 @@ import { eventForDay, eventsOfMonth, otdPath, fmtHDay, whatsappHref } from '../l
 
 // --- Request-time SSR + fresh CDN cache (fixes stale build-time date) ---
 export const prerender = false;
+import { getCollection } from 'astro:content';
+const ARTICLES = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order).slice(0, 5);
 // Keep the edge copy fresh: expires at the next Riyadh midnight, capped to 1h,
 // so the server-rendered date can never sit a day behind.
 const _tParts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Riyadh', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date());
@@ -299,6 +301,16 @@ const jsonLd = JSON.stringify([
         <a href="/about/" style="margin-top:18px;display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:11px;background:var(--accent);color:var(--accent-contrast);font-weight:700;font-size:14px;text-decoration:none">اقرأ الدليل الكامل
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
         </a>
+      </section>
+
+      <!-- Original articles (/articles/) -->
+      <section class="card section-card" style="order:9">
+        <h2 class="section-h2">مقالات عن التقويم الهجري</h2>
+        <p class="section-p">شروح أصلية بمصادرها لما يُسأل عنه كل عام:</p>
+        <ul style="margin:12px 0 0;padding-inline-start:22px;line-height:2;font-size:15px">
+          {ARTICLES.map(a => <li><a href={`/articles/${a.slug}/`} style="color:var(--accent);text-decoration:none">{a.data.title}</a></li>)}
+        </ul>
+        <a href="/articles/" style="margin-top:14px;display:inline-block;color:var(--accent);font-weight:700;font-size:14px;text-decoration:none">كل المقالات ←</a>
       </section>
     </main>
 
