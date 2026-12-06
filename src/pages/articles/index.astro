@@ -1,0 +1,80 @@
+---
+// /articles/ — hub of the original Arabic articles about the Hijri calendar.
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'ar'));
+
+const canonical = 'https://islamicdates.org/articles/';
+const title = 'مقالات عن التقويم الهجري: الرؤية والحساب، أم القرى، التحويل، وتاريخ التقويم';
+const description = 'مقالات أصلية مكتوبة بالعربية تشرح التقويم الهجري بوضوح: كيف يبدأ الشهر، ما تقويم أم القرى، لماذا تختلف الدول في رمضان والعيد، وكيف تحوّل التواريخ يدوياً — بمصادر مذكورة.';
+
+const fmtDate = (iso: string) => new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso));
+
+const jsonLd = JSON.stringify([
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'مقالات عن التقويم الهجري', url: canonical, inLanguage: 'ar', description,
+    isPartOf: { '@type': 'WebSite', name: 'التقويم الهجري', url: 'https://islamicdates.org/' },
+    hasPart: posts.map(p => ({ '@type': 'Article', headline: p.data.title, url: `https://islamicdates.org/articles/${p.slug}/`, datePublished: p.data.date })) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: 'https://islamicdates.org/' },
+    { '@type': 'ListItem', position: 2, name: 'مقالات', item: canonical },
+  ] },
+]);
+---
+<Layout title={title} description={description} canonical={canonical} lang="ar" jsonLd={jsonLd} arPath="/articles/" altLangs={false}>
+  <header class="site-header">
+    <div class="header-start">
+      <a href="/" class="logo" aria-label="الانتقال إلى الصفحة الرئيسية">
+        <div class="logo-icon">☾</div>
+        <div>
+          <div class="brand">التقويم الهجري</div>
+          <div class="tagline">مقالات</div>
+        </div>
+      </a>
+      <a href="/" class="home-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        <span>الرئيسية</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main>
+      <section class="card section-card">
+        <h1 class="section-h2" style="font-size:25px">مقالات عن التقويم الهجري</h1>
+        <p class="section-p" style="margin-top:8px">مقالات أصلية نكتبها لشرح ما يسأل عنه زوار الموقع كل عام: كيف يبدأ الشهر الهجري، وما الفرق بين الرؤية والحساب، وما تقويم أم القرى، ولماذا تختلف الدول في رمضان والعيد، وكيف تحوّل التواريخ بنفسك. نذكر في آخر كل مقال مصادره، ونعرض الآراء الفقهية منسوبة إلى أصحابها دون ترجيح. وجدت خطأً؟ راسلنا عبر <a href="/contact/">صفحة الاتصال</a> وسنصحّحه ونذكر ذلك في المقال.</p>
+      </section>
+
+      <div class="art-list">
+        {posts.map(p => (
+          <a class="card art-item" href={`/articles/${p.slug}/`}>
+            <h2>{p.data.title}</h2>
+            <p>{p.data.description}</p>
+            <div class="art-meta">{p.data.author} · {fmtDate(p.data.updated ?? p.data.date)}</div>
+          </a>
+        ))}
+      </div>
+    </main>
+
+    <aside>
+      <div class="card" style="padding:18px 20px">
+        <h3 style="margin:0 0 12px;font-size:15.5px;font-weight:700">أدوات ذات صلة</h3>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:14.5px">
+          <a href="/" style="color:var(--accent);text-decoration:none">التقويم الهجري وتاريخ اليوم</a>
+          <a href="/#converter" style="color:var(--accent);text-decoration:none">محوّل التاريخ الهجري والميلادي</a>
+          <a href="/historical-date-converter/" style="color:var(--accent);text-decoration:none">محوّل التواريخ التاريخية</a>
+          <a href="/about/" style="color:var(--accent);text-decoration:none">دليل التقويم الهجري والأسئلة الشائعة</a>
+          <a href="/about-us/" style="color:var(--accent);text-decoration:none">من نحن والمنهجية</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</Layout>
+
+<style>
+  .art-list { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+  .art-item { display: block; padding: 20px 22px; text-decoration: none; color: inherit; }
+  .art-item h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--text); }
+  .art-item p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.8; }
+  .art-meta { margin-top: 10px; font-size: 13px; color: var(--muted); opacity: .85; }
+</style>

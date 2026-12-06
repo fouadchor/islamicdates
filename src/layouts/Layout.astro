@@ -147,6 +147,10 @@ const _lblPrint = pick(lang, 'تقويم هجري للطباعة', 'Printable ca
 const _lblWidget = pick(lang, 'ويدجت لموقعك', 'Widget for your site', 'آپ کی سائٹ کے لیے ویجٹ');
 const _lblPrivacy = pick(lang, 'سياسة الخصوصية', 'Privacy Policy', 'رازداری پالیسی');
 const _lblContact = pick(lang, 'اتصل بنا', 'Contact', 'رابطہ');
+const _navTerms = pick(lang, '/terms/', '/en/terms/', '/ur/terms/');
+const _lblTerms = pick(lang, 'شروط الاستخدام', 'Terms of Use', 'استعمال کی شرائط');
+const _navArticles = pick(lang, '/articles/', '/articles/', '/articles/');
+const _lblArticles = pick(lang, 'مقالات عن التقويم الهجري', 'Articles (Arabic)', 'مضامین (عربی)');
 const _fLangLabel = (c: Lang) => c === 'ar' ? 'العربية' : c === 'en' ? 'English' : 'اردو';
 const _footYear = new Date().getUTCFullYear();
 const _footNow = Date.now();
@@ -945,6 +949,7 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
             <li><a href={_navHome + '#occasions'}>{_labels.occ}</a></li>
             <li><a href={_navOtd}>{_lblOtd}</a></li>
             <li><a href={_navAbout}>{_labels.guide}</a></li>
+            <li><a href={_navArticles}>{_lblArticles}</a></li>
             <li><a href={_navAboutUs}>{_lblAboutUs}</a></li>
           </ul>
         </nav>
@@ -982,7 +987,9 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
         <nav class="sm-legal" aria-label={pick(lang, 'روابط قانونية', 'Legal', 'قانونی روابط')}>
           <a href={_navAboutUs}>{_lblAboutUs}</a>
           <a href={_navPrivacy}>{_lblPrivacy}</a>
+          <a href={_navTerms}>{_lblTerms}</a>
           <a href={_navContact}>{_lblContact}</a>
+          <a href="#" id="fc-revoke" hidden>{pick(lang, 'إعدادات الخصوصية والإعلانات', 'Privacy & ad settings', 'رازداری و اشتہارات کی ترتیبات')}</a>
         </nav>
       </div>
     </div>
@@ -992,6 +999,17 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
   </button>
   <script is:inline>
     (function () {
+      // The EU/UK consent message (AdSense Privacy & messaging) exposes a
+      // revocation API; surface the footer link only when it is present.
+      var rv = document.getElementById('fc-revoke');
+      if (rv) {
+        window.googlefc = window.googlefc || {};
+        window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+        window.googlefc.callbackQueue.push({ CONSENT_DATA_READY: function () {
+          rv.hidden = false;
+          rv.addEventListener('click', function (e) { e.preventDefault(); window.googlefc.showRevocationMessage(); });
+        } });
+      }
       // Two toggles exist: one in the bar (wide) and one in the More menu (mobile).
       Array.prototype.forEach.call(document.querySelectorAll('.theme-toggle'), function (tog) {
         tog.addEventListener('click', function () {

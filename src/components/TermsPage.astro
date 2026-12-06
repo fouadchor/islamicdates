@@ -1,0 +1,144 @@
+---
+// Terms of use — trilingual. One component, three thin pages (/terms/, /en/terms/, /ur/terms/).
+import Layout from '../layouts/Layout.astro';
+import { type Lang, pick } from '../lib/data';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const path = pick(lang, '/terms/', '/en/terms/', '/ur/terms/');
+const canonical = `https://islamicdates.org${path}`;
+const privacyHref = pick(lang, '/privacy/', '/en/privacy/', '/ur/privacy/');
+const aboutUsHref = pick(lang, '/about-us/', '/en/about-us/', '/ur/about-us/');
+const contactHref = pick(lang, '/contact/', '/en/contact/', '/ur/contact/');
+const homeHref = pick(lang, '/', '/en/', '/ur/');
+
+const title = pick(lang, 'شروط الاستخدام | التقويم الهجري', 'Terms of Use | Hijri Calendar', 'استعمال کی شرائط | ہجری کیلنڈر');
+const description = pick(lang,
+  'شروط استخدام موقع islamicdates.org: طبيعة الخدمة، حدود الاعتماد على التواريخ ومواقيت الصلاة، حقوق المحتوى، وميزتا الختمة و«ادعوا لـ…».',
+  'Terms of use for islamicdates.org: what the service is, how far to rely on dates and prayer times, content rights, and the khatma and “pray for” features.',
+  'islamicdates.org کے استعمال کی شرائط: سروس کی نوعیت، تاریخوں اور نماز کے اوقات پر انحصار کی حد، مواد کے حقوق، اور ختمہ و «دعا کریں» کی سہولتیں۔');
+
+type Sec = { h: string; ps: string[] };
+const secs: Sec[] = pick<Sec[]>(lang,
+  [
+    { h: 'القبول بالشروط', ps: [
+      'باستخدامك موقع islamicdates.org («الموقع») فإنك توافق على هذه الشروط وعلى سياسة الخصوصية. إن لم توافق عليها فيرجى عدم استخدام الموقع. يُشغّل الموقعَ فريقُ «التقويم الهجري»، وهو أحد مشاريع شركة ICTSPS L.L.C.',
+    ] },
+    { h: 'طبيعة الخدمة', ps: [
+      'يقدّم الموقع مجاناً تقويماً هجرياً وميلادياً، ومحوّل تواريخ، ومواقيت صلاة، واتجاه القبلة، وحاسبة زكاة، وأدعية، وختمة قرآن جماعية، وصفحات دعاء مشتركة، ومواد معرفية عن التقويم الهجري. يجوز لنا تعديل أي ميزة أو إيقافها في أي وقت دون إشعار مسبق.',
+    ] },
+    { h: 'حدود الاعتماد على التواريخ والمواقيت', ps: [
+      'تُحسب التواريخ الهجرية في الموقع وفق تقويم أم القرى الحسابي، وقد تختلف بداية الشهر الفعلية في بلدك بيوم أو يومين تبعاً لإعلان الجهة الرسمية المعتمدة فيه (رؤية الهلال). لذلك فإن مواعيد رمضان والعيدين والحج وسائر المناسبات الواردة في الموقع تقديرية، والمرجع في الاعتماد الشرعي والرسمي هو إعلان الجهات المختصة في كل بلد.',
+      'مواقيت الصلاة محسوبة فلكياً بطرق حساب موثّقة في صفحة المنهجية، وقد تختلف عن تقاويم المساجد المحلية ببضع دقائق. يُنصح بالرجوع إلى التقويم الرسمي المعتمد في بلدك، خاصةً في صلاتي الفجر والعشاء.',
+      'ليس الموقع جهةَ إفتاء، وما يُنشر فيه من آراء فقهية إنما يُنسب إلى أصحابه ولا يُعدّ فتوى. حاسبة الزكاة أداة مساعدة فحسب، وقيمة النصاب تتغير تبعاً لسعر الذهب والفضة.',
+    ] },
+    { h: 'الختمة الجماعية وصفحات «ادعوا لـ…»', ps: [
+      'من ينشئ ختمة أو صفحة دعاء يتحمل مسؤولية ما يُدخله فيها من أسماء ونصوص. يُمنع إدخال محتوى مسيء أو مضلِّل أو ينتهك حقوق الآخرين أو خصوصيتهم. يحق لنا حذف أي ختمة أو صفحة تخالف ذلك دون إشعار.',
+      'الروابط التي يُنشئها الموقع لهذه الصفحات علنية لمن يملك الرابط، فلا تدخل فيها بيانات لا ترغب في ظهورها لغيرك.',
+    ] },
+    { h: 'حقوق المحتوى', ps: [
+      'المقالات والشروح والتصميم والشعار ملكٌ للموقع ما لم يُذكر خلاف ذلك. يجوز الاقتباس القصير مع ذكر المصدر ووضع رابط إليه، ولا يجوز نسخ صفحات كاملة أو إعادة نشرها. الأحاديث والنصوص الشرعية والبيانات التقويمية ليست محلّ ملكية، وقد وُثّقت مصادرها في صفحة المنهجية.',
+      'أداة «الويدجت» وكود التضمين متاحان للاستخدام على أي موقع بشرط الإبقاء على الرابط إلى islamicdates.org.',
+    ] },
+    { h: 'الإعلانات والروابط الخارجية', ps: [
+      'قد يعرض الموقع إعلانات من Google AdSense أو شركاء آخرين، ولسنا مسؤولين عن محتوى الإعلانات أو المواقع التي تؤدي إليها. الروابط الخارجية مقدَّمة للفائدة، ولا تعني موافقتنا على كل ما فيها.',
+    ] },
+    { h: 'إخلاء المسؤولية', ps: [
+      'يُقدَّم الموقع «كما هو» دون أي ضمان بخلوّه من الأخطاء أو انقطاع الخدمة. نبذل جهدنا في الدقة والمراجعة، ونرحّب بالإبلاغ عن أي خطأ عبر صفحة الاتصال، لكننا لا نتحمل مسؤولية أي ضرر ينشأ عن الاعتماد على ما في الموقع.',
+    ] },
+    { h: 'تعديل الشروط والتواصل', ps: [
+      'قد نحدّث هذه الشروط من وقت لآخر، ويظهر تاريخ آخر تحديث أعلى الصفحة. استمرارك في استخدام الموقع بعد التحديث يعني قبولك به. للاستفسار: contact@islamicdates.org.',
+    ] },
+  ],
+  [
+    { h: 'Acceptance of these terms', ps: [
+      'By using islamicdates.org (“the site”) you agree to these terms and to our privacy policy. If you do not agree, please do not use the site. The site is run by the Hijri Calendar team and is a project of ICTSPS L.L.C.',
+    ] },
+    { h: 'What the service is', ps: [
+      'The site offers, free of charge, a Hijri and Gregorian calendar, a date converter, prayer times, Qibla direction, a zakat calculator, supplications, a group Quran khatma, shared prayer pages, and reference articles about the Hijri calendar. We may change or discontinue any feature at any time without notice.',
+    ] },
+    { h: 'How far to rely on dates and prayer times', ps: [
+      'Hijri dates on the site follow the calculated Umm al-Qura calendar. The actual start of a month in your country may differ by a day or two, depending on the official moon-sighting announcement there. Dates of Ramadan, the two Eids, Hajj and other occasions are therefore estimates; the binding reference is the announcement of the competent authority in each country.',
+      'Prayer times are calculated astronomically using the methods documented on our methodology page and may differ from local mosque timetables by a few minutes. Please check the official timetable adopted in your country, especially for Fajr and Isha.',
+      'The site is not a fatwa authority. Any juristic opinions it quotes are attributed to their sources and are not rulings. The zakat calculator is an aid only; the nisab changes with the price of gold and silver.',
+    ] },
+    { h: 'Group khatma and “pray for” pages', ps: [
+      'Whoever creates a khatma or a prayer page is responsible for the names and text entered. Offensive or misleading content, or content that violates the rights or privacy of others, is not allowed, and we may remove any such page without notice.',
+      'The links the site generates for these pages are public to anyone who has the link, so do not enter information you would not want others to see.',
+    ] },
+    { h: 'Content rights', ps: [
+      'Articles, explanations, design and logo belong to the site unless stated otherwise. Short quotations with attribution and a link are welcome; copying or republishing whole pages is not. Hadith, scriptural texts and calendar data are not proprietary, and their sources are documented on the methodology page.',
+      'The widget and embed code may be used on any website provided the link to islamicdates.org is kept.',
+    ] },
+    { h: 'Advertising and external links', ps: [
+      'The site may show ads from Google AdSense or other partners. We are not responsible for the content of ads or of the sites they lead to. External links are provided for convenience and do not imply endorsement.',
+    ] },
+    { h: 'Disclaimer', ps: [
+      'The site is provided “as is”, with no warranty that it is free of errors or interruptions. We work carefully and review our content, and we welcome error reports through the contact page, but we accept no liability for loss arising from reliance on the site.',
+    ] },
+    { h: 'Changes and contact', ps: [
+      'We may update these terms from time to time; the date of the last update is shown at the top of the page. Continuing to use the site after an update means you accept it. Questions: contact@islamicdates.org.',
+    ] },
+  ],
+  [
+    { h: 'شرائط کی قبولیت', ps: [
+      'islamicdates.org («سائٹ») استعمال کرکے آپ ان شرائط اور ہماری رازداری پالیسی سے اتفاق کرتے ہیں۔ اگر آپ متفق نہیں تو براہِ کرم سائٹ استعمال نہ کریں۔ سائٹ کو ہجری کیلنڈر ٹیم چلاتی ہے اور یہ ICTSPS L.L.C کا ایک منصوبہ ہے۔',
+    ] },
+    { h: 'سروس کی نوعیت', ps: [
+      'سائٹ مفت فراہم کرتی ہے: ہجری و عیسوی کیلنڈر، تاریخ کنورٹر، نماز کے اوقات، قبلہ کا رخ، زکوٰۃ کیلکولیٹر، دعائیں، اجتماعی ختمِ قرآن، مشترکہ دعا کے صفحات، اور ہجری تقویم کے بارے میں معلوماتی مضامین۔ ہم کسی بھی سہولت کو بغیر پیشگی اطلاع کے بدل یا بند کر سکتے ہیں۔',
+    ] },
+    { h: 'تاریخوں اور اوقات پر انحصار کی حد', ps: [
+      'سائٹ پر ہجری تاریخیں حسابی اُمّ القریٰ تقویم کے مطابق ہیں۔ آپ کے ملک میں مہینے کا اصل آغاز، وہاں کے سرکاری رویتِ ہلال کے اعلان کے مطابق، ایک دو دن مختلف ہو سکتا ہے۔ اس لیے رمضان، عیدین، حج اور دیگر مواقع کی تاریخیں تخمینی ہیں؛ معتبر حوالہ ہر ملک کے مجاز ادارے کا اعلان ہے۔',
+      'نماز کے اوقات فلکیاتی حساب سے، طریقۂ کار کے صفحے پر درج طریقوں کے مطابق نکالے گئے ہیں اور مقامی مساجد کے نقشوں سے چند منٹ مختلف ہو سکتے ہیں۔ خاص طور پر فجر اور عشاء کے لیے اپنے ملک کے سرکاری نقشے سے رجوع کریں۔',
+      'سائٹ دارالافتاء نہیں ہے۔ جو فقہی آراء نقل کی جاتی ہیں وہ اپنے قائلین سے منسوب ہیں اور فتویٰ نہیں۔ زکوٰۃ کیلکولیٹر محض معاون ہے؛ نصاب سونے چاندی کی قیمت کے ساتھ بدلتا ہے۔',
+    ] },
+    { h: 'اجتماعی ختمہ اور «دعا کریں» کے صفحات', ps: [
+      'جو شخص ختمہ یا دعا کا صفحہ بناتا ہے وہ اس میں درج ناموں اور متن کا ذمہ دار ہے۔ توہین آمیز، گمراہ کن، یا دوسروں کے حقوق اور رازداری کے خلاف مواد ممنوع ہے اور ایسا صفحہ بغیر اطلاع حذف کیا جا سکتا ہے۔',
+      'ان صفحات کے لنک ہر اس شخص کے لیے کھلے ہیں جس کے پاس لنک ہو، اس لیے ایسی معلومات درج نہ کریں جو آپ دوسروں کو نہ دکھانا چاہیں۔',
+    ] },
+    { h: 'مواد کے حقوق', ps: [
+      'مضامین، تشریحات، ڈیزائن اور لوگو سائٹ کی ملکیت ہیں الا یہ کہ کچھ اور بتایا جائے۔ حوالے اور لنک کے ساتھ مختصر اقتباس جائز ہے؛ پورے صفحات کی نقل یا دوبارہ اشاعت جائز نہیں۔ احادیث، شرعی نصوص اور تقویمی ڈیٹا کسی کی ملکیت نہیں، اور ان کے ماخذ طریقۂ کار کے صفحے پر درج ہیں۔',
+      'ویجٹ اور ایمبیڈ کوڈ کسی بھی ویب سائٹ پر استعمال ہو سکتا ہے بشرطیکہ islamicdates.org کا لنک برقرار رکھا جائے۔',
+    ] },
+    { h: 'اشتہارات اور بیرونی لنک', ps: [
+      'سائٹ پر Google AdSense یا دیگر شراکت داروں کے اشتہارات دکھائے جا سکتے ہیں۔ اشتہارات یا ان سے جڑی سائٹس کے مواد کی ذمہ داری ہم پر نہیں۔ بیرونی لنک سہولت کے لیے ہیں اور ان کی تائید کا مطلب نہیں۔',
+    ] },
+    { h: 'دست برداری', ps: [
+      'سائٹ «جیسی ہے» فراہم کی جاتی ہے، غلطیوں یا تعطل سے پاک ہونے کی کوئی ضمانت نہیں۔ ہم درستی اور نظرثانی کی پوری کوشش کرتے ہیں اور رابطہ صفحے کے ذریعے غلطی کی اطلاع کا خیرمقدم کرتے ہیں، مگر سائٹ پر انحصار سے ہونے والے کسی نقصان کی ذمہ داری قبول نہیں کرتے۔',
+    ] },
+    { h: 'ترمیم اور رابطہ', ps: [
+      'ہم وقتاً فوقتاً ان شرائط کو اپ ڈیٹ کر سکتے ہیں؛ آخری اپ ڈیٹ کی تاریخ صفحے کے اوپر درج ہے۔ اپ ڈیٹ کے بعد سائٹ کا استعمال جاری رکھنا اس کی قبولیت ہے۔ سوالات: contact@islamicdates.org۔',
+    ] },
+  ]);
+
+const t = {
+  h1: pick(lang, 'شروط الاستخدام', 'Terms of Use', 'استعمال کی شرائط'),
+  updated: pick(lang, 'آخر تحديث: 6 ديسمبر 2026', 'Last updated: 6 December 2026', 'آخری تازہ کاری: 6 دسمبر 2026'),
+  privacy: pick(lang, 'سياسة الخصوصية', 'Privacy policy', 'رازداری پالیسی'),
+  aboutUs: pick(lang, 'من نحن والمنهجية', 'About us & methodology', 'ہمارے بارے میں'),
+  contact: pick(lang, 'اتصل بنا', 'Contact', 'رابطہ'),
+  back: pick(lang, '← العودة للرئيسية', '← Back to home', '← ہوم پیج پر واپس'),
+};
+---
+<Layout title={title} description={description} canonical={canonical} lang={lang}
+  arPath="/terms/" enPath="/en/terms/" urPath="/ur/terms/">
+  <div style="max-width:780px;margin:40px auto;padding:0 20px;font-family:inherit;line-height:1.8;color:var(--text)">
+    <h1 style="font-size:28px;font-weight:800;margin-bottom:8px">{t.h1}</h1>
+    <p style="color:var(--muted);margin-bottom:32px">{t.updated}</p>
+
+    {secs.map(s => (
+      <section>
+        <h2 style="font-size:18px;font-weight:700;margin:28px 0 10px">{s.h}</h2>
+        {s.ps.map(p => <p style="margin:0 0 12px">{p}</p>)}
+      </section>
+    ))}
+
+    <p style="margin-top:36px;display:flex;gap:16px;flex-wrap:wrap">
+      <a href={privacyHref} style="color:var(--accent)">{t.privacy}</a>
+      <a href={aboutUsHref} style="color:var(--accent)">{t.aboutUs}</a>
+      <a href={contactHref} style="color:var(--accent)">{t.contact}</a>
+    </p>
+    <p style="margin-top:20px"><a href={homeHref} style="color:var(--accent)">{t.back}</a></p>
+  </div>
+</Layout>
