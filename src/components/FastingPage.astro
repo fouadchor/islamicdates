@@ -280,6 +280,8 @@ const ashuraLink = (d: Date) => occBasePath('ashura', d.getUTCFullYear(), lang);
           <a href={prayerHref} style="color:var(--accent);text-decoration:none">{t.relPrayer}</a>
           <a href={duaHref} style="color:var(--accent);text-decoration:none">{t.relDua}</a>
           <a href={printableHref} style="color:var(--accent);text-decoration:none">{t.relPrint}</a>
+          {lang === 'ar' && <a href="/articles/sunnah-fasts-ashura-arafah-shawwal/" style="color:var(--accent);text-decoration:none">مقال: صيام عاشوراء وعرفة والست من شوال</a>}
+          {lang === 'ar' && <a href="/articles/hijri-year-354-days/" style="color:var(--accent);text-decoration:none">مقال: لماذا تدور المناسبات عبر الفصول</a>}
         </div>
       </div>
     </aside>
