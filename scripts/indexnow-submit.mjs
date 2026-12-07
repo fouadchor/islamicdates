@@ -73,6 +73,11 @@ async function sitemapUrls() {
   const children = locs(index);
   const urls = new Set();
   for (const child of children) for (const u of locs(await get(child))) urls.add(u);
+  // Pages kept out of Google only (googlebot noindex) live in a separate,
+  // Bing-only sitemap that robots.txt does not reference. IndexNow reaches Bing
+  // and its partners, never Google, so they belong in what we send.
+  try { for (const u of locs(await get(`${ORIGIN}/sitemap-bing.xml`))) urls.add(u); }
+  catch (e) { console.warn(`sitemap-bing.xml not read: ${e.message}`); }
   return urls;
 }
 
