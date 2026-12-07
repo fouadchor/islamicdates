@@ -7,9 +7,11 @@ import { monthIsIndexable, yearIsIndexable, H_MON_SLUG } from './src/lib/months.
 import { occIsIndexable, OCCASIONS } from './src/lib/occasions.ts';
 import { imsakCityIsIndexable } from './src/lib/imsakiyah.ts';
 
-// Pages outside their indexable window ship with <meta robots="noindex">. Listing
-// them in the sitemap too would trip "Submitted URL marked noindex" in Search
-// Console — and, worse, keep asking Google to re-crawl URLs it has already
+// Pages outside their indexable window ship with a Google-only noindex
+// (<meta name="googlebot" content="noindex">; Bing still indexes them and finds
+// them through the separate, Bing-only sitemap-bing.xml written after the build).
+// Listing them in this sitemap too would trip "Submitted URL marked noindex" in
+// Search Console — and, worse, keep asking Google to re-crawl URLs it has already
 // declined — so the same predicates that drive the meta tag also gate the
 // sitemap. One source of truth per page family, imported from src/lib.
 const CONV_RE  = /\/convert\/([0-9]+-[0-9]+-[0-9]+)\/?$/;

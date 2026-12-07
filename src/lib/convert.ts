@@ -37,8 +37,9 @@ export function convYears(): number[] {
 // and in both cases only within CONV_INDEX_SPAN Hijri years of today, since
 // nobody searches the Gregorian equivalent of a date six years out.
 //
-// Everything else ships <meta robots="noindex,follow"> and is filtered out of the
-// sitemap (see astro.config.mjs). Widen CONV_INDEX_SPAN or relax the day test here
+// Everything else ships a Google-only noindex (<meta name="googlebot">, Bing still
+// indexes it) and is filtered out of the main sitemap; it is listed in the
+// Bing-only sitemap-bing.xml instead (see astro.config.mjs). Widen CONV_INDEX_SPAN or relax the day test here
 // if Search Console later shows converter pages earning clicks rather than bare
 // impressions — that is the signal this trade is tuned against.
 export const CONV_INDEX_SPAN = 1;

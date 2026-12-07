@@ -38,6 +38,8 @@ interface Props {
   altLangs?: boolean;
   /** Keep the page out of the index while still passing link equity. */
   noindex?: boolean;
+  /** Keep the page out of Google only (Bing and the IndexNow engines still index it). */
+  googleNoindex?: boolean;
   /** Absolute URL of a page-specific link-preview image (1200×630). Defaults to the site card. */
   ogImage?: string;
   /** Alt text for ogImage. */
@@ -49,7 +51,7 @@ interface Props {
    */
   quiet?: boolean;
 }
-const { title, description, canonical, lang, jsonLd, arPath = '/', enPath = '/en/', urPath = '/ur/', altLangs = true, noindex = false,
+const { title, description, canonical, lang, jsonLd, arPath = '/', enPath = '/en/', urPath = '/ur/', altLangs = true, noindex = false, googleNoindex = false,
         ogImage = 'https://islamicdates.org/og-image.png', ogImageAlt, quiet = false } = Astro.props;
 const dir = lang === 'en' ? 'ltr' : 'rtl';
 const ogLocale = pick(lang, 'ar_AR', 'en_US', 'ur_PK');
@@ -199,6 +201,11 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
   <meta http-equiv="content-language" content={lang} />
   <meta name="description" content={description} />
   <meta name="robots" content={`${noindex ? 'noindex' : 'index'}, follow, max-image-preview:large`} />
+  {/* Google-only noindex: Google applies the stricter of `robots` and `googlebot`;
+      Bing ignores `googlebot` and follows `robots`. Used for the templated page
+      families outside their window — Google judges the whole domain by them,
+      while Bing ranks them and sends the site's real search traffic. */}
+  {googleNoindex && !noindex && <meta name="googlebot" content="noindex, follow" />}
   <meta name="theme-color" content="#0d9488" />
   <link rel="canonical" href={canonical} />
   {altLangs && langs.map(l => <link rel="alternate" hreflang={l.code} href={`${base}${l.path}`} />)}

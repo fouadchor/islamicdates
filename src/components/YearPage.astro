@@ -162,7 +162,7 @@ const dotFor = (hm: number, hd: number) =>
 ---
 <Layout title={title} description={description} canonical={canonical} lang={lang} jsonLd={jsonLd}
   arPath={yearBasePath(hy, 'ar')} enPath={yearBasePath(hy, 'en')} urPath={yearBasePath(hy, 'ur')}
-  noindex={!yearIsIndexable(hy)}>
+  googleNoindex={!yearIsIndexable(hy)}>
   <header class="site-header">
     <div class="header-start">
       <a href={homeHref} class="logo" aria-label={t.homeAria}>

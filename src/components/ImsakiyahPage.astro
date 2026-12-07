@@ -134,7 +134,7 @@ const shareText = pick(lang,
   arPath={imsakCityPath(country.slug, city.slug, 'ar')}
   enPath={imsakCityPath(country.slug, city.slug, 'en')}
   urPath={imsakCityPath(country.slug, city.slug, 'ur')}
-  noindex={!imsakCityIsIndexable(country.slug, city.slug)}
+  googleNoindex={!imsakCityIsIndexable(country.slug, city.slug)}
 >
   <header class="site-header">
     <a href={homeHref} class="logo" style="text-decoration:none;color:inherit" aria-label={pick(lang, 'الصفحة الرئيسية', 'Home', 'ہوم')}>
