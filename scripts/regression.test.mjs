@@ -47,7 +47,7 @@ test('shared prayer clock and Qibla logic, including midnight and GPS accuracy',
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('homepages render tools, local links and Khatma in all three languages', async () => {
+test('all homepages lead with a single group Khatma link before the date and city tools', async () => {
   globalThis.caches ??= {};
   const { default: app } = await import('../dist/_worker.js/index.js');
   for (const path of locales) {
@@ -59,7 +59,12 @@ test('homepages render tools, local links and Khatma in all three languages', as
     assert.ok(text.includes('id="home-city"'));
     assert.ok(text.includes(`data-prayer="${path}prayer-times/qatar/doha/"`));
     assert.ok(text.includes(`data-imsak="${path}imsakiyah/qatar/doha/"`));
-    assert.ok(text.indexOf('id="home-city"') < text.indexOf('data-ga="khatma_home_cta"'));
+    assert.match(text, /<div class="hero-band has-door"[^>]*>\s*<section class="kh-door"/);
+    const links = [...text.matchAll(/<a\b[^>]*\bdata-ga="khatma_home_cta"[^>]*>/g)];
+    assert.equal(links.length, 1, path);
+    assert.ok(links[0][0].includes(`href="${path}khatma/"`), path);
+    const date = text.indexOf('<h1', links[0].index);
+    assert.ok(links[0].index < date && date < text.indexOf('id="home-city"'), path);
     for (const id of ['calendar', 'converter', 'occasions']) {
       assert.equal(text.split(`id="${id}"`).length, 2);
     }
