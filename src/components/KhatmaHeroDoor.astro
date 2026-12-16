@@ -1,5 +1,5 @@
 ---
-// After the daily tools. Keep the existing CTA and its analytics event.
+// First card on all homepages. Keep the existing CTA and its analytics event.
 import type { Lang } from '../lib/data';
 import { khatmaT } from '../lib/khatma-i18n';
 import { num } from '../lib/khatma-juz';
@@ -116,7 +116,7 @@ const arrow = t.dir === 'rtl' ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6';
   .kh-door-cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   .kh-door-note { margin: 0; text-align: center; font-size: 12.5px; color: #c9eee7; }
 
-  /* Wide (stacked under the date on tablets): ring + heading and the steps on
+  /* Wide (stacked above the date on tablets): ring + heading and the steps on
      one side, the button on the other, so the door stays a short band. */
   @container (min-width: 640px) {
     .kh-door-in {

@@ -507,11 +507,11 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
     /* Home only: today's date spans the full grid instead of being squeezed
        into the narrow centre column between the two rails. */
     .layout.with-hero { grid-template-areas: "hero hero hero" "railstart main railend"; }
-    /* The date and the daily tools share a row on desktop and stack on phones. */
+    /* Lead with the group khatma, with the date alongside on desktop. */
     .hero-band.has-door { display: grid; gap: 22px; align-items: stretch; }
     @media (min-width: 1101px) {
       .hero-band.has-door {
-        grid-template-columns: minmax(0, 1.7fr) minmax(330px, 1fr);
+        grid-template-columns: minmax(330px, 1fr) minmax(0, 1.7fr);
         --today-h1: clamp(30px, 3.3vw, 46px);
       }
     }

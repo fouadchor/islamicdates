@@ -122,11 +122,12 @@ const jsonLd = JSON.stringify([
 
   <div class="layout with-hero">
     <div class="hero-band has-door">
+      <KhatmaHeroDoor lang="en" />
       <TodayIsland lang="en" todayIso={todayUTC().toISOString().slice(0, 10)} client:load />
-      <HomeTools lang="en" />
     </div>
 
     <main>
+      <HomeTools lang="en" />
 
       <div id="calendar" style="order:1;scroll-margin-top:var(--anchor-offset)"><CalendarIsland lang="en" client:visible /></div>
       <div id="converter" style="scroll-margin-top:var(--anchor-offset)"><ConverterIsland lang="en" historicalHref="/en/historical-date-converter/" client:visible /></div>
@@ -191,7 +192,6 @@ const jsonLd = JSON.stringify([
       <HomeCityPrayer lang="en" />
 
       <HomeOccasions lang="en" />
-      <div style="order:4"><KhatmaHeroDoor lang="en" /></div>
 
       <section class="card section-card" style="order:5">
         <h2 class="section-h2">{`The Hijri months of ${_curHy} AH`}</h2>
