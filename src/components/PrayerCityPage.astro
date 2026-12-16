@@ -6,7 +6,7 @@ import {
 } from '../lib/cities';
 import { METHODS } from '../lib/prayer';
 import { qiblaBearing, qiblaDistanceKm } from '../lib/qibla';
-import { type Lang, pick } from '../lib/data';
+import { type Lang, pick, gMonArr, wdArr } from '../lib/data';
 import { imsakCityPath } from '../lib/imsakiyah';
 import { buildPrayerMonth, hhmm, type PrayerMonthRow } from '../lib/prayer-month';
 
@@ -36,12 +36,32 @@ const ssrMonth = {
   })),
 };
 
+// Today's times as one plain sentence — for the meta description and the first
+// paragraph. The search results ranked above these pages put the times in the
+// snippet itself; a description that only promises "today's times" cannot.
+const todayRow = pm.rows.find((r: PrayerMonthRow) => r.isToday);
+const tt = todayRow && {
+  fajr: hhmm(todayRow.fajr), sunrise: hhmm(todayRow.sunrise), dhuhr: hhmm(todayRow.dhuhr),
+  asr: hhmm(todayRow.asr), maghrib: hhmm(todayRow.maghrib), isha: hhmm(todayRow.isha),
+};
+const dayLabel = todayRow
+  ? `${wdArr(lang)[todayRow.date.getDay()]}${lang === 'en' ? ',' : ''} ${todayRow.day} ${gMonArr(lang)[pm.month]} ${pm.year}`
+  : '';
+const todaySentence = tt ? pick(lang,
+  `مواقيت الصلاة اليوم في ${cityName} (${dayLabel}): الفجر ${tt.fajr}، الشروق ${tt.sunrise}، الظهر ${tt.dhuhr}، العصر ${tt.asr}، المغرب ${tt.maghrib}، العشاء ${tt.isha}.`,
+  `Prayer times in ${cityName} today (${dayLabel}): Fajr ${tt.fajr}, Sunrise ${tt.sunrise}, Dhuhr ${tt.dhuhr}, Asr ${tt.asr}, Maghrib ${tt.maghrib}, Isha ${tt.isha}.`,
+  `${cityName} میں آج کے اوقاتِ نماز (${dayLabel}): فجر ${tt.fajr}، طلوعِ آفتاب ${tt.sunrise}، ظہر ${tt.dhuhr}، عصر ${tt.asr}، مغرب ${tt.maghrib}، عشاء ${tt.isha}۔`) : '';
+
 const title = pick(lang,
   `مواقيت الصلاة في ${cityName} اليوم · ${countryName} — الفجر والظهر والعصر والمغرب والعشاء`,
   `Prayer Times in ${cityName} Today · ${countryName} — Fajr, Dhuhr, Asr, Maghrib & Isha`,
   `${cityName} میں آج کے اوقاتِ نماز · ${countryName} — فجر، ظہر، عصر، مغرب اور عشاء`);
 
-const description = pick(lang,
+const description = todaySentence ? pick(lang,
+  `${todaySentence} مع جدول شهري كامل واتجاه القبلة وعدّ تنازلي للصلاة القادمة في ${cityName}، ${countryName}. الحساب وفق ${methodName}.`,
+  `${todaySentence} With a full monthly timetable, Qibla direction and a countdown to the next prayer in ${cityName}, ${countryName}. Calculated per ${methodName}.`,
+  `${todaySentence} مکمل ماہانہ جدول، قبلہ کا رخ اور اگلی نماز کی الٹی گنتی کے ساتھ — ${cityName}، ${countryName}۔ حساب ${methodName} کے مطابق۔`)
+  : pick(lang,
   `مواقيت الصلاة اليوم في ${cityName}، ${countryName}: الفجر، الشروق، الظهر، العصر، المغرب، العشاء، مع جدول شهري كامل واتجاه القبلة والعد التنازلي للصلاة القادمة. الحساب وفق ${methodName}.`,
   `Today's prayer times in ${cityName}, ${countryName}: Fajr, Sunrise, Dhuhr, Asr, Maghrib and Isha, with a full monthly timetable, Qibla direction and a live countdown to the next prayer. Calculated per ${methodName}.`,
   `${cityName}، ${countryName} میں آج کے اوقاتِ نماز: فجر، طلوعِ آفتاب، ظہر، عصر، مغرب اور عشاء، مکمل ماہانہ جدول، قبلہ کا رخ اور اگلی نماز کے لیے الٹی گنتی کے ساتھ۔ حساب ${methodName} کے مطابق۔`);
@@ -132,6 +152,7 @@ const t = {
 
       <section class="card section-card">
         <h1 class="section-h2" style="font-size:24px">{t.h1}</h1>
+        {todaySentence && <p class="section-p" style="margin-top:8px;color:var(--text);font-weight:600">{todaySentence}</p>}
         <p class="section-p" style="margin-top:8px">{t.intro}</p>
       </section>
 

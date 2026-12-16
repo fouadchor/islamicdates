@@ -2,7 +2,7 @@
 # changed, once the scheduled rebuild has gone live. See
 # scripts/indexnow-submit.mjs for what is sent and why.
 #
-# Automatic: after every "Scheduled rebuild" run. That workflow only starts the
+# Automatic: after every "Scheduled rebuild" run (twice a day). That workflow only starts the
 # Cloudflare build (a stamp commit or the deploy hook), so this waits for the
 # build to go out before reading the live sitemap.
 #

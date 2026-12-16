@@ -450,8 +450,8 @@ export const DUA_PAGE: Record<'ar' | 'en' | 'ur', {
     relatedTitle: 'أدوات ذات صلة',
   },
   en: {
-    title: 'Duʿaʾ & Adhkar from the Quran and Sunnah · Authentic Sources',
-    h1: 'Duʿaʾ — Supplications & Remembrances from the Quran and Sunnah',
+    title: 'Dua & Adhkar from the Quran and Sunnah · Authentic Sources',
+    h1: 'Dua — Supplications & Remembrances from the Quran and Sunnah',
     lead: 'A collection of authentic supplications and remembrances from the Quran and the Sunnah, organized into sections with the source of each supplication.',
     sourcesNote: 'All supplications are taken from the Quran and authentic hadith collections (such as al-Bukhari, Muslim and the Sunan), in the manner of Hisn al-Muslim. The source of each is noted beneath it.',
     relatedTitle: 'Related tools',
@@ -563,7 +563,7 @@ export const DUA_UI: Record<'ar' | 'en' | 'ur', {
   duaCrumb: string; allSections: string; otherSections: string; viewAll: string; backToHub: string; supplications: string;
 }> = {
   ar: { duaCrumb: 'الدعاء', allSections: 'كل أقسام الدعاء', otherSections: 'تصفّح أقساماً أخرى', viewAll: 'عرض القسم', backToHub: 'كل الأدعية والأذكار', supplications: 'دعاء' },
-  en: { duaCrumb: 'Duʿaʾ', allSections: 'All duʿaʾ sections', otherSections: 'Browse other sections', viewAll: 'View section', backToHub: 'All supplications & adhkar', supplications: 'duʿāʾ' },
+  en: { duaCrumb: 'Dua', allSections: 'All dua sections', otherSections: 'Browse other sections', viewAll: 'View section', backToHub: 'All supplications & adhkar', supplications: 'dua' },
   ur: { duaCrumb: 'دعا', allSections: 'دعا کے تمام حصے', otherSections: 'دیگر حصے دیکھیں', viewAll: 'حصہ دیکھیں', backToHub: 'تمام دعائیں و اذکار', supplications: 'دعائیں' },
 };
 
@@ -641,7 +641,7 @@ export const DUA_FAQ: Record<string, { q: Tri; a: Tri }[]> = {
       q: { ar: 'هل يجوز الدعاء بالأدعية الواردة في القرآن؟', en: 'Is it permissible to supplicate with Quranic duas?', ur: 'کیا قرآنی دعاؤں سے دعا کرنا جائز ہے؟' },
       a: {
         ar: 'نعم، الدعاء بما ورد في القرآن من أفضل الدعاء وأجمعه، ويُستحب التوجّه به في الصلاة وخارجها.',
-        en: 'Yes; supplicating with what came in the Quran is among the best and most comprehensive forms of duʿaʾ, recommended in and outside of prayer.',
+        en: 'Yes; supplicating with what came in the Quran is among the best and most comprehensive forms of dua, recommended in and outside of prayer.',
         ur: 'جی ہاں، قرآن میں وارد دعاؤں سے دعا کرنا بہترین اور جامع ترین دعا ہے، نماز میں اور باہر دونوں جگہ مستحب ہے۔',
       },
     },
@@ -651,12 +651,12 @@ export const DUA_FAQ: Record<string, { q: Tri; a: Tri }[]> = {
       q: { ar: 'ما هو دعاء الكرب والهمّ والحزن؟', en: 'What is the supplication for distress and grief?', ur: 'کرب اور غم کی دعا کیا ہے؟' },
       a: {
         ar: 'هي أدعية نبوية ثابتة يلجأ بها المسلم إلى ربه عند الهمّ والحزن والضيق، من أشهرها دعاء الكرب ودعاء ذي النون: «لا إله إلا أنت سبحانك إني كنت من الظالمين».',
-        en: 'They are established prophetic supplications by which the believer turns to his Lord in worry, grief and hardship — most famously the duʿaʾ of distress and the duʿaʾ of Dhun-Nun: “Lā ilāha illā anta subḥānaka innī kuntu mina-ẓ-ẓālimīn.”',
+        en: 'They are established prophetic supplications by which the believer turns to his Lord in worry, grief and hardship — most famously the dua of distress and the dua of Dhun-Nun: “Lā ilāha illā anta subḥānaka innī kuntu mina-ẓ-ẓālimīn.”',
         ur: 'یہ نبوی دعائیں ہیں جن سے مومن غم اور تنگی میں اپنے رب کی طرف رجوع کرتا ہے، سب سے مشہور دعائے کرب اور دعائے ذوالنون: «لا الٰہ الا انت سبحانک انی کنت من الظالمین»۔',
       },
     },
     {
-      q: { ar: 'هل هناك دعاء لقضاء الدَّين وتفريج الكرب؟', en: 'Is there a duʿaʾ for clearing debt and relieving distress?', ur: 'کیا قرض اتارنے اور کرب دور کرنے کی دعا ہے؟' },
+      q: { ar: 'هل هناك دعاء لقضاء الدَّين وتفريج الكرب؟', en: 'Is there a dua for clearing debt and relieving distress?', ur: 'کیا قرض اتارنے اور کرب دور کرنے کی دعا ہے؟' },
       a: {
         ar: 'نعم، من ذلك: «اللهم اكفني بحلالك عن حرامك، وأغنني بفضلك عمّن سواك»، مع الأخذ بالأسباب والتوكّل على الله.',
         en: 'Yes, such as: “Allāhumma-kfinī bi-ḥalālika ʿan ḥarāmik, wa aghninī bi-faḍlika ʿamman siwāk,” alongside taking practical means and relying on Allah.',
@@ -674,10 +674,10 @@ export const DUA_FAQ: Record<string, { q: Tri; a: Tri }[]> = {
       },
     },
     {
-      q: { ar: 'كيف تُؤدّى صلاة ودعاء الاستخارة؟', en: 'How is the istikharah prayer and duʿaʾ performed?', ur: 'استخارہ کی نماز اور دعا کیسے ادا کی جائے؟' },
+      q: { ar: 'كيف تُؤدّى صلاة ودعاء الاستخارة؟', en: 'How is the istikharah prayer and dua performed?', ur: 'استخارہ کی نماز اور دعا کیسے ادا کی جائے؟' },
       a: {
         ar: 'يصلّي المسلم ركعتين من غير الفريضة، ثم يدعو بدعاء الاستخارة: «اللهم إني أستخيرك بعلمك...» عند إرادة أمرٍ مباح ويُسمّيه في موضعه.',
-        en: 'One prays two units (rakʿahs) other than the obligatory prayer, then recites the istikharah duʿaʾ: “Allāhumma innī astakhīruka bi-ʿilmik…”, naming the matter at its place when intending a permissible decision.',
+        en: 'One prays two units (rakʿahs) other than the obligatory prayer, then recites the istikharah dua: “Allāhumma innī astakhīruka bi-ʿilmik…”, naming the matter at its place when intending a permissible decision.',
         ur: 'فرض کے علاوہ دو رکعتیں پڑھ کر استخارہ کی دعا پڑھی جاتی ہے: «اللهم انی استخیرک بعلمک...»، اور جائز کام کا ارادہ کرتے وقت اس کا نام لیا جاتا ہے۔',
       },
     },

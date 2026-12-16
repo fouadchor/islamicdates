@@ -1,6 +1,10 @@
-# Rebuilds the live site on a schedule.
+# Rebuilds the live site on a schedule — twice a day.
 #
 # Much of the site is decided at build time, not at request time:
+#   - today's prayer times on the country pages, and the first sentence and
+#     meta description of every city page (src/lib/prayer-today.ts) — the
+#     reason for the daily cadence: a search result that shows "today's times"
+#     has to be rebuilt today;
 #   - which pages are indexable (converter, month grids, occasions, Hijri year
 #     pages, and the imsakiyah window that opens 100 days before Ramadan),
 #   - the monthly prayer-times table that crawlers see on every city page,
@@ -18,15 +22,19 @@
 # (Cloudflare → Workers & Pages → islamicdates → Settings → Builds → Deploy
 # hooks), the job calls that hook instead and makes no commit.
 #
-# Times are UTC. 12:07 UTC is past midnight in every city the site covers, so
-# the run on the 1st already sees the new month everywhere.
+# Times are UTC. Two runs because no single moment is "today" everywhere:
+#   00:07 — the new day has begun from Morocco to Indonesia (most of the site's
+#           readers), so their pages carry the right date from the first hour;
+#   12:07 — by now it is the same date in every city the site covers, the
+#           Americas included; on the 1st this run moves them to the new month.
+# Until 2026-12-16 this ran weekly and on the 1st only.
 
 name: Scheduled rebuild
 
 on:
   schedule:
-    - cron: '7 12 1 * *'   # the 1st of every month — new prayer-times month
-    - cron: '7 12 * * 0'   # every Sunday — date windows and countdowns roll
+    - cron: '7 0 * * *'    # every day, 00:07 UTC
+    - cron: '7 12 * * *'   # every day, 12:07 UTC
   workflow_dispatch:       # "Run workflow" button for a manual rebuild
 
 permissions:

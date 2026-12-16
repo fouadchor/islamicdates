@@ -1,0 +1,128 @@
+---
+// Qibla direction for major cities, as a table in the HTML.
+//
+// Why (Bing Webmaster Tools, 13 Nov – 11 Dec 2026 vs the 30 days before):
+// /qibla/ fell from 113 clicks to 11 and from position 6.1 to 7.1 — the one real
+// rank loss among the evergreen pages. The page was a compass that needs the
+// visitor's location plus an explanation of the method; it held no actual
+// direction for any place, which is what "اتجاه القبلة في القاهرة" or "qibla
+// direction London" ask for, and what a crawler can read. The bearings below
+// come from the same qiblaBearing() the compass and the city pages use.
+import { PT_COUNTRIES, PT_CITIES, cityPath } from '../lib/cities';
+import { qiblaBearing, qiblaDistanceKm } from '../lib/qibla';
+import { type Lang, pick } from '../lib/data';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+// [country slug, city slug] — Makkah itself is left out.
+const PICK: [string, string][] = [
+  ['saudi-arabia', 'madinah'], ['saudi-arabia', 'riyadh'], ['saudi-arabia', 'jeddah'], ['saudi-arabia', 'dammam'],
+  ['egypt', 'cairo'], ['egypt', 'alexandria'],
+  ['united-arab-emirates', 'dubai'], ['united-arab-emirates', 'abu-dhabi'],
+  ['qatar', 'doha'], ['kuwait', 'kuwait-city'], ['bahrain', 'manama'], ['oman', 'muscat'],
+  ['jordan', 'amman'], ['palestine', 'jerusalem'], ['palestine', 'gaza'], ['lebanon', 'beirut'],
+  ['syria', 'damascus'], ['iraq', 'baghdad'], ['yemen', 'sanaa'],
+  ['morocco', 'casablanca'], ['morocco', 'rabat'], ['algeria', 'algiers'], ['tunisia', 'tunis'],
+  ['libya', 'tripoli-ly'], ['sudan', 'khartoum'],
+  ['turkey', 'istanbul'], ['pakistan', 'karachi'], ['pakistan', 'lahore'], ['india', 'delhi'],
+  ['bangladesh', 'dhaka'], ['indonesia', 'jakarta'], ['malaysia', 'kuala-lumpur'],
+  ['united-kingdom', 'london'], ['france', 'paris'], ['germany', 'berlin'],
+  ['united-states', 'new-york'], ['canada', 'toronto'], ['australia', 'sydney'],
+];
+
+// Sixteen-point compass names: "south-east" alone is too coarse to face by.
+const POINTS: [string, string, string][] = [
+  ['الشمال', 'North', 'شمال'], ['الشمال – الشمال الشرقي', 'North-north-east', 'شمال – شمال مشرق'],
+  ['الشمال الشرقي', 'North-east', 'شمال مشرق'], ['الشرق – الشمال الشرقي', 'East-north-east', 'مشرق – شمال مشرق'],
+  ['الشرق', 'East', 'مشرق'], ['الشرق – الجنوب الشرقي', 'East-south-east', 'مشرق – جنوب مشرق'],
+  ['الجنوب الشرقي', 'South-east', 'جنوب مشرق'], ['الجنوب – الجنوب الشرقي', 'South-south-east', 'جنوب – جنوب مشرق'],
+  ['الجنوب', 'South', 'جنوب'], ['الجنوب – الجنوب الغربي', 'South-south-west', 'جنوب – جنوب مغرب'],
+  ['الجنوب الغربي', 'South-west', 'جنوب مغرب'], ['الغرب – الجنوب الغربي', 'West-south-west', 'مغرب – جنوب مغرب'],
+  ['الغرب', 'West', 'مغرب'], ['الغرب – الشمال الغربي', 'West-north-west', 'مغرب – شمال مغرب'],
+  ['الشمال الغربي', 'North-west', 'شمال مغرب'], ['الشمال – الشمال الغربي', 'North-north-west', 'شمال – شمال مغرب'],
+];
+const point = (b: number) => { const p = POINTS[Math.round((b % 360) / 22.5) % 16]; return pick(lang, p[0], p[1], p[2]); };
+
+const rows = PICK.map(([co, ci]) => {
+  const country = PT_COUNTRIES.find(c => c.slug === co);
+  const city = country && PT_CITIES.find(c => c.cc === country.code && c.slug === ci);
+  if (!country || !city) return null;
+  const b = qiblaBearing(city.lat, city.lng);
+  return {
+    city: pick(lang, city.ar, city.en, city.ur),
+    country: pick(lang, country.ar, country.en, country.ur),
+    href: cityPath(country.slug, city.slug, lang),
+    bearing: b.toFixed(1),
+    point: point(b),
+    km: qiblaDistanceKm(city.lat, city.lng).toLocaleString('en-US'),
+  };
+}).filter(Boolean) as { city: string; country: string; href: string; bearing: string; point: string; km: string }[];
+
+const t = {
+  title: pick(lang, 'اتجاه القبلة في أهم المدن', 'Qibla direction for major cities', 'بڑے شہروں میں قبلہ کا رخ'),
+  intro: pick(lang,
+    'زاوية القبلة تُقاس من الشمال الحقيقي باتجاه عقارب الساعة: 90° هي الشرق، و180° الجنوب، و270° الغرب. اضغط اسم المدينة لعرض مواقيت الصلاة فيها.',
+    'The Qibla angle is measured clockwise from true north: 90° is east, 180° south and 270° west. Tap a city for its prayer times.',
+    'قبلہ کا زاویہ حقیقی شمال سے گھڑی کی سمت میں ناپا جاتا ہے: 90° مشرق، 180° جنوب اور 270° مغرب ہے۔ اوقاتِ نماز کے لیے شہر کے نام پر کلک کریں۔'),
+  city: pick(lang, 'المدينة', 'City', 'شہر'),
+  angle: pick(lang, 'زاوية القبلة', 'Qibla angle', 'قبلہ کا زاویہ'),
+  dir: pick(lang, 'الاتجاه', 'Direction', 'سمت'),
+  dist: pick(lang, 'المسافة إلى الكعبة', 'Distance to the Kaaba', 'کعبہ تک فاصلہ'),
+  km: pick(lang, 'كم', 'km', 'کلومیٹر'),
+};
+---
+<section class="card section-card" style="order:3">
+  <h2 class="section-h2">{t.title}</h2>
+  <p class="section-p">{t.intro}</p>
+  <div class="qc-wrap">
+    <table class="qc">
+      <thead>
+        <tr>
+          <th scope="col">{t.city}</th>
+          <th scope="col">{t.angle}</th>
+          <th scope="col">{t.dir}</th>
+          <th scope="col">{t.dist}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(r => (
+          <tr>
+            <th scope="row">
+              <a href={r.href}>{r.city}</a>
+              <span class="qc-country"><span class="qc-sep"> · </span>{r.country}</span>
+            </th>
+            <td class="qc-num">{r.bearing}°</td>
+            <td>{r.point}</td>
+            <td class="qc-num">{r.km} {t.km}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .qc-wrap { overflow-x: auto; margin-top: 14px; border-radius: 12px; border: 1px solid var(--border); }
+  .qc { width: 100%; border-collapse: collapse; }
+  .qc thead tr { background: var(--surface2); }
+  .qc th, .qc td { padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: 14px; text-align: start; }
+  .qc thead th { font-weight: 700; font-size: 12.5px; color: var(--muted); }
+  .qc tbody tr:last-child th, .qc tbody tr:last-child td { border-bottom: none; }
+  .qc th[scope="row"] { font-weight: 700; }
+  .qc th[scope="row"] a { color: var(--accent); text-decoration: none; }
+  .qc-country { font-weight: 500; color: var(--muted); font-size: 12.5px; }
+  .qc-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* Phones: four columns in ~330px. The country drops to its own line under the
+     city and the cells tighten, so the distance column is visible without
+     scrolling sideways. */
+  @media (max-width: 640px) {
+    .qc-wrap { margin-inline: -8px; }
+    .qc th, .qc td { padding: 9px 6px; font-size: 13px; }
+    .qc thead th { font-size: 11px; }
+    .qc th:first-child { padding-inline-start: 10px; }
+    .qc td:last-child, .qc thead th:last-child { padding-inline-end: 10px; }
+    .qc-country { display: block; font-size: 11.5px; }
+    .qc-sep { display: none; }
+  }
+</style>

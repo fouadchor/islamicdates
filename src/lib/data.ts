@@ -13,7 +13,7 @@ export function pick<T>(x: LangLike, ar: T, en: T, ur: T): T {
 export const isRTL = (x: LangLike): boolean => toLang(x) !== 'en';
 
 export const H_MON_AR = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
-export const H_MON_EN = ['Muharram','Safar','Rabiʿ I','Rabiʿ II','Jumada I','Jumada II','Rajab','Shaʿban','Ramadan','Shawwal','Dhuʾl-Qaʿdah','Dhuʾl-Hijjah'];
+export const H_MON_EN = ['Muharram','Safar','Rabi I','Rabi II','Jumada I','Jumada II','Rajab','Shaban','Ramadan','Shawwal','Dhul-Qadah','Dhul-Hijjah'];
 export const H_MON_UR = ['محرم','صفر','ربیع الاول','ربیع الثانی','جمادی الاول','جمادی الثانی','رجب','شعبان','رمضان','شوال','ذوالقعدہ','ذوالحجہ'];
 export const G_MON_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 export const G_MON_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -57,10 +57,10 @@ export const MONTHS_NOTES_EN = [
   'One of the four sacred months; opens the Hijri year — the 10th is the day of Ashura',
   'The second month; its name reflects the old custom of Arabs leaving their homes empty to travel or wage war',
   'The Prophet Muhammad ﷺ was born and passed away in this month; many Muslims mark the Mawlid occasion',
-  'The fourth month of the Hijri year, also known as Rabiʿ al-Thani',
+  'The fourth month of the Hijri year, also known as Rabi al-Thani',
   'The fifth month; its name stems from water freezing in winter when the calendar was first named',
   'The sixth month of the Hijri year, also known as Jumada al-Thani',
-  'One of the four sacred months; the 27th is observed as the night of Israʿ & Miʿraj',
+  'One of the four sacred months; the 27th is observed as the night of Isra & Miraj',
   'The Prophet ﷺ fasted abundantly in it; the 15th night is widely commemorated as Laylat al-Bara\'ah',
   'The month of obligatory fasting; the Quran was revealed in it, and Laylat al-Qadr — better than a thousand months — falls within it',
   'Opens with Eid al-Fitr; fasting six of its days is a recommended Sunnah',
@@ -140,7 +140,7 @@ export function getL(langLike: LangLike) {
     diffTitle:    p('ما الفرق بين تقويم أم القرى والتقويم الهجري؟', 'Umm al-Qura vs. the Hijri calendar', 'اُمّ القریٰ اور ہجری تقویم میں کیا فرق ہے؟'),
     diffBody:     p(
       'تقويم أم القرى هو التقويم الرسمي المعتمد في المملكة العربية السعودية، ويُحسب فلكياً مسبقاً لتنظيم الأمور المدنية. أما بدايات الأشهر الدينية مثل رمضان وشوال وذي الحجة فقد تعتمد في بعض الدول على رؤية الهلال المباشرة، ما قد يؤدي إلى فرق يوم واحد بين الدول.',
-      'Umm al-Qura is the official calendar of Saudi Arabia, calculated astronomically in advance for civil use. The start of religious months such as Ramadan, Shawwal and Dhuʾl-Hijjah may instead rely on direct moon sighting in some countries, which can cause a one-day difference between regions.',
+      'Umm al-Qura is the official calendar of Saudi Arabia, calculated astronomically in advance for civil use. The start of religious months such as Ramadan, Shawwal and Dhul-Hijjah may instead rely on direct moon sighting in some countries, which can cause a one-day difference between regions.',
       'اُمّ القریٰ سعودی عرب کا سرکاری تقویم ہے جو شہری معاملات کی تنظیم کے لیے پیشگی فلکی حساب سے تیار کیا جاتا ہے۔ جبکہ رمضان، شوال اور ذوالحجہ جیسے دینی مہینوں کا آغاز بعض ممالک میں براہِ راست رؤیتِ ہلال پر منحصر ہوتا ہے، جس کی وجہ سے مختلف ممالک کے درمیان ایک دن کا فرق آ سکتا ہے۔'),
     howTitle:     p('كيف يُحسب التاريخ الهجري؟', 'How is the Hijri date calculated?', 'ہجری تاریخ کا حساب کیسے ہوتا ہے؟'),
     howBody:      p(
@@ -159,7 +159,7 @@ export function getL(langLike: LangLike) {
     ] : [
       { q: 'What is today\'s Hijri date?',             a: 'The site automatically shows today\'s Islamic (Hijri) date at the top, next to the Gregorian date, based on the Umm al-Qura calendar.' },
       { q: 'How do I convert a date from Hijri to Gregorian?', a: 'Use the Quick Date Converter: pick either a Hijri or a Gregorian date and the matching date appears instantly.' },
-      { q: 'What are the twelve Hijri months?',        a: 'Muharram, Safar, Rabiʿ I, Rabiʿ II, Jumada I, Jumada II, Rajab, Shaʿban, Ramadan, Shawwal, Dhuʾl-Qaʿdah and Dhuʾl-Hijjah.' },
+      { q: 'What are the twelve Hijri months?',        a: 'Muharram, Safar, Rabi I, Rabi II, Jumada I, Jumada II, Rajab, Shaban, Ramadan, Shawwal, Dhul-Qadah and Dhul-Hijjah.' },
     ],
     // Homepage FAQ. Deliberately distinct from `faqItems` (which /about/ renders): duplicating
     // the same Q&A pairs across two indexed pages would put identical FAQPage markup on both.

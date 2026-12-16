@@ -32,7 +32,16 @@ export interface OccCountry {
   /** Relies on local moon sighting — the actual date may move by about a day. */
   sighting: boolean;
   /** Official public holiday in that country. */
-  holiday: boolean;
+  holiday?: boolean;
+  /**
+   * Show the Umm al-Qura date "or the day after" rather than one date: for
+   * countries whose own sighting or criteria often — but not always — put the
+   * month a day later. Stating either single date as "expected" would be a
+   * guess the page cannot back.
+   */
+  span?: boolean;
+  /** Who announces the date there, as [ar, en, ur]. Rows with it show this column instead of "public holiday". */
+  by?: [string, string, string];
 }
 export interface OccDef {
   slug: string;          // url slug base (english, shared across langs)
@@ -45,10 +54,47 @@ export interface OccDef {
   countries?: OccCountry[];
 }
 
+// Ramadan and the two Eids: the date by country, and who announces it there.
+// The same thirteen rows serve all three occasions — the announcing body is the
+// same for each — and every date is derived at build time from the Umm al-Qura
+// date, so the table needs no yearly upkeep. "span" rows show two dates on
+// purpose (see OccCountry.span).
+const OBSERVANCE: OccCountry[] = [
+  { names: ['السعودية', 'Saudi Arabia', 'سعودی عرب'], shift: 0, sighting: true,
+    by: ['المحكمة العليا بعد تحرّي الهلال', 'Supreme Court, after moon-sighting reports', 'سپریم کورٹ، رؤیتِ ہلال کی شہادتوں کے بعد'] },
+  { names: ['الإمارات', 'United Arab Emirates', 'متحدہ عرب امارات'], shift: 0, sighting: true,
+    by: ['لجنة تحرّي رؤية الهلال', 'Moon-sighting committee', 'رؤیتِ ہلال کمیٹی'] },
+  { names: ['قطر', 'Qatar', 'قطر'], shift: 0, sighting: true,
+    by: ['لجنة تحرّي رؤية الهلال بوزارة الأوقاف', 'Crescent Sighting Committee, Ministry of Awqaf', 'رؤیتِ ہلال کمیٹی، وزارتِ اوقاف'] },
+  { names: ['مصر', 'Egypt', 'مصر'], shift: 0, sighting: true,
+    by: ['دار الإفتاء المصرية', 'Dar al-Ifta', 'دار الافتاء'] },
+  { names: ['الأردن', 'Jordan', 'اردن'], shift: 0, sighting: true,
+    by: ['دائرة الإفتاء العام', 'General Iftaa Department', 'محکمۂ افتاء'] },
+  { names: ['تركيا', 'Türkiye', 'ترکی'], shift: 0, sighting: false,
+    by: ['رئاسة الشؤون الدينية (ديانت) بالحساب المسبق', 'Diyanet, calculated in advance', 'دیانت، پیشگی حساب سے'] },
+  { names: ['إندونيسيا', 'Indonesia', 'انڈونیشیا'], shift: 0, sighting: true, span: true,
+    by: ['وزارة الشؤون الدينية (جلسة الإثبات)', 'Ministry of Religious Affairs (isbat session)', 'وزارتِ مذہبی امور (اجلاسِ اثبات)'] },
+  { names: ['ماليزيا', 'Malaysia', 'ملائیشیا'], shift: 0, sighting: true, span: true,
+    by: ['حافظ ختم الحكّام', 'Keeper of the Rulers’ Seal', 'کیپر آف دی رولرز سیل'] },
+  { names: ['باكستان', 'Pakistan', 'پاکستان'], shift: 0, sighting: true, span: true,
+    by: ['لجنة رؤية الهلال المركزية', 'Central Ruet-e-Hilal Committee', 'مرکزی رؤیتِ ہلال کمیٹی'] },
+  { names: ['الهند', 'India', 'بھارت'], shift: 0, sighting: true, span: true,
+    by: ['لجان رؤية الهلال المحلية', 'Local Ruet-e-Hilal (moon-sighting) committees', 'مقامی رؤیتِ ہلال کمیٹیاں'] },
+  { names: ['بنغلاديش', 'Bangladesh', 'بنگلہ دیش'], shift: 0, sighting: true, span: true,
+    by: ['اللجنة الوطنية لرؤية الهلال', 'National Moon Sighting Committee', 'قومی رؤیتِ ہلال کمیٹی'] },
+  { names: ['المغرب', 'Morocco', 'مراکش'], shift: 0, sighting: true, span: true,
+    by: ['وزارة الأوقاف والشؤون الإسلامية', 'Ministry of Habous and Islamic Affairs', 'وزارتِ اوقاف و اسلامی امور'] },
+  { names: ['المملكة المتحدة', 'United Kingdom', 'برطانیہ'], shift: 0, sighting: true, span: true,
+    by: ['لا جهة موحّدة: تتبع المساجد السعودية أو الرؤية المحلية', 'No single body: mosques follow Saudi Arabia or local sighting', 'کوئی ایک ادارہ نہیں: مساجد سعودی عرب یا مقامی رؤیت پر عمل کرتی ہیں'] },
+  { names: ['الولايات المتحدة وكندا', 'United States & Canada', 'امریکہ و کینیڈا'], shift: 0, sighting: true, span: true,
+    by: ['المجلس الفقهي لأمريكا الشمالية بالحساب، وبعض المساجد بالرؤية', 'Fiqh Council of North America by calculation; some mosques by sighting', 'فقہ کونسل آف نارتھ امریکہ حساب سے؛ بعض مساجد رؤیت سے'] },
+];
+
 // Major Islamic occasions people search for by Gregorian year.
 export const OCCASIONS: OccDef[] = [
   {
     slug: 'ramadan', hm: 9, hd: 1,
+    countries: OBSERVANCE,
     ar: {
       name: 'رمضان',
       what: 'رمضان هو الشهر التاسع في التقويم الهجري وشهر الصيام الفريضة عند المسلمين، يمتنعون فيه عن الطعام والشراب من الفجر إلى المغرب. نزل فيه القرآن الكريم، وفيه ليلة القدر التي هي خير من ألف شهر. يستمر الشهر تسعة وعشرين أو ثلاثين يوماً، ويُختتم بعيد الفطر.',
@@ -60,7 +106,7 @@ export const OCCASIONS: OccDef[] = [
       spellings: 'Also spelled Ramadhan, and called Ramzan in Pakistan and India.',
       what: 'Ramadan is the ninth month of the Hijri calendar and the month of obligatory fasting, during which Muslims abstain from food and drink from dawn to sunset. The Quran was first revealed in it, and it contains Laylat al-Qadr — the Night of Decree, better than a thousand months. It lasts 29 or 30 days and ends with Eid al-Fitr.',
       virtues: 'When Ramadan begins, the gates of Paradise are opened, the gates of the Fire are closed and the devils are chained, as authentically reported from the Prophet ﷺ. Whoever fasts it out of faith and hope for reward has his past sins forgiven, and an Umrah performed in it equals a Hajj in reward. It also holds Laylat al-Qadr, which Allah made better than a thousand months.',
-      practices: 'Muslims fast its days and stand its nights in Tarawih prayer, and increase their recitation of the Quran — many completing it once or more. Charity multiplies, iftar tables are shared, the pre-dawn suhoor meal is kept following the Sunnah, and some devote themselves to iʿtikaf (retreat) in the mosque during the last ten nights seeking Laylat al-Qadr.',
+      practices: 'Muslims fast its days and stand its nights in Tarawih prayer, and increase their recitation of the Quran — many completing it once or more. Charity multiplies, iftar tables are shared, the pre-dawn suhoor meal is kept following the Sunnah, and some devote themselves to itikaf (retreat) in the mosque during the last ten nights seeking Laylat al-Qadr.',
     },
     ur: {
       name: 'رمضان',
@@ -71,6 +117,7 @@ export const OCCASIONS: OccDef[] = [
   },
   {
     slug: 'eid-al-fitr', hm: 10, hd: 1,
+    countries: OBSERVANCE,
     ar: {
       name: 'عيد الفطر',
       what: 'عيد الفطر هو أول أيام شهر شوال، ويأتي مباشرة بعد انتهاء صيام رمضان. يُعرف بالعيد الصغير، ويبدأ بصلاة العيد ثم التزاور وتبادل التهاني، ويُستحب فيه إخراج زكاة الفطر قبل الصلاة.',
@@ -94,6 +141,7 @@ export const OCCASIONS: OccDef[] = [
   },
   {
     slug: 'eid-al-adha', hm: 12, hd: 10,
+    countries: OBSERVANCE,
     ar: {
       name: 'عيد الأضحى',
       what: 'عيد الأضحى هو العاشر من ذي الحجة، ويأتي بعد يوم عرفة في موسم الحج. يُعرف بالعيد الكبير، ويُحيي ذكرى استعداد النبي إبراهيم عليه السلام للتضحية، فيُضحّى فيه بالأنعام وتُوزّع لحومها على الأهل والفقراء، ويمتد إلى أيام التشريق الثلاثة.',
@@ -104,7 +152,7 @@ export const OCCASIONS: OccDef[] = [
       name: 'Eid al-Adha',
       alias: 'Eid ul-Adha',
       spellings: 'Also written Eid el-Adha or Eid Adha, and called Bakra Eid (Bakrid) in South Asia.',
-      what: 'Eid al-Adha falls on the 10th of Dhuʾl-Hijjah, the day after Arafah during the Hajj season. Known as the "Greater Eid," it commemorates Prophet Ibrahim’s willingness to sacrifice; animals are sacrificed and the meat shared with family and the poor. It continues through the three days of Tashriq.',
+      what: 'Eid al-Adha falls on the 10th of Dhul-Hijjah, the day after Arafah during the Hajj season. Known as the "Greater Eid," it commemorates Prophet Ibrahim’s willingness to sacrifice; animals are sacrificed and the meat shared with family and the poor. It continues through the three days of Tashriq.',
       virtues: 'The Prophet ﷺ said: "The greatest of days with Allah is the Day of Sacrifice." It is the climax of the Hajj season and the day of the greater pilgrimage; the sacrifice follows the example of Prophet Ibrahim, and few deeds on this day are more beloved to Allah than offering it.',
       practices: 'The day opens with the Eid prayer, followed by the sacrifice for those able, its meat traditionally divided in thirds — for the household, relatives and the poor. Takbir continues after every prayer until the end of the Tashriq days, and four full days are spent in visits, feasts and family ties.',
     },
@@ -125,9 +173,10 @@ export const OCCASIONS: OccDef[] = [
     },
     en: {
       name: 'Ashura',
+      spellings: 'Also written Ashoora or Aashura, and called Youm-e-Ashura (10 Muharram) in South Asia.',
       what: 'Ashura is the 10th day of Muharram. The Prophet ﷺ fasted it and encouraged fasting it in gratitude for the salvation of Prophet Musa; fasting the 9th alongside it is recommended. It holds special historical and religious significance for Muslims.',
       virtues: 'When asked about fasting the day of Ashura, the Prophet ﷺ said it "expiates the sins of the past year" (Sahih Muslim). It is the day Allah saved Prophet Musa and his people from Pharaoh — Musa fasted it in gratitude, and our Prophet ﷺ fasted it and urged others to do so.',
-      practices: 'It is recommended to fast it together with the 9th (Tasuʿa), as the Prophet ﷺ directed. Muslims increase in remembrance, supplication and charity on this day, and its observance varies among communities and countries.',
+      practices: 'It is recommended to fast it together with the 9th (Tasua), as the Prophet ﷺ directed. Muslims increase in remembrance, supplication and charity on this day, and its observance varies among communities and countries.',
     },
     ur: {
       name: 'عاشورا',
@@ -146,6 +195,7 @@ export const OCCASIONS: OccDef[] = [
     },
     en: {
       name: 'Islamic New Year',
+      spellings: 'Also called the Hijri New Year or 1 Muharram.',
       what: 'The Islamic New Year falls on the first day of Muharram, opening a new Hijri year. The Hijri calendar counts from the migration (Hijra) of Prophet Muhammad ﷺ from Mecca to Medina in 622 CE — the event from which the numbering begins.',
       virtues: 'The year opens with Muharram, one of the four sacred months honoured by Allah in the Quran. The Prophet ﷺ said: "The best fasting after Ramadan is in the month of Allah, Muharram" — making the year’s start a blessed season for devotion rather than mere celebration.',
       practices: 'No specific ritual is prescribed for the day itself, but many Muslims treat it as a moment of self-accounting, renewed intention and reflection on the lessons of the Hijra. Some increase voluntary fasting through Muharram following the hadith, and lessons are given on the Prophet’s biography and the meanings of sacrifice and trust in Allah.',
@@ -188,7 +238,7 @@ export const OCCASIONS: OccDef[] = [
       name: 'Mawlid al-Nabi',
       alias: 'Eid Milad un-Nabi',
       spellings: 'Also written Mawlid an-Nabi, Milad un Nabi or Eid-e-Milad, and known as 12 Rabi ul Awwal.',
-      what: 'Mawlid al-Nabi falls on the 12th of Rabiʿ al-Awwal, when many Muslims commemorate the birth of Prophet Muhammad ﷺ. Observances vary across countries, from recounting his life and character to lessons and gatherings.',
+      what: 'Mawlid al-Nabi falls on the 12th of Rabi al-Awwal, when many Muslims commemorate the birth of Prophet Muhammad ﷺ. Observances vary across countries, from recounting his life and character to lessons and gatherings.',
       virtues: 'It marks the birth of the best of creation ﷺ, sent by Allah as a mercy to the worlds. About fasting Mondays the Prophet ﷺ said: "That is the day I was born" — so the occasion is above all a reminder of Allah’s immense favour to humanity through his mission.',
       practices: 'Many observe it with readings of the Prophet’s biography, gatherings of praise and remembrance, charity and feeding others, and lessons on his character. Practice differs between countries, and some scholars prefer devotion through simply following his Sunnah without a designated celebration — a matter of accepted difference among Muslims.',
       history: 'The Prophet Muhammad ﷺ was born in Mecca in the Year of the Elephant (c. 571 CE) on a Monday — a point the early biographers agree on. The 12th of Rabi al-Awwal is the most widely cited day, though the 2nd, 8th, 9th and 10th are also reported. Large public Mawlid festivities are first recorded in Fatimid Egypt, and the observance became famous through the celebrations of Muzaffar al-Din Gökböri, ruler of Erbil, in the 6th century AH. From there it spread across the Muslim world, with customs differing by region and a well-known scholarly discussion about the celebration itself.',
@@ -223,9 +273,10 @@ export const OCCASIONS: OccDef[] = [
     },
     en: {
       name: 'Day of Arafah',
-      what: 'The Day of Arafah is the 9th of Dhuʾl-Hijjah and the greatest pillar of Hajj, when pilgrims stand on the plain of Arafah. For non-pilgrims, fasting this day is recommended and is said to expiate the previous and coming year.',
+      spellings: 'Also written Day of Arafat, Arafah Day or Yawm Arafah — 9 Dhul Hijjah.',
+      what: 'The Day of Arafah is the 9th of Dhul-Hijjah and the greatest pillar of Hajj, when pilgrims stand on the plain of Arafah. For non-pilgrims, fasting this day is recommended and is said to expiate the previous and coming year.',
       virtues: 'The Prophet ﷺ said: "There is no day on which Allah frees more people from the Fire than the Day of Arafah." On it the verse "This day I have perfected for you your religion" was revealed; fasting it expiates two years of sins, and it is a day of answered supplication.',
-      practices: 'Pilgrims stand on the plain of Arafat from midday to sunset in earnest supplication — the greatest pillar of Hajj. Non-pilgrims are encouraged to fast the day and to abound in duʿa, for "the best supplication is that of the Day of Arafah": La ilaha illa Allah, alone without partner; His is the dominion and the praise, and He is able over all things.',
+      practices: 'Pilgrims stand on the plain of Arafat from midday to sunset in earnest supplication — the greatest pillar of Hajj. Non-pilgrims are encouraged to fast the day and to abound in dua, for "the best supplication is that of the Day of Arafah": La ilaha illa Allah, alone without partner; His is the dominion and the praise, and He is able over all things.',
     },
     ur: {
       name: 'یومِ عرفہ',
@@ -243,9 +294,10 @@ export const OCCASIONS: OccDef[] = [
       practices: 'ليست لها عبادة مخصوصة ثابتة في السنة، لكن كثيراً من المسلمين يحيون ذكراها بالدروس والمحاضرات عن تفاصيل الرحلة ودلالاتها، ومكانة المسجد الأقصى، واستشعار عظمة الصلاة التي فُرضت فيها والمحافظة عليها.',
     },
     en: {
-      name: 'Israʾ and Miʿraj',
-      spellings: 'Also written Isra and Miraj or Al-Isra wal-Miraj, and known as Shab-e-Miraj in South Asia.',
-      what: 'Israʾ and Miʿraj is observed by many Muslims on the 27th of Rajab, commemorating the Prophet’s ﷺ night journey from the Sacred Mosque to al-Aqsa and his ascension through the heavens, during which the five daily prayers were ordained.',
+      name: 'Isra and Miraj',
+      alias: 'Shab-e-Miraj',
+      spellings: 'Also written Isra wal Miraj, Al-Isra wal-Miraj or Lailat al-Miraj — the Night Journey and Ascension, on 27 Rajab.',
+      what: 'Isra and Miraj is observed by many Muslims on the 27th of Rajab, commemorating the Prophet’s ﷺ night journey from the Sacred Mosque to al-Aqsa and his ascension through the heavens, during which the five daily prayers were ordained.',
       virtues: 'It was a tremendous miracle with which Allah honoured His Prophet ﷺ after the Year of Sorrow — carried by night from the Sacred Mosque to al-Aqsa, then raised through the heavens. In it the five daily prayers were ordained from above the seven heavens, a sign of their exalted place in the religion.',
       practices: 'No specific ritual is established in the Sunnah for the night, but many Muslims mark it with lessons and lectures on the journey and its meanings, the status of al-Aqsa Mosque, and a renewed appreciation of the prayer that was ordained in it — the best commemoration being to guard the five prayers themselves.',
     },
@@ -266,9 +318,10 @@ export const OCCASIONS: OccDef[] = [
     },
     en: {
       name: 'Laylat al-Qadr',
+      spellings: 'Also written Laylatul Qadr or Lailatul Qadr, called the Night of Power or Night of Decree, and Shab-e-Qadr in South Asia.',
       what: 'Laylat al-Qadr is a blessed night in the last ten days of Ramadan, described as better than a thousand months. It is most often sought on the 27th night, and Muslims devote themselves to worship and supplication across the odd nights seeking it.',
       virtues: 'Allah says: "The Night of Decree is better than a thousand months" — worship in it outweighs more than eighty years of devotion. In it the Quran was sent down, the angels and the Spirit descend, it is peace until the break of dawn, and whoever stands it in prayer out of faith and hope is forgiven his past sins.',
-      practices: 'Muslims strive in night prayer and Quran recitation, seeking the night among the odd nights of the last ten, and some retreat to the mosque in iʿtikaf as the Prophet ﷺ did. He taught Aisha to say on it: "O Allah, You are Pardoning and love pardon, so pardon me."',
+      practices: 'Muslims strive in night prayer and Quran recitation, seeking the night among the odd nights of the last ten, and some retreat to the mosque in itikaf as the Prophet ﷺ did. He taught Aisha to say on it: "O Allah, You are Pardoning and love pardon, so pardon me."',
     },
     ur: {
       name: 'شبِ قدر',
@@ -286,10 +339,11 @@ export const OCCASIONS: OccDef[] = [
       practices: 'يحييها كثيرون بالدعاء والاستغفار وتصفية القلوب من الشحناء التي تمنع المغفرة كما في الحديث. ويصوم بعضهم يوم النصف ضمن الأيام البيض (13 و14 و15)، مع مراعاة أن تخصيصها بعبادات معيّنة محل خلاف بين أهل العلم.',
     },
     en: {
-      name: 'Mid-Shaʿban',
-      spellings: 'Also written Mid-Shaban or Nisf Shaban, and known as Shab-e-Barat in South Asia.',
-      what: 'Mid-Shaʿban (Laylat al-Baraʾah) is the 15th night of the month of Shaʿban, observed by many Muslims with supplication, remembrance and prayer. Scholars have differed over singling it out for specific acts of worship, but it is widely regarded as a blessed night for increasing in good deeds and seeking forgiveness.',
-      virtues: 'A hadith — graded sound by a number of scholars — states: "Allah looks upon His creation on the middle night of Shaʿban and forgives them all, except one who associates partners with Him or one who harbours rancour." The Prophet ﷺ also fasted more in Shaʿban than in any month besides Ramadan.',
+      name: 'Mid-Shaban',
+      alias: 'Shab-e-Barat',
+      spellings: 'Also written Nisf Shaban, 15 Shaban or Laylat al-Baraah, and Shab e Barat or Shabe Barat in South Asia.',
+      what: 'Mid-Shaban (Laylat al-Baraah) is the 15th night of the month of Shaban, observed by many Muslims with supplication, remembrance and prayer. Scholars have differed over singling it out for specific acts of worship, but it is widely regarded as a blessed night for increasing in good deeds and seeking forgiveness.',
+      virtues: 'A hadith — graded sound by a number of scholars — states: "Allah looks upon His creation on the middle night of Shaban and forgives them all, except one who associates partners with Him or one who harbours rancour." The Prophet ﷺ also fasted more in Shaban than in any month besides Ramadan.',
       practices: 'Many spend it in supplication and seeking forgiveness, and in clearing the heart of the rancour that bars forgiveness per the hadith. Some fast the 15th as one of the three "white days" (13th–15th), while noting that assigning the night specific rituals remains a point of scholarly difference.',
     },
     ur: {
@@ -310,9 +364,9 @@ export const OCCASIONS: OccDef[] = [
     },
     en: {
       name: 'Start of Rajab',
-      what: 'The first day of Rajab, one of the four sacred months of which Allah said: "of them, four are sacred." Rajab stands alone among them — falling singly between Jumada al-Akhirah and Shaʿban, while the other three run consecutively. Its arrival signals that Shaʿban, and then Ramadan, are drawing near.',
+      what: 'The first day of Rajab, one of the four sacred months of which Allah said: "of them, four are sacred." Rajab stands alone among them — falling singly between Jumada al-Akhirah and Shaban, while the other three run consecutively. Its arrival signals that Shaban, and then Ramadan, are drawing near.',
       virtues: 'Allah honoured the sacred months in His Book and forbade wrongdoing in them: "so do not wrong yourselves therein." Good deeds in them carry greater reward and sins a heavier burden, as the exegetes noted — and Rajab opens the season of blessings that extends to Ramadan.',
-      practices: 'No specific ritual is established for the first of Rajab, but many Muslims treat it as the start of their spiritual preparation for Ramadan — renewing voluntary fasting, Quran and istighfar. A well-known supplication is often repeated: "O Allah, bless us in Rajab and Shaʿban, and let us reach Ramadan."',
+      practices: 'No specific ritual is established for the first of Rajab, but many Muslims treat it as the start of their spiritual preparation for Ramadan — renewing voluntary fasting, Quran and istighfar. A well-known supplication is often repeated: "O Allah, bless us in Rajab and Shaban, and let us reach Ramadan."',
     },
     ur: {
       name: 'ماہِ رجب کا آغاز',
@@ -374,7 +428,7 @@ export const OCCASIONS: OccDef[] = [
     en: {
       name: 'Days of Tashriq',
       what: 'The Days of Tashriq are the 11th, 12th and 13th of Dhul-Hijjah, immediately following the Day of Sacrifice. Pilgrims spend their nights at Mina and stone the three Jamarat, and for everyone they extend the joy of Eid al-Adha. The name refers to the old practice of drying the sacrificial meat in the sun.',
-      virtues: 'The Prophet ﷺ described them: "The Days of Tashriq are days of eating, drinking and remembering Allah." They are the "appointed days" of the verse "And remember Allah during appointed days," and fasting them is not permitted — except for a pilgrim who cannot find the tamattuʿ sacrifice.',
+      virtues: 'The Prophet ﷺ described them: "The Days of Tashriq are days of eating, drinking and remembering Allah." They are the "appointed days" of the verse "And remember Allah during appointed days," and fasting them is not permitted — except for a pilgrim who cannot find the tamattu sacrifice.',
       practices: 'Pilgrims stone the three Jamarat after midday and stay overnight at Mina — those who wish to leave early may depart on the 12th. All Muslims continue the takbir after every prayer until Asr of the 13th, while feasts, distribution of sacrificial meat and family visits carry on.',
     },
     ur: {
@@ -396,7 +450,7 @@ export const OCCASIONS: OccDef[] = [
       name: 'Last Ten Nights of Ramadan',
       what: 'The last ten nights of Ramadan begin at sunset of the 20th day and are the greatest nights of the year, for among them is Laylat al-Qadr — better than a thousand months. The Prophet ﷺ devoted himself in them to worship as in no other time.',
       virtues: 'Aisha (may Allah be pleased with her) said: "When the last ten began, the Prophet ﷺ would tighten his waist-wrapper, spend the night in worship and wake his family." In them Laylat al-Qadr is sought on the odd nights, and whoever stands it in faith and hope is forgiven his past sins.',
-      practices: 'It is recommended to enliven the nights with prayer and tahajjud, to wake one’s family for worship, and to observe iʿtikaf in the mosque as the Prophet ﷺ did until his passing. Muslims abound in the supplication "O Allah, You are Pardoning and love pardon, so pardon me," in charity, and in completing the Quran.',
+      practices: 'It is recommended to enliven the nights with prayer and tahajjud, to wake one’s family for worship, and to observe itikaf in the mosque as the Prophet ﷺ did until his passing. Muslims abound in the supplication "O Allah, You are Pardoning and love pardon, so pardon me," in charity, and in completing the Quran.',
     },
     ur: {
       name: 'رمضان کا آخری عشرہ',

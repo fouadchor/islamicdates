@@ -10,9 +10,9 @@ const description = 'Authentic supplications and remembrances from the Quran and
 const jsonLd = JSON.stringify([
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
     { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://islamicdates.org/en/' },
-    { '@type': 'ListItem', 'position': 2, 'name': 'Duʿaʾ', 'item': canonical },
+    { '@type': 'ListItem', 'position': 2, 'name': 'Dua', 'item': canonical },
   ] },
-  { '@context': 'https://schema.org', '@type': 'ItemList', 'name': 'Duʿaʾ & adhkar sections', 'itemListElement': DUA_SECTIONS.map((s, i) => ({ '@type': 'ListItem', 'position': i + 1, 'name': s.title.en, 'url': `https://islamicdates.org/en/dua/${s.id}/` })) },
+  { '@context': 'https://schema.org', '@type': 'ItemList', 'name': 'Dua & adhkar sections', 'itemListElement': DUA_SECTIONS.map((s, i) => ({ '@type': 'ListItem', 'position': i + 1, 'name': s.title.en, 'url': `https://islamicdates.org/en/dua/${s.id}/` })) },
   { '@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': DUA_HUB_FAQ.map(f => ({ '@type': 'Question', 'name': f.q.en, 'acceptedAnswer': { '@type': 'Answer', 'text': f.a.en } })) },
 ]);
 ---

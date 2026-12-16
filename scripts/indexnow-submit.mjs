@@ -12,10 +12,12 @@
 // deploy has gone out. Node 20+, no dependencies.
 //
 //   node scripts/indexnow-submit.mjs --changed
-//       URLs that entered the sitemap since the last run, the homepages, and
-//       on the first run of a new month every prayer-times page (their monthly
-//       table changes). State lives in .indexnow/state.json, which the
-//       workflow carries between runs with actions/cache.
+//       URLs that entered the sitemap since the last run, the homepages,
+//       once a day the prayer-times country pages (they carry today's times for
+//       every city), and on the first run of a new month every prayer-times
+//       page (their monthly table changes). State lives in
+//       .indexnow/state.json, which the workflow carries between runs with
+//       actions/cache.
 //
 //   node scripts/indexnow-submit.mjs --match '<regex>'
 //       Every sitemap URL matching the regex — for after a merged PR, e.g.
@@ -41,6 +43,8 @@ const STATE_FILE = '.indexnow/state.json';
 
 const ALWAYS = [`${ORIGIN}/`, `${ORIGIN}/en/`, `${ORIGIN}/ur/`];
 const PRAYER_RE = /^https:\/\/islamicdates\.org\/(?:(?:en|ur)\/)?prayer-times\//;
+// /prayer-times/<country>/ in each language — not the hub, not the city pages.
+const PRAYER_COUNTRY_RE = /^https:\/\/islamicdates\.org\/(?:(?:en|ur)\/)?prayer-times\/[a-z-]+\/$/;
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
@@ -137,10 +141,23 @@ if (match) {
     picks.push(...prayer);
   }
 
+  // The country pages show today's prayer times for every city, so their
+  // content really does change every day — and the search result is only worth
+  // clicking if Bing has read today's version. The site rebuilds twice a day;
+  // send them on the first run of each UTC day only. (On the monthly run they
+  // are already in the list above.)
+  const day = new Date().toISOString().slice(0, 10); // YYYY-MM-DD, UTC
+  const daily = Boolean(state) && state.daily !== day && !monthly;
+  if (daily) {
+    const countries = [...current].filter(u => PRAYER_COUNTRY_RE.test(u));
+    console.log(`First run of ${day}: adding ${countries.length} prayer-times country URLs.`);
+    picks.push(...countries);
+  }
+
   await submit(picks);
 
   if (!dryRun) {
     await mkdir('.indexnow', { recursive: true });
-    await writeFile(STATE_FILE, JSON.stringify({ at: new Date().toISOString(), monthly: month, urls: [...current] }));
+    await writeFile(STATE_FILE, JSON.stringify({ at: new Date().toISOString(), monthly: month, daily: day, urls: [...current] }));
   }
 }

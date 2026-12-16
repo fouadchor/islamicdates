@@ -4,6 +4,7 @@ import RamadanImsakiyahCities from './RamadanImsakiyahCities.astro';
 import { OCCASIONS, occLoc, occurrencesInGYear, gYears, fmtG, fmtGShort, fmtH, isoUTC, occBasePath, occIsIndexable } from '../lib/occasions';
 import { type Lang, pick, hMonArr, wdArr, gMonArr } from '../lib/data';
 import { h2g } from '../lib/hijri';
+import { occExtras } from '../lib/occasion-extras';
 
 interface Props { lang: Lang; slug: string; gYear: number; }
 const { lang, slug, gYear } = Astro.props;
@@ -41,13 +42,32 @@ const first = occs[0];
 // Hijri-day alias (e.g. "10 محرم" / "10 Muharram") — many people search by this.
 const hijriDay = `${occ.hd} ${hMonArr(lang)[occ.hm - 1]}`;
 
+// The dates around the occasion, the one-sentence answer and the "night begins
+// the evening before" line — see src/lib/occasion-extras.ts.
+const extras = first ? occExtras(slug, first.hy, gYear, lang) : null;
+
 // Country-by-country table rows — expected dates derived from the Umm al-Qura date + per-country shift.
-const countryRows = (occ.countries && first) ? occ.countries.map(c => ({
-  name: pick(lang, c.names[0], c.names[1], c.names[2]),
-  date: new Date(first.date.getTime() + c.shift * 86400000),
-  sighting: c.sighting,
-  holiday: c.holiday,
-})) : [];
+// A "span" row shows that date or the day after (see OccCountry.span).
+const orWord = pick(lang, 'أو', 'or', 'یا');
+function countryDate(d: Date, span: boolean | undefined): string {
+  if (!span) return fmtGShort(d, lang);
+  const next = new Date(d.getTime() + 86400000);
+  return next.getUTCMonth() === d.getUTCMonth()
+    ? `${d.getUTCDate()} ${orWord} ${fmtGShort(next, lang)}`
+    : `${fmtGShort(d, lang)} ${orWord} ${fmtGShort(next, lang)}`;
+}
+const countryRows = (occ.countries && first) ? occ.countries.map(c => {
+  const date = new Date(first.date.getTime() + c.shift * 86400000);
+  return {
+    name: pick(lang, c.names[0], c.names[1], c.names[2]),
+    when: countryDate(date, c.span),
+    sighting: c.sighting,
+    holiday: c.holiday,
+    by: c.by ? pick(lang, c.by[0], c.by[1], c.by[2]) : '',
+  };
+}) : [];
+// Ramadan and the Eids say who announces the date; Mawlid says whether it is a holiday.
+const showBy = countryRows.some(r => r.by);
 
 // Country-context FAQ (captures "...in saudi arabia / pakistan / egypt" queries) + FAQ rich result.
 const faqItems = first ? pick<{ q: string; a: string }[]>(lang, [
@@ -60,6 +80,9 @@ const faqItems = first ? pick<{ q: string; a: string }[]>(lang, [
   { q: `${loc.name} ${gYear} کب ہے؟`, a: `${loc.name} ${gYear} کو ${fmtG(first.date, lang)} ہے، یعنی ${fmtH(first.hy, occ.hm, occ.hd, lang)} (${hijriDay}) اُمّ القریٰ تقویم کے مطابق۔` },
   { q: `کیا ${loc.name} ${gYear} کی تاریخ سعودی عرب، پاکستان اور مصر جیسے ممالک میں مختلف ہوتی ہے؟`, a: `دکھائی گئی تاریخ سعودی عرب میں رائج اُمّ القریٰ تقویم سے نکالی گئی ہے۔ پاکستان، مصر اور مراکش جیسے بعض ممالک براہِ راست رؤیتِ ہلال پر انحصار کرتے ہیں، اس لیے اصل دن تقریباً ایک دن آگے پیچھے ہو سکتا ہے۔` },
 ]) : [];
+
+// Occasion-specific computed questions (how many days, Tarawih, Arafah, Hajj…).
+if (extras) faqItems.push(...extras.faq);
 
 // Practices FAQ item (rendered + included in FAQ rich result)
 if (first && loc.practices) {
@@ -135,6 +158,13 @@ const description = pick(lang,
   `${nameAlias} ${gYear} (${hijriDayPlain}): ${first ? fmtG(first.date, lang) + ', corresponding to ' + fmtH(first.hy, occ.hm, occ.hd, lang) : ''} per the Umm al-Qura calendar. Date in Saudi Arabia, Pakistan, Egypt and worldwide, with a countdown.`,
   `${nameAlias} ${gYear} (${hijriDay}): ${first ? fmtG(first.date, lang) + ' بمطابق ' + fmtH(first.hy, occ.hm, occ.hd, lang) : ''} اُمّ القریٰ تقویم کے مطابق۔ سعودی عرب، پاکستان، مصر اور دنیا بھر میں تاریخ، عددِ معکوس کے ساتھ۔`);
 
+// Where the page has a one-sentence answer, that sentence is the description:
+// it is what the search result shows, and it answers start, end and Eid at once.
+const leadDescription = extras?.lead ? pick(lang,
+  `${extras.lead} مع أهم التواريخ، وموعده في كل دولة، والعدّ التنازلي.`,
+  `${extras.lead}${loc.alias ? ` Also called ${loc.alias}.` : ''} Key dates, the date by country and a countdown.`,
+  `${extras.lead} اہم تاریخیں، ملک بہ ملک تاریخ اور عددِ معکوس۔`) : '';
+
 const breadcrumb = {
   "@context": "https://schema.org", "@type": "BreadcrumbList",
   "itemListElement": [
@@ -200,6 +230,12 @@ const t = {
   historyTitle: pick(lang, 'لمحة تاريخية', 'A brief history', 'مختصر تاریخی پس منظر'),
   countriesTitle: pick(lang, `موعد ${loc.name} ${gYear} حسب الدولة`, `${loc.name} ${gYear} date by country`, `${loc.name} ${gYear}: ملک بہ ملک تاریخ`),
   th_country: pick(lang, 'الدولة', 'Country', 'ملک'),
+  th_by: pick(lang, 'الجهة المعلِنة', 'Announced by', 'اعلان کرنے والا ادارہ'),
+  th_milestone: pick(lang, 'المناسبة', 'Occasion', 'موقع'),
+  byNote: pick(lang,
+    'النجمة تعني أن الموعد النهائي يُعلن بعد تحرّي هلال الشهر. وحيث يظهر تاريخان فالثاني هو الموعد إذا لم يثبت الهلال محلياً في الليلة الأولى.',
+    'An asterisk means the final date is announced after the month’s crescent is looked for. Where two dates are shown, the second applies if the crescent is not sighted locally on the first evening.',
+    'ستارے کا مطلب ہے کہ حتمی تاریخ کا اعلان مہینے کا چاند دیکھنے کے بعد ہوتا ہے۔ جہاں دو تاریخیں ہیں وہاں دوسری تب ہوگی جب پہلی شام مقامی طور پر چاند نظر نہ آئے۔'),
   th_expected: pick(lang, 'التاريخ المتوقع', 'Expected date', 'متوقع تاریخ'),
   th_holiday: pick(lang, 'إجازة رسمية؟', 'Public holiday?', 'سرکاری چھٹی؟'),
   yesTxt: pick(lang, 'نعم', 'Yes', 'ہاں'),
@@ -207,7 +243,7 @@ const t = {
   sightNote: pick(lang, 'الدول المعلَّمة بنجمة تعتمد رؤية الهلال المحلية، فقد يتقدّم التاريخ الفعلي أو يتأخّر يوماً واحداً.', 'Countries marked with an asterisk rely on local moon sighting; the actual date may shift by about one day.', 'ستارے (*) والے ممالک مقامی رؤیتِ ہلال پر انحصار کرتے ہیں؛ اصل تاریخ تقریباً ایک دن آگے پیچھے ہو سکتی ہے۔'),
 };
 ---
-<Layout title={title} description={description} canonical={canonical} lang={lang} jsonLd={jsonLd}
+<Layout title={title} description={leadDescription || description} canonical={canonical} lang={lang} jsonLd={jsonLd}
   arPath={occBasePath(slug, gYear, 'ar')} enPath={occBasePath(slug, gYear, 'en')} urPath={occBasePath(slug, gYear, 'ur')}
   googleNoindex={!occIsIndexable(gYear)}>
   <header class="site-header">
@@ -248,6 +284,8 @@ const t = {
               <a href={gcalUrl} target="_blank" rel="noopener" style="padding:9px 16px;border-radius:11px;background:var(--accent);color:var(--accent-contrast);font-weight:700;font-size:13.5px;text-decoration:none">{t.gcal}</a>
               <button type="button" id="ics-btn" style="padding:9px 16px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);color:var(--accent);font-weight:700;font-size:13.5px;cursor:pointer">{t.ics}</button>
             </div>
+            {extras?.lead && <p class="section-p" style="margin-top:16px;color:var(--text)">{extras.lead}</p>}
+            {extras?.nightNote && <p class="section-p" style="margin-top:16px;color:var(--text)">{extras.nightNote}</p>}
             {occs.length > 1 && (
               <p class="section-p" style="margin-top:16px">{t.twiceNote} {occs.map(o => fmtG(o.date, lang)).join(t.twiceJoin)}.</p>
             )}
@@ -259,6 +297,34 @@ const t = {
         <img src={occImg.src} alt={occImgAlt} width="1200" height="480"
           loading="lazy" decoding="async"
           style="order:1;width:100%;height:auto;border-radius:16px;display:block" />
+      )}
+
+      {extras && extras.keyDates.length > 0 && (
+        <section class="card section-card" style="order:1">
+          <h2 class="section-h2">{extras.keyDatesTitle}</h2>
+          <div style="overflow-x:auto;margin-top:12px">
+            <table style="width:100%;border-collapse:collapse;font-size:14.5px">
+              <thead>
+                <tr style="text-align:start;color:var(--muted)">
+                  <th scope="col" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_milestone}</th>
+                  <th scope="col" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_greg}</th>
+                  <th scope="col" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_hijri}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {extras.keyDates.map(k => (
+                  <tr>
+                    <th scope="row" style="text-align:start;padding:9px 10px;border-bottom:1px solid var(--border);font-weight:700">
+                      {k.href ? <a href={k.href} style="color:var(--accent);text-decoration:none">{k.label}</a> : k.label}
+                    </th>
+                    <td style="padding:9px 10px;border-bottom:1px solid var(--border)">{k.when}</td>
+                    <td style="padding:9px 10px;border-bottom:1px solid var(--border);color:var(--muted)">{k.hijri}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
 
       <section class="card section-card" style="order:2">
@@ -295,21 +361,21 @@ const t = {
                 <tr style="text-align:start;color:var(--muted)">
                   <th style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_country}</th>
                   <th style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_expected}</th>
-                  <th style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_holiday}</th>
+                  <th style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{showBy ? t.th_by : t.th_holiday}</th>
                 </tr>
               </thead>
               <tbody>
                 {countryRows.map(r => (
                   <tr>
                     <td style="padding:8px 10px;border-bottom:1px solid var(--border);font-weight:700">{r.name}</td>
-                    <td style="padding:8px 10px;border-bottom:1px solid var(--border)">{fmtGShort(r.date, lang)}{r.sighting ? ' *' : ''}</td>
-                    <td style="padding:8px 10px;border-bottom:1px solid var(--border);color:var(--muted)">{r.holiday ? t.yesTxt : t.noTxt}</td>
+                    <td style="padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap">{r.when}{r.sighting ? ' *' : ''}</td>
+                    <td style="padding:8px 10px;border-bottom:1px solid var(--border);color:var(--muted)">{showBy ? r.by : (r.holiday ? t.yesTxt : t.noTxt)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p class="section-p" style="margin-top:10px;font-size:13.5px;color:var(--muted)">{t.sightNote}</p>
+          <p class="section-p" style="margin-top:10px;font-size:13.5px;color:var(--muted)">{showBy ? t.byNote : t.sightNote}</p>
         </section>
       )}
 
@@ -350,7 +416,11 @@ const t = {
           </table>
         </div>
       </section>
-      {showImsakiyah && <RamadanImsakiyahCities lang={lang} />}
+      {/* The sections of this page are placed with CSS `order`. This block had
+          none, so it defaulted to 0 and rendered first — 34 city links above the
+          H1 and the date, on the site's most-visited search landing page. It now
+          follows the description of the occasion. */}
+      {showImsakiyah && <div style="order:2"><RamadanImsakiyahCities lang={lang} /></div>}
 
     </main>
 

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import QiblaIsland from '../components/QiblaIsland';
+import QiblaCities from '../components/QiblaCities.astro';
 
 const canonical = 'https://islamicdates.org/qibla/';
 const title = 'اتجاه القبلة من موقعك الآن · بوصلة القبلة بدقة عالية';
@@ -51,6 +52,8 @@ const jsonLd = JSON.stringify([
       </section>
 
       <QiblaIsland lang="ar" client:load />
+      
+      <QiblaCities lang="ar" />
 
       <section class="card section-card" style="order:3">
         <h2 class="section-h2">كيف تُحسب زاوية القبلة؟</h2>

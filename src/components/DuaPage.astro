@@ -39,7 +39,7 @@ const related = [
       <div class="logo-icon">☾</div>
       <div>
         <div class="brand">{L('التقويم الهجري', 'Hijri Calendar', 'ہجری کیلنڈر')}</div>
-        <div class="tagline">{L('الدعاء والأذكار', 'Duʿaʾ & Adhkar', 'دعا و اذکار')}</div>
+        <div class="tagline">{L('الدعاء والأذكار', 'Dua & Adhkar', 'دعا و اذکار')}</div>
       </div>
     </a>
     <a href={home} class="home-btn">
@@ -70,7 +70,7 @@ const related = [
     </section>
 
     <!-- Hub: each card opens its own standalone category page -->
-    <nav class="topic-cards" aria-label={L('أقسام الدعاء', 'Duʿaʾ sections', 'دعا کے حصے')}>
+    <nav class="topic-cards" aria-label={L('أقسام الدعاء', 'Dua sections', 'دعا کے حصے')}>
       {DUA_SECTIONS.map(s => (
         <a class="topic-card" href={catHref(s.id)}>
           <span class="tc-ic" aria-hidden="true">{ICONS[s.id] ?? '☾'}</span>
