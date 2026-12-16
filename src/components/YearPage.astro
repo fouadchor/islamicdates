@@ -52,22 +52,26 @@ const daysWord = pick(lang, 'يوماً', 'days', 'دن');
 const canonical = `https://islamicdates.org${yearBasePath(hy, lang)}`;
 const sep = lang === 'en' ? ', ' : '، ';
 
+// The Arabic title and H1 lead with «تقويم أم القرى»: that is the name people in
+// the Gulf type for the Hijri calendar («تقويم ام القرى» / «ام القرى» ≈ 1.3K Bing
+// impressions a month, all landing on the homepage at position 6–10), and this
+// page is the year's Umm al-Qura calendar in full.
 const title = pick(lang,
-  `التقويم الهجري ${hy} بالميلادي — أشهر ومناسبات ${hy} هـ`,
+  `تقويم أم القرى ${hy} هـ بالميلادي — التقويم الهجري ${hy} بأشهره ومناسباته`,
   `${hy} Hijri to Gregorian — Islamic Calendar ${gSpan}`,
   `ہجری سال ${hy} عیسوی میں — ${hy} ھ کا اسلامی کیلنڈر`);
 const description = pick(lang,
-  `السنة الهجرية ${hy} تبدأ في ${fmtGShort(start, lang)} وتنتهي في ${fmtGShort(end, lang)} (${len} يوماً). الأشهر الاثنا عشر ببداية كل شهر ونهايته بالميلادي، ومواعيد رمضان والعيدين وسائر المناسبات وفق تقويم أم القرى.`,
+  `تقويم أم القرى ${hy}: السنة الهجرية ${hy} تبدأ في ${fmtGShort(start, lang)} وتنتهي في ${fmtGShort(end, lang)} (${len} يوماً). الأشهر الاثنا عشر ببداية كل شهر ونهايته بالميلادي، ومواعيد رمضان والعيدين وسائر المناسبات وفق تقويم أم القرى.`,
   `${hy} AH runs from ${fmtGShort(start, lang)} to ${fmtGShort(end, lang)} (${len} days). All 12 months of ${hy} with their Gregorian start and end dates, plus Ramadan, both Eids and the other occasions — per the Umm al-Qura calendar.`,
   `${hy} ھ کا آغاز ${fmtGShort(start, lang)} اور اختتام ${fmtGShort(end, lang)} کو ہوتا ہے (${len} دن)۔ بارہ مہینوں کی عیسوی تاریخِ آغاز و اختتام، اور رمضان، عیدین و دیگر مناسبتوں کی تاریخیں، اُمّ القریٰ تقویم کے مطابق۔`);
 
 const intro = pick(lang,
   `تبدأ السنة الهجرية ${hy} بغرّة محرم الموافق ${fmtG(start, lang)}، وتنتهي بآخر يوم من ذي الحجة الموافق ${fmtG(end, lang)}${gy1 === gy2 ? '' : `، فتمتد على عامَي ${gy1} و${gy2} ميلادياً`}. عدد أيامها ${len} يوماً: ${n30} أشهر من ثلاثين يوماً و${n29} من تسعة وعشرين. يبدأ فيها رمضان يوم ${fmtG(ram.start, lang)}، ويوافق عيد الفطر يوم ${fmtG(fitr, lang)}، وعيد الأضحى يوم ${fmtG(adha, lang)}.`,
-  `${hy} AH begins on 1 Muharram, ${fmtG(start, lang)}, and ends with the last day of Dhuʾl-Hijjah on ${fmtG(end, lang)}${gy1 === gy2 ? '' : ` — so it spans both ${gy1} and ${gy2}`}. It has ${len} days: ${n30} months of 30 days and ${n29} of 29. Ramadan ${hy} begins on ${fmtG(ram.start, lang)}, Eid al-Fitr falls on ${fmtG(fitr, lang)} and Eid al-Adha on ${fmtG(adha, lang)}.`,
+  `${hy} AH begins on 1 Muharram, ${fmtG(start, lang)}, and ends with the last day of Dhul-Hijjah on ${fmtG(end, lang)}${gy1 === gy2 ? '' : ` — so it spans both ${gy1} and ${gy2}`}. It has ${len} days: ${n30} months of 30 days and ${n29} of 29. Ramadan ${hy} begins on ${fmtG(ram.start, lang)}, Eid al-Fitr falls on ${fmtG(fitr, lang)} and Eid al-Adha on ${fmtG(adha, lang)}.`,
   `${hy} ھ کا آغاز یکم محرم یعنی ${fmtG(start, lang)} کو ہوتا ہے اور اختتام ذوالحجہ کے آخری دن ${fmtG(end, lang)} کو${gy1 === gy2 ? '' : `، یوں یہ سال ${gy1} اور ${gy2} دونوں پر محیط ہے`}۔ اس کے ${len} دن ہیں: ${n30} مہینے تیس دن کے اور ${n29} انتیس دن کے۔ رمضان ${hy} کا آغاز ${fmtG(ram.start, lang)} کو، عید الفطر ${fmtG(fitr, lang)} کو اور عید الاضحیٰ ${fmtG(adha, lang)} کو ہے۔`);
 
 const t = {
-  h1: pick(lang, `التقويم الهجري ${hy} هـ بالميلادي`, `${hy} Hijri to Gregorian: the ${hy} AH calendar`, `${hy} ھ ہجری سے عیسوی: ${hy} ھ کا کیلنڈر`),
+  h1: pick(lang, `تقويم أم القرى ${hy} هـ بالميلادي`, `${hy} Hijri to Gregorian: the ${hy} AH calendar`, `${hy} ھ ہجری سے عیسوی: ${hy} ھ کا کیلنڈر`),
   startLbl: pick(lang, 'بداية السنة', 'Year begins', 'سال کا آغاز'),
   endLbl: pick(lang, 'نهاية السنة', 'Year ends', 'سال کا اختتام'),
   daysLbl: pick(lang, 'عدد الأيام', 'Days in year', 'سال کے دن'),

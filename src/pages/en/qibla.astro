@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import QiblaIsland from '../../components/QiblaIsland';
+import QiblaCities from '../../components/QiblaCities.astro';
 
 const canonical = 'https://islamicdates.org/en/qibla/';
 const title = 'Qibla Direction from My Location · Accurate Qibla Compass';
@@ -51,6 +52,8 @@ const jsonLd = JSON.stringify([
       </section>
 
       <QiblaIsland lang="en" client:load />
+      
+      <QiblaCities lang="en" />
 
       <section class="card section-card" style="order:3">
         <h2 class="section-h2">How the Qibla angle is calculated</h2>

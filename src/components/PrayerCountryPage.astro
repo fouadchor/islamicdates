@@ -1,27 +1,137 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { type PtCountry, citiesOfCountry, cityPath, countryPath, ptBase } from '../lib/cities';
+import CountryTodayTable, { type CountryTodayRow } from './CountryTodayTable';
+import { type PtCountry, citiesOfCountry, cityMethod, cityPath, countryPath, ptBase } from '../lib/cities';
 import { METHODS } from '../lib/prayer';
-import { type Lang, pick } from '../lib/data';
+import { zoneOffsetHours } from '../lib/qibla';
+import { imsakBase } from '../lib/imsakiyah';
+import { todayTimes, fmtSpanMinutes, arMinutes, arCities } from '../lib/prayer-today';
+import { countryNotes, MAGHREB_FR } from '../lib/prayer-country-notes';
+import { type Lang, pick, gMonArr, wdArr } from '../lib/data';
 
 interface Props { lang: Lang; country: PtCountry }
 const { lang, country } = Astro.props;
 
 const countryName = pick(lang, country.ar, country.en, country.ur);
+// "the United States", "the Netherlands" — for English running text only.
+const enName = /^(United|Netherlands|Philippines|Maldives)/.test(country.en) ? `the ${country.en}` : country.en;
 const methodName  = pick(lang, METHODS[country.method].ar, METHODS[country.method].en, METHODS[country.method].ur);
 const cities      = citiesOfCountry(country.code);
 const canonical   = `https://islamicdates.org${countryPath(country.slug, lang)}`;
 const homeHref    = pick(lang, '/', '/en/', '/ur/');
+const cname       = (c: { ar: string; en: string; ur: string }) => pick(lang, c.ar, c.en, c.ur);
+
+// ---- Today's times, computed at build time so they are in the HTML ----------
+// (see src/lib/prayer-today.ts for why). The site is rebuilt twice a day, and
+// CountryTodayTable recomputes the rows in the browser.
+const now = new Date();
+const computed = cities.map(c => {
+  const place = { lat: c.lat, lng: c.lng, zone: c.zone, method: cityMethod(c) };
+  return { city: c, place, tt: todayTimes(place, now) };
+});
+const rows: CountryTodayRow[] = computed.map(({ city, place, tt }) => ({
+  ...place, name: cname(city), href: cityPath(country.slug, city.slug, lang), key: tt.key, t: tt.t,
+}));
+
+// The first city in the dataset is the country's principal one.
+const main     = computed[0];
+const mainName = cname(main.city);
+const mt       = main.tt.t;
+const [ty, tm, td] = main.tt.key.split('-').map(Number);
+const todayUTC = new Date(Date.UTC(ty, tm - 1, td));
+const wd       = wdArr(lang)[todayUTC.getUTCDay()];
+const dayLabel = `${wd}${lang === 'en' ? ',' : ''} ${td} ${gMonArr(lang)[tm - 1]} ${ty}`;
+
+const todaySentence = pick(lang,
+  `مواقيت الصلاة اليوم في ${mainName} (${dayLabel}): الفجر ${mt.fajr}، الشروق ${mt.sunrise}، الظهر ${mt.dhuhr}، العصر ${mt.asr}، المغرب ${mt.maghrib}، العشاء ${mt.isha}.`,
+  `Prayer times in ${mainName} today (${dayLabel}): Fajr ${mt.fajr}, Sunrise ${mt.sunrise}, Dhuhr ${mt.dhuhr}, Asr ${mt.asr}, Maghrib ${mt.maghrib}, Isha ${mt.isha}.`,
+  `${mainName} میں آج کے اوقاتِ نماز (${dayLabel}): فجر ${mt.fajr}، طلوعِ آفتاب ${mt.sunrise}، ظہر ${mt.dhuhr}، عصر ${mt.asr}، مغرب ${mt.maghrib}، عشاء ${mt.isha}۔`);
+
+// ---- How the cities differ today -------------------------------------------
+// Only when every city shares one clock: comparing local times across time
+// zones (the United States, Russia, Indonesia…) would say nothing.
+const offsets = new Set(computed.map(x => zoneOffsetHours(x.city.zone, now)));
+const oneClock = offsets.size === 1 && computed.length > 1;
+const byMaghrib = [...computed].sort((a, b) => a.tt.min.maghrib - b.tt.min.maghrib);
+const firstM = byMaghrib[0], lastM = byMaghrib[byMaghrib.length - 1];
+const spread = lastM.tt.min.maghrib - firstM.tt.min.maghrib;
+const dayLen = main.tt.min.maghrib - main.tt.min.sunrise;
+
+const diffSentence = oneClock && spread > 0 ? pick(lang,
+  `تختلف المواقيت بين مدن ${countryName} بحسب خط الطول والعرض: اليوم يُؤذَّن المغرب أولاً في ${cname(firstM.city)} عند ${firstM.tt.t.maghrib} وآخراً في ${cname(lastM.city)} عند ${lastM.tt.t.maghrib}، أي بفارق ${arMinutes(spread)}.`,
+  `Times differ between cities in ${enName} with longitude and latitude: today Maghrib comes first in ${cname(firstM.city)} at ${firstM.tt.t.maghrib} and last in ${cname(lastM.city)} at ${lastM.tt.t.maghrib} — ${spread} ${spread === 1 ? 'minute' : 'minutes'} apart.`,
+  `${countryName} کے شہروں میں اوقات طول بلد اور عرض بلد کے لحاظ سے مختلف ہوتے ہیں: آج مغرب سب سے پہلے ${cname(firstM.city)} میں ${firstM.tt.t.maghrib} پر اور سب سے آخر میں ${cname(lastM.city)} میں ${lastM.tt.t.maghrib} پر ہے — یعنی ${spread} منٹ کا فرق۔`)
+  : !oneClock && computed.length > 1 ? pick(lang,
+  `تمتد ${countryName} على أكثر من منطقة زمنية، وكل مدينة في الجدول معروضة بتوقيتها المحلي.`,
+  `${enName.replace(/^the /, 'The ')} spans more than one time zone; each city in the table is shown in its own local time.`,
+  `${countryName} ایک سے زیادہ ٹائم زون پر پھیلا ہوا ہے؛ جدول میں ہر شہر اپنے مقامی وقت میں دکھایا گیا ہے۔`)
+  : '';
+
+const dayLenSentence = dayLen > 0 ? pick(lang,
+  `طول النهار في ${mainName} اليوم من الشروق إلى المغرب ${fmtSpanMinutes(dayLen, 'ar')}.`,
+  `Daylight in ${mainName} today, from sunrise to Maghrib, lasts ${fmtSpanMinutes(dayLen, 'en')}.`,
+  `${mainName} میں آج طلوعِ آفتاب سے مغرب تک دن کی لمبائی ${fmtSpanMinutes(dayLen, 'ur')} ہے۔`) : '';
+
+// ---- The method this page uses, read from the same table as the calculation --
+const mp = METHODS[country.method].params;
+const ishaTxt = typeof mp.isha === 'number'
+  ? pick(lang, `زاوية العشاء ${mp.isha}°`, `an Isha angle of ${mp.isha}°`, `عشاء کا زاویہ ${mp.isha}°`)
+  : pick(lang, `العشاء بعد المغرب بـ ${mp.isha.minutes} دقيقة`, `Isha ${mp.isha.minutes} minutes after Maghrib`, `عشاء مغرب کے ${mp.isha.minutes} منٹ بعد`);
+const methodSentence = pick(lang,
+  `تُحسب المواقيت في هذه الصفحة بطريقة ${methodName}: زاوية الفجر ${mp.fajr}° تحت الأفق، و${ishaTxt}، والعصر حين يصير ظل الشيء مثله.`,
+  `Times on this page are calculated with the ${methodName} method: a Fajr angle of ${mp.fajr}° below the horizon, ${ishaTxt}, and Asr when an object's shadow equals its length.`,
+  `اس صفحے پر اوقات ${methodName} کے طریقے سے نکالے گئے ہیں: فجر کا زاویہ افق سے ${mp.fajr}° نیچے، ${ishaTxt}، اور عصر جب کسی چیز کا سایہ اس کے برابر ہو جائے۔`);
+const notes = countryNotes(country.code).map(n => pick(lang, n[0], n[1], n[2]));
+const officialSentence = pick(lang,
+  'المواقيت المحسوبة قد تختلف بدقائق قليلة عن التقويم الرسمي، ويمكن تغيير طريقة الحساب من صفحة كل مدينة.',
+  'Calculated times can differ from the official timetable by a few minutes, and the method can be changed on each city page.',
+  'حساب سے نکالے گئے اوقات سرکاری نظام الاوقات سے چند منٹ مختلف ہو سکتے ہیں، اور ہر شہر کے صفحے پر طریقہ بدلا جا سکتا ہے۔');
+
+const fr = lang === 'ar' ? MAGHREB_FR[country.code] : undefined;
+const frSentence = fr
+  ? `Horaires de prière ${fr.country} aujourd'hui (awkat salat) — ${fr.city} : Fajr ${mt.fajr} · Chourouk ${mt.sunrise} · Dohr ${mt.dhuhr} · Asr ${mt.asr} · Maghrib ${mt.maghrib} · Icha ${mt.isha}.`
+  : '';
+
+// One FAQ block carries everything that is not the table: the two times people
+// ask for by name, the method, and how the cities differ. Each fact appears on
+// the page once.
+const faq = [
+  {
+    q: pick(lang, `متى أذان الفجر اليوم في ${mainName}؟`, `What time is Fajr in ${mainName} today?`, `${mainName} میں آج فجر کا وقت کیا ہے؟`),
+    a: pick(lang,
+      `يُؤذَّن الفجر في ${mainName} اليوم ${dayLabel} عند ${mt.fajr}، وتشرق الشمس عند ${mt.sunrise}.`,
+      `Fajr in ${mainName} today, ${dayLabel}, is at ${mt.fajr}, and sunrise is at ${mt.sunrise}.`,
+      `${mainName} میں آج ${dayLabel} کو فجر ${mt.fajr} پر ہے، اور طلوعِ آفتاب ${mt.sunrise} پر۔`),
+  },
+  {
+    q: pick(lang, `متى أذان المغرب اليوم في ${mainName}؟`, `What time is Maghrib in ${mainName} today?`, `${mainName} میں آج مغرب کا وقت کیا ہے؟`),
+    a: [pick(lang,
+      `أذان المغرب في ${mainName} اليوم عند ${mt.maghrib}، ثم العشاء عند ${mt.isha}.`,
+      `Maghrib in ${mainName} today is at ${mt.maghrib}, followed by Isha at ${mt.isha}.`,
+      `${mainName} میں آج مغرب ${mt.maghrib} پر ہے، پھر عشاء ${mt.isha} پر۔`), dayLenSentence].filter(Boolean).join(' '),
+  },
+  {
+    q: pick(lang, `ما طريقة حساب مواقيت الصلاة في ${countryName}؟`, `How are prayer times in ${enName} calculated?`, `${countryName} میں اوقاتِ نماز کیسے نکالے جاتے ہیں؟`),
+    a: [methodSentence, ...notes, officialSentence].join(' '),
+  },
+  ...(diffSentence ? [{
+    q: pick(lang, `هل تختلف مواقيت الصلاة بين مدن ${countryName}؟`, `Do prayer times differ between cities in ${enName}?`, `کیا ${countryName} کے شہروں میں اوقاتِ نماز مختلف ہوتے ہیں؟`),
+    a: diffSentence,
+  }] : []),
+];
 
 const title = pick(lang,
   `مواقيت الصلاة في ${countryName} · جميع المدن — اليوم وطوال الشهر`,
   `Prayer Times in ${countryName} · All Cities — Today & Monthly`,
   `${countryName} میں اوقاتِ نماز · تمام شہر — آج اور پورا مہینہ`);
 
+// The description leads with today's actual times: it is what the search
+// result shows, and the results ranked above these pages all do the same.
+const others = cities.slice(1, 5).map(cname);
 const description = pick(lang,
-  `مواقيت الصلاة في مدن ${countryName}: ${cities.slice(0, 6).map(c => c.ar).join('، ')} وغيرها. مواقيت اليوم، جدول شهري كامل، واتجاه القبلة لكل مدينة. الحساب وفق ${methodName}.`,
-  `Prayer times for cities in ${countryName}: ${cities.slice(0, 6).map(c => c.en).join(', ')} and more. Today's times, a full monthly timetable and Qibla direction for every city. Calculated per ${methodName}.`,
-  `${countryName} کے شہروں کے اوقاتِ نماز: ${cities.slice(0, 6).map(c => c.ur).join('، ')} وغیرہ۔ آج کے اوقات، مکمل ماہانہ جدول اور ہر شہر کے لیے قبلہ کا رخ۔ حساب ${methodName} کے مطابق۔`);
+  `${todaySentence}${others.length ? ` ومواقيت ${others.join('، ')} وبقية مدن ${countryName} مع الجدول الشهري واتجاه القبلة.` : ' مع الجدول الشهري واتجاه القبلة.'}`,
+  `${todaySentence}${others.length ? ` Plus ${others.join(', ')} and every other city in ${enName}, with monthly timetables and Qibla direction.` : ' With a monthly timetable and Qibla direction.'}`,
+  `${todaySentence}${others.length ? ` نیز ${others.join('، ')} اور ${countryName} کے باقی شہر، ماہانہ جدول اور قبلہ کے رخ کے ساتھ۔` : ' ماہانہ جدول اور قبلہ کے رخ کے ساتھ۔'}`);
 
 const jsonLd = JSON.stringify([
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
@@ -30,7 +140,8 @@ const jsonLd = JSON.stringify([
     { '@type': 'ListItem', 'position': 3, 'name': countryName, 'item': canonical },
   ] },
   { '@context': 'https://schema.org', '@type': 'ItemList', 'name': title,
-    'itemListElement': cities.map((c, i) => ({ '@type': 'ListItem', 'position': i + 1, 'name': pick(lang, c.ar, c.en, c.ur), 'url': `https://islamicdates.org${cityPath(country.slug, c.slug, lang)}` })) },
+    'itemListElement': cities.map((c, i) => ({ '@type': 'ListItem', 'position': i + 1, 'name': cname(c), 'url': `https://islamicdates.org${cityPath(country.slug, c.slug, lang)}` })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': faq.map(f => ({ '@type': 'Question', 'name': f.q, 'acceptedAnswer': { '@type': 'Answer', 'text': f.a } })) },
 ]);
 
 const t = {
@@ -40,13 +151,15 @@ const t = {
   homeAria: pick(lang, 'الانتقال إلى الصفحة الرئيسية', 'Go to homepage', 'ہوم پیج پر جائیں'),
   h1:       pick(lang, `مواقيت الصلاة في ${countryName}`, `Prayer Times in ${countryName}`, `${countryName} میں اوقاتِ نماز`),
   intro:    pick(lang,
-    `اختر مدينتك لعرض مواقيت الصلاة الخمس اليوم، مع جدول شهري كامل واتجاه القبلة وعدّ تنازلي للصلاة القادمة. طريقة الحساب الافتراضية في ${countryName} هي ${methodName} ويمكن تغييرها من داخل الصفحة.`,
-    `Choose your city to see today's five prayer times, with a full monthly timetable, Qibla direction and a live countdown to the next prayer. The default calculation method for ${countryName} is ${methodName}; it can be changed on each page.`,
-    `اپنا شہر منتخب کریں اور آج کے پانچ نمازوں کے اوقات، مکمل ماہانہ جدول، قبلہ کا رخ اور اگلی نماز کی الٹی گنتی دیکھیں۔ ${countryName} کے لیے طے شدہ طریقہ ${methodName} ہے جو ہر صفحے پر بدلا جا سکتا ہے۔`),
-  cities:   pick(lang, `المدن (${cities.length})`, `Cities (${cities.length})`, `شہر (${cities.length})`),
+    `الجدول أدناه يعرض مواقيت الصلوات الخمس والشروق اليوم في ${cities.length > 1 ? arCities(cities.length) : mainName}، ولكل مدينة صفحة فيها جدول الشهر كاملاً واتجاه القبلة وعدّ تنازلي للصلاة القادمة.`,
+    `The table below shows today's five prayers and sunrise for ${cities.length > 1 ? `${cities.length} cities` : mainName}; each city has its own page with the full monthly timetable, the Qibla direction and a countdown to the next prayer.`,
+    `نیچے کا جدول ${cities.length > 1 ? `${cities.length} شہروں` : mainName} کے لیے آج کی پانچ نمازوں اور طلوعِ آفتاب کے اوقات دکھاتا ہے؛ ہر شہر کے اپنے صفحے پر پورے مہینے کا جدول، قبلہ کا رخ اور اگلی نماز کی الٹی گنتی ہے۔`),
+  faqTitle: pick(lang, 'أسئلة شائعة', 'Frequently asked questions', 'اکثر پوچھے جانے والے سوالات'),
   backAll:  pick(lang, '← جميع الدول', '← All countries', '← تمام ممالک'),
   tools:    pick(lang, 'أدوات ذات صلة', 'Related tools', 'متعلقہ اوزار'),
   mainTool: pick(lang, 'مواقيت الصلاة حسب موقعك', 'Prayer times for your location', 'آپ کے مقام کے اوقاتِ نماز'),
+  imsak:    pick(lang, 'إمساكية رمضان لكل المدن', 'Ramadan timetables for every city', 'ہر شہر کے لیے رمضان کا نقشہ'),
+  qibla:    pick(lang, 'اتجاه القبلة من موقعك', 'Qibla direction from your location', 'آپ کے مقام سے قبلہ کا رخ'),
   fullCal:  pick(lang, 'التقويم الهجري الكامل وتاريخ اليوم', "Full Hijri calendar & today's date", 'مکمل ہجری کیلنڈر اور آج کی تاریخ'),
   footer:   pick(lang, 'المواقيت محسوبة فلكياً · للأغراض التقريبية', 'Astronomically calculated · for reference', 'اوقات فلکی حساب سے · تقریبی مقاصد کے لیے'),
   privacy:  pick(lang, 'سياسة الخصوصية', 'Privacy Policy', 'رازداری پالیسی'),
@@ -80,20 +193,21 @@ const t = {
 
       <section class="card section-card">
         <h1 class="section-h2" style="font-size:24px">{t.h1}</h1>
+        <p class="section-p" style="margin-top:8px;color:var(--text);font-weight:600">{todaySentence}</p>
         <p class="section-p" style="margin-top:8px">{t.intro}</p>
+        {frSentence && <p class="section-p" lang="fr" dir="ltr" style="margin-top:8px;font-size:14px;text-align:left">{frSentence}</p>}
       </section>
 
+      <CountryTodayTable lang={lang} countryName={lang === 'en' ? enName : countryName} rows={rows} client:idle />
+
       <section class="card section-card">
-        <h2 class="section-h2">{t.cities}</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:14px">
-          {cities.map(c => (
-            <a href={cityPath(country.slug, c.slug, lang)}
-              style="display:block;padding:13px 15px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);text-decoration:none;font-weight:700;font-size:14.5px">
-              {pick(lang, c.ar, c.en, c.ur)}
-              <span style="display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:3px">{pick(lang, 'مواقيت الصلاة ←', 'Prayer times →', 'اوقاتِ نماز ←')}</span>
-            </a>
-          ))}
-        </div>
+        <h2 class="section-h2">{t.faqTitle}</h2>
+        {faq.map((f, i) => (
+          <div class="faq-item" style={i === faq.length - 1 ? 'border-bottom:none' : ''}>
+            <h3 class="faq-q">{f.q}</h3>
+            <p class="faq-a">{f.a}</p>
+          </div>
+        ))}
         <div style="margin-top:16px">
           <a href={ptBase(lang)} style="color:var(--accent);text-decoration:none;font-size:14px;font-weight:700">{t.backAll}</a>
         </div>
@@ -105,11 +219,31 @@ const t = {
         <h3 style="margin:0 0 12px;font-size:15.5px;font-weight:700">{t.tools}</h3>
         <div style="display:flex;flex-direction:column;gap:10px;font-size:14.5px">
           <a href={ptBase(lang)} style="color:var(--accent);text-decoration:none">{t.mainTool}</a>
+          <a href={imsakBase(lang)} style="color:var(--accent);text-decoration:none">{t.imsak}</a>
+          <a href={pick(lang, '/qibla/', '/en/qibla/', '/ur/qibla/')} style="color:var(--accent);text-decoration:none">{t.qibla}</a>
           <a href={homeHref} style="color:var(--accent);text-decoration:none">{t.fullCal}</a>
         </div>
       </div>
     </aside>
   </div>
+
+  <!-- Today's-times table (CountryTodayTable): seven columns have to fit a phone.
+       On narrow screens the cells tighten so all six times are visible without
+       scrolling; if a long city name still overflows, the table scrolls sideways
+       and the city column stays pinned. -->
+  <style is:global>
+    .ctt { min-width: 560px; }
+    .ctt th[scope="row"] { position: sticky; inset-inline-start: 0; background: var(--surface); }
+    @media (max-width: 640px) {
+      .ctt { min-width: 0; }
+      .ctt-wrap { margin-inline: -8px; }
+      .ctt th, .ctt td { padding: 10px 3px !important; font-size: 12.5px !important; }
+      .ctt thead th { font-size: 10.5px !important; }
+      .ctt th[scope="row"] { white-space: normal !important; max-width: 82px; line-height: 1.35; }
+      .ctt th:first-child { padding-inline-start: 9px !important; }
+      .ctt td:last-child, .ctt thead th:last-child { padding-inline-end: 9px !important; }
+    }
+  </style>
 
   <footer class="site-footer">
     {t.footer}

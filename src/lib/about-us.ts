@@ -11,7 +11,7 @@
 //                high latitudes; Asr Standard/Hanafi selectable
 //   qibla      → lib/qibla.ts (Kaaba 21.4225 N 39.8262 E, great circle, haversine)
 //   zakat      → components/ZakatIsland.tsx (85 g gold / 595 g silver, 2.5 %)
-//   duas       → lib/duas.ts (Quran + Sahih collections, source on every duʿāʾ)
+//   duas       → lib/duas.ts (Quran + Sahih collections, source on every dua)
 //   khatma     → lib/khatma-i18n.ts (no dedication field, recitation by tongue)
 // Per Salma: no mission paragraph, and no mention of Google advertising or
 // analytics on this page. The full privacy policy (linked from the privacy

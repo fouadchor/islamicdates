@@ -28,7 +28,7 @@ Astro.response.headers.set('Cache-Control', `public, max-age=0, s-maxage=${_ttl}
 
 const _curHy = Math.min(Math.max(g2h(todayUTC()).y, H_YEAR_START), H_YEAR_END);
 const _monthLinks = Array.from({ length: 12 }, (_, i) => ({ name: monthName(i + 1, false), href: monthBasePath(_curHy, i + 1, false) }));
-const _monthNotesShort = ['Opens the Hijri year — a sacred month graced by the fast of Ashura','Named for the empty homes of the Arabs in their season of travel','The month of the Prophet ﷺ birth — hearts recall his noble life','The fourth month, completing the season of spring for the Arabs','Named jumada — for water that froze in the deep cold','The last of the two Jumadas, leading into the sacred months','A sacred month, marking the Night Journey — Israʾ & Miʿraj','When deeds are raised; abundant fasting prepares for Ramadan','The month of fasting and the Quran, holding the Night of Decree','Begins with Eid al-Fitr; six recommended days of fasting follow','A sacred month as pilgrims prepare for the Hajj season','Hajj and Eid al-Adha — its first ten are the best of days'];
+const _monthNotesShort = ['Opens the Hijri year — a sacred month graced by the fast of Ashura','Named for the empty homes of the Arabs in their season of travel','The month of the Prophet ﷺ birth — hearts recall his noble life','The fourth month, completing the season of spring for the Arabs','Named jumada — for water that froze in the deep cold','The last of the two Jumadas, leading into the sacred months','A sacred month, marking the Night Journey — Isra & Miraj','When deeds are raised; abundant fasting prepares for Ramadan','The month of fasting and the Quran, holding the Night of Decree','Begins with Eid al-Fitr; six recommended days of fasting follow','A sacred month as pilgrims prepare for the Hajj season','Hajj and Eid al-Adha — its first ten are the best of days'];
 
 const L = getL(false);
 
@@ -59,8 +59,8 @@ const _gSpan = (hy: number, hm: number): string => {
 const _monthGreg = Array.from({ length: 12 }, (_, i) => _gSpan(_curHy, i + 1));
 const _keyMonths = [
   { hm: 1, note: 'Ashura & Islamic New Year' },
-  { hm: 7, note: 'Israʾ and Miʿraj' },
-  { hm: 8, note: 'Mid-Shaʿban' },
+  { hm: 7, note: 'Isra and Miraj' },
+  { hm: 8, note: 'Mid-Shaban' },
   { hm: 9, note: 'Fasting & Laylat al-Qadr' },
   { hm: 10, note: 'Eid al-Fitr' },
   { hm: 12, note: 'Hajj & Eid al-Adha' },

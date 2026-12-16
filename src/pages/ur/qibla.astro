@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import QiblaIsland from '../../components/QiblaIsland';
+import QiblaCities from '../../components/QiblaCities.astro';
 
 const canonical = 'https://islamicdates.org/ur/qibla/';
 const title = 'قبلہ کا رخ میرے مقام سے · درست قبلہ کمپاس';
@@ -51,6 +52,8 @@ const jsonLd = JSON.stringify([
       </section>
 
       <QiblaIsland lang="ur" client:load />
+      
+      <QiblaCities lang="ur" />
 
       <section class="card section-card" style="order:3">
         <h2 class="section-h2">قبلہ کا زاویہ کیسے نکالا جاتا ہے؟</h2>
