@@ -47,7 +47,7 @@ test('shared prayer clock and Qibla logic, including midnight and GPS accuracy',
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('all homepages lead with a single group Khatma link before the date and city tools', async () => {
+test('all homepages open with a header shortcut and one group Khatma card before the date and tools', async () => {
   globalThis.caches ??= {};
   const { default: app } = await import('../dist/_worker.js/index.js');
   for (const path of locales) {
@@ -59,6 +59,10 @@ test('all homepages lead with a single group Khatma link before the date and cit
     assert.ok(text.includes('id="home-city"'));
     assert.ok(text.includes(`data-prayer="${path}prayer-times/qatar/doha/"`));
     assert.ok(text.includes(`data-imsak="${path}imsakiyah/qatar/doha/"`));
+    const header = text.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
+    const shortcuts = [...header.matchAll(/<a\b[^>]*\bdata-ga="khatma_home_header"[^>]*>/g)];
+    assert.equal(shortcuts.length, 1, path);
+    assert.ok(shortcuts[0][0].includes(`href="${path}khatma/"`), path);
     assert.match(text, /<div class="hero-band has-door"[^>]*>\s*<section class="kh-door"/);
     const links = [...text.matchAll(/<a\b[^>]*\bdata-ga="khatma_home_cta"[^>]*>/g)];
     assert.equal(links.length, 1, path);

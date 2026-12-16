@@ -1,0 +1,30 @@
+---
+import type { Lang } from '../lib/data';
+import { khatmaT } from '../lib/khatma-i18n';
+
+interface Props { lang: Lang }
+const t = khatmaT(Astro.props.lang);
+---
+<a href={t.base} data-ga="khatma_home_header" class="kh-shortcut">
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/>
+  </svg>
+  {t.tagline}
+</a>
+<style>
+  .kh-shortcut {
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    min-height:44px; padding:7px 16px; border-radius:999px; text-align:center;
+    background:#fbbf24; color:#4a2b00; font-size:14px; line-height:1.35;
+    font-weight:700; text-decoration:none; flex-shrink:0;
+  }
+  .kh-shortcut:hover { background:#fcd34d; }
+  .kh-shortcut:focus-visible { outline:3px solid var(--text); outline-offset:3px; }
+  @media (max-width:400px) {
+    .kh-shortcut { padding-inline:10px; font-size:13px; }
+    .kh-shortcut svg { display:none; }
+  }
+  @media (max-width:355px) {
+    .kh-shortcut { max-width:32%; padding-inline:6px; }
+  }
+</style>

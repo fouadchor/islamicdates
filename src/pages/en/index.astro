@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import HomeTools from '../../components/HomeTools.astro';
 import KhatmaHeroDoor from '../../components/KhatmaHeroDoor.astro';
+import KhatmaShortcut from '../../components/KhatmaShortcut.astro';
 import TodayIsland from '../../components/TodayIsland';
 import CalendarIsland from '../../components/CalendarIsland';
 import ConverterIsland from '../../components/ConverterIsland';
@@ -118,6 +119,7 @@ const jsonLd = JSON.stringify([
         <div class="tagline">{L.tagline}</div>
       </div>
     </a>
+    <KhatmaShortcut lang="en" />
   </header>
 
   <div class="layout with-hero">
