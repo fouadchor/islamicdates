@@ -1,4 +1,5 @@
-import { g2h, h2g, getOcc, occName, dotColor, todayUTC } from '../lib/hijri';
+import { nextOccasion, occasionDateLabel } from '../lib/occasion-time';
+import { g2h, getOcc, occName, dotColor, todayUTC } from '../lib/hijri';
 import { MAJOR_OCC_KEYS, type Lang, pick, hMonArr, gMonArr, hijriEra } from '../lib/data';
 import { OCCASIONS, occBasePath } from '../lib/occasions';
 
@@ -31,12 +32,11 @@ export default function UpcomingIsland({ lang, embedded = false, limit }: Props)
 
   const items = MAJOR_OCC_KEYS.map(([hm, hd]) => {
     const occ = getOcc(hm, hd)!;
-    let d = h2g(todayH.y, hm, hd);
-    if (d.getTime() < today.getTime()) d = h2g(todayH.y + 1, hm, hd);
-    const days = Math.round((d.getTime() - today.getTime()) / 86400000);
+    const { date: d, start } = nextOccasion(todayH.y, hm, hd, today);
+    const days = Math.round((start.getTime() - today.getTime()) / 86400000);
     const slug = slugFor(hm, hd);
     const href = slug ? occBasePath(slug, d.getUTCFullYear(), lang) : undefined;
-    return { cat: occ[0], name: occName(occ, lang), hijri: fmtH(d), greg: fmtG(d), days, t: d.getTime(), href };
+    return { cat: occ[0], name: occName(occ, lang), hijri: fmtH(d), greg: occasionDateLabel(hm, hd, fmtG(start), lang), days, t: start.getTime(), href };
   }).sort((a,b) => a.t - b.t);
 
   const shown = limit ? items.slice(0, limit) : items;

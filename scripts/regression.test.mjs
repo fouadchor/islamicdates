@@ -1,0 +1,143 @@
+// Run npm run build, then npm test. Network access is never needed by the tests.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { digest, pageFingerprint, selections, validManifest } from './indexnow-pages.mjs';
+
+const read = path => readFileSync(join('dist', path), 'utf8');
+const html = path => read(join(path, 'index.html'));
+const manifest = JSON.parse(read('indexnow-revisions.json'));
+const locales = ['/', '/en/', '/ur/'];
+const require = createRequire(import.meta.url);
+
+test('shared prayer clock and Qibla logic, including midnight and GPS accuracy', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'islamicdates-test-'));
+  try {
+    execFileSync(process.execPath, [require.resolve('typescript/bin/tsc'),
+      '--target', 'ES2022', '--module', 'commonjs', '--skipLibCheck', '--strict',
+      '--outDir', dir, 'src/lib/prayer-clock.ts', 'src/lib/occasion-time.ts']);
+    writeFileSync(join(dir, 'package.json'), '{"type":"commonjs"}');
+    const { qiblaBearing, zoneOffsetHours } = require(join(dir, 'qibla.js'));
+    const { cityDate, livePrayer } = require(join(dir, 'prayer-clock.js'));
+    const { nextOccasion } = require(join(dir, 'occasion-time.js'));
+    const { fmtTime } = require(join(dir, 'prayer.js'));
+    assert.equal(qiblaBearing(21.4225, 39.8262), null);
+    assert.equal(qiblaBearing(21.42251, 39.8262, 15), null);
+    assert.equal(qiblaBearing(21.42, 39.8262), 0); // due north is valid
+    assert.equal(qiblaBearing(21.43, 39.8262), 180);
+    const utc = new Date('2026-12-15T21:05Z');
+    const doha = { lat: 25.2854, lng: 51.5310, zone: 'Asia/Qatar' };
+    assert.equal(cityDate(utc, doha.zone).toISOString().slice(0, 10), '2026-12-16');
+    assert.equal(cityDate(utc, 'America/New_York').toISOString().slice(0, 10), '2026-12-15');
+    const opts = { method: 'Qatar', asr: 'Standard', highLat: 'NightMiddle' };
+    const day = livePrayer(utc, doha, opts);
+    const eve = livePrayer(new Date('2026-12-15T20:59Z'), doha, opts);
+    assert.equal(eve.tomorrow, true);
+    assert.equal(day.tomorrow, false);
+    assert.equal(fmtTime(day.nextH, false, 'en'), fmtTime(eve.nextH, false, 'en'));
+    assert.equal(zoneOffsetHours('America/New_York', new Date('2027-03-14T06:55Z')), -5);
+    assert.equal(zoneOffsetHours('America/New_York', new Date('2027-03-14T07:05Z')), -4);
+    const night = nextOccasion(1448, 9, 27, new Date('2027-03-05'));
+    assert.equal(night.start.toISOString().slice(0, 10), '2027-03-05');
+    assert.equal(night.date.toISOString().slice(0, 10), '2027-03-06');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('homepages render tools, local links and Khatma in all three languages', async () => {
+  globalThis.caches ??= {};
+  const { default: app } = await import('../dist/_worker.js/index.js');
+  for (const path of locales) {
+    const response = await app.fetch(new Request('https://islamicdates.org' + path),
+      { ASSETS: { fetch: async () => new Response(null, { status: 404 }) } },
+      { waitUntil() {} });
+    assert.equal(response.status, 200);
+    const text = await response.text();
+    assert.ok(text.includes('id="home-city"'));
+    assert.ok(text.includes(`data-prayer="${path}prayer-times/qatar/doha/"`));
+    assert.ok(text.includes(`data-imsak="${path}imsakiyah/qatar/doha/"`));
+    assert.ok(text.indexOf('id="home-city"') < text.indexOf('data-ga="khatma_home_cta"'));
+    for (const id of ['calendar', 'converter', 'occasions']) {
+      assert.equal(text.split(`id="${id}"`).length, 2);
+    }
+    assert.match(html(path+'printable/'), /<h1\b[^>]*>[^<]+<\/h1>/);
+    assert.ok(html(path+'printable/').includes('id="print-sheet"'));
+  }
+});
+
+test('Makkah prayer and mosque pages do not print a zero bearing in visible or FAQ text', () => {
+  for (const locale of locales) {
+    for (const group of ['prayer-times', 'mosques']) {
+      const text = html(`${locale}${group}/saudi-arabia/makkah/`);
+      assert.doesNotMatch(text, /\b0\.0°|undefined°|NaN°/);
+      assert.ok(text.includes(`href="${locale}qibla/"`));
+    }
+    assert.ok(html(locale+'prayer-times/qatar/doha/').includes('252.6°'));
+  }
+});
+
+test('event date, Google Calendar, ICS and local countdown agree across languages', () => {
+  for (const locale of locales) {
+    for (const [slug, date] of Object.entries({
+      'laylat-al-qadr': '2027-03-05', 'mid-shaban': '2027-01-22',
+      'last-ten-nights-of-ramadan': '2027-02-27', ramadan: '2027-02-08',
+      'eid-al-adha': '2027-05-16',
+    })) {
+      const text = html(`${locale}${slug}-2027/`);
+      const start = date.replaceAll('-', '');
+      const end = new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10).replaceAll('-', '');
+      assert.ok(text.includes(`dates=${start}%2F${end}`));
+      assert.ok(text.includes(`targetIso = "${date}"`));
+      const ics = decodeURIComponent(text.match(/id="ics-btn" href="data:text\/calendar;charset=utf-8,([^"]+)"/)[1]);
+      assert.ok(ics.includes('DTSTART;VALUE=DATE:' + start + '\r\n'));
+      assert.ok(ics.includes('DTEND;VALUE=DATE:' + end + '\r\n'));
+      assert.ok(ics.endsWith('END:VCALENDAR\r\n'));
+      for (const line of ics.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75);
+      if (slug === 'ramadan') {
+        assert.ok(text.includes(`href="${locale}1451/ramadan/"`));
+        assert.ok(text.includes(`href="${locale}1452/ramadan/"`));
+      }
+    }
+  }
+});
+
+test('displayed fast length equals displayed Maghrib minus Fajr on every timetable', t => {
+  const paths = Object.keys(manifest.pages).filter(p => /^\/(?:(?:en|ur)\/)?imsakiyah\/[^/]+\/[^/]+\/$/.test(p));
+  assert.ok(paths.length >= 792);
+  const time = v => {
+    const [,hour,minute,suffix] = v.trim().match(/^(\d+):(\d+) (.+)$/);
+    assert.ok(['AM','PM','ص','م','صبح','شام'].includes(suffix));
+    return (Number(hour) % 12 + (['PM','م','شام'].includes(suffix) ? 12 : 0)) * 60 + Number(minute);
+  };
+  let total = 0;
+  for (const path of paths) {
+    const content = html(path);
+    const rows = [...content.matchAll(/<tr[^>]*data-date="([^"]+)"[^>]*>(.*?)<\/tr>/gs)];
+    assert.ok(rows.length === 29 || rows.length === 30, path);
+    for (const [,date,row] of rows) {
+      const [,fajr,maghrib,duration] = row.match(/ims-suhoor"[^>]*>([^<]+).*ims-iftar"[^>]*>([^<]+).*ims-dur"[^>]*>([^<]+)/s);
+      const [hours,minutes] = duration.match(/\d+/g).map(Number);
+      assert.equal(hours * 60 + minutes, (time(maghrib) - time(fajr) + 1440) % 1440, path + date);
+      total++;
+    }
+  }
+  assert.doesNotMatch(html('imsakiyah/south-africa/cape-town/'), /إذ تطول ساعات النهار/);
+  t.diagnostic(`${paths.length} localized schedules, ${total} rows`);
+});
+
+test('IndexNow rejects a stale deploy, ignores unchanged pages and notices edits at the same URL', () => {
+  assert.ok(validManifest(manifest));
+  assert.ok(!validManifest(manifest, 'wrong'));
+  assert.ok(!validManifest(manifest, null, '2099-01-01T00:00:00Z'));
+  assert.ok(read('sitemap-0.xml').includes('<lastmod>'));
+  assert.deepEqual(selections(manifest.pages, manifest), { changed: [], absent: [] });
+  const city = '/prayer-times/qatar/doha/';
+  const pages = { ...manifest.pages, [city]: digest('updated'), '/new/': digest('new') };
+  assert.deepEqual(selections(pages, manifest).changed.sort(), ['/new/', city].sort());
+  assert.equal(pageFingerprint(html(city)), manifest.pages[city]);
+  assert.notEqual(pageFingerprint('<main>04:51</main>'), pageFingerprint('<main>04:52</main>'));
+  assert.equal(pageFingerprint('<header>1</header><main>A</main>'), pageFingerprint('<header>2</header><main>A</main>'));
+});

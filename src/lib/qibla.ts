@@ -6,7 +6,9 @@ const dtr = (d: number) => (d * Math.PI) / 180;
 const rtd = (r: number) => (r * 180) / Math.PI;
 
 /** Great-circle initial bearing from (lat,lng) to the Kaaba, degrees from true north (0–360). */
-export function qiblaBearing(lat: number, lng: number): number {
+export function qiblaBearing(lat: number, lng: number, accuracyMetres = 0): number | null {
+  // A direction is undefined if the destination lies inside the GPS error circle.
+  if (distanceKm(lat, lng) * 1000 <= Math.max(0, accuracyMetres)) return null;
   const phi = dtr(lat), phiK = dtr(KAABA_LAT);
   const dL = dtr(KAABA_LNG - lng);
   const b = rtd(Math.atan2(Math.sin(dL), Math.cos(phi) * Math.tan(phiK) - Math.sin(phi) * Math.cos(dL)));
@@ -14,23 +16,41 @@ export function qiblaBearing(lat: number, lng: number): number {
 }
 
 /** Great-circle distance to the Kaaba in kilometres (haversine). */
-export function qiblaDistanceKm(lat: number, lng: number): number {
+function distanceKm(lat: number, lng: number): number {
   const R = 6371;
   const dPhi = dtr(KAABA_LAT - lat);
   const dL = dtr(KAABA_LNG - lng);
   const a = Math.sin(dPhi / 2) ** 2 + Math.cos(dtr(lat)) * Math.cos(dtr(KAABA_LAT)) * Math.sin(dL / 2) ** 2;
-  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
 }
 
-/** UTC offset (hours, incl. DST) of an IANA timezone at a given instant. */
+export function qiblaDistanceKm(lat: number, lng: number): number {
+  return Math.round(distanceKm(lat, lng));
+}
+
+export function makkahQiblaNote(lang: 'ar' | 'en' | 'ur'): string {
+  return {
+    ar: 'داخل مكة يختلف اتجاه القبلة باختلاف موقعك من الكعبة. حدّد موقعك أو اتّبع علامات القبلة في المسجد.',
+    en: 'In Makkah, the Qibla depends on where you are relative to the Kaaba. Use your location or follow the mosque’s Qibla markers.',
+    ur: 'مکہ مکرمہ میں قبلے کا رخ کعبہ کے لحاظ سے آپ کے مقام پر منحصر ہے۔ اپنا مقام معلوم کریں یا مسجد میں قبلے کے نشانات دیکھیں۔',
+  }[lang];
+}
+
+// Offset at an instant, independent of the browser's own DST rules.
+const zoneClocks = new Map<string, Intl.DateTimeFormat>();
 export function zoneOffsetHours(zone: string, date: Date): number {
-  try {
-    const local = new Date(date.toLocaleString('en-US', { timeZone: zone }));
-    const utc = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
-    return Math.round(((local.getTime() - utc.getTime()) / 3600000) * 100) / 100;
-  } catch {
-    return -date.getTimezoneOffset() / 60;
+  let clock = zoneClocks.get(zone);
+  if (!clock) {
+    clock = new Intl.DateTimeFormat('en-GB', {
+      timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric',
+      day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric',
+    });
+    zoneClocks.set(zone, clock);
   }
+  const parts: Record<string, number> = {};
+  for (const p of clock.formatToParts(date)) if (p.type !== 'literal') parts[p.type] = Number(p.value);
+  const wall = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+  return (wall - Math.floor(date.getTime() / 1000) * 1000) / 3600000;
 }
 
 /** Compass point label for a bearing, in ar/en/ur. */

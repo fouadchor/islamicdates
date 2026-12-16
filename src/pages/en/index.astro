@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import HomeTools from '../../components/HomeTools.astro';
 import KhatmaHeroDoor from '../../components/KhatmaHeroDoor.astro';
 import TodayIsland from '../../components/TodayIsland';
 import CalendarIsland from '../../components/CalendarIsland';
@@ -122,16 +123,16 @@ const jsonLd = JSON.stringify([
   <div class="layout with-hero">
     <div class="hero-band has-door">
       <TodayIsland lang="en" todayIso={todayUTC().toISOString().slice(0, 10)} client:load />
-      <KhatmaHeroDoor lang="en" />
+      <HomeTools lang="en" />
     </div>
 
     <main>
 
-      <CalendarIsland lang="en" client:load />
+      <div id="calendar" style="order:1;scroll-margin-top:var(--anchor-offset)"><CalendarIsland lang="en" client:visible /></div>
       <div id="converter" style="scroll-margin-top:var(--anchor-offset)"><ConverterIsland lang="en" historicalHref="/en/historical-date-converter/" client:visible /></div>
 
-      <!-- On this day in Hijri history (order:2 → right after the converter, before upcoming occasions) -->
-      <section class="card section-card" style="order:2;position:relative;overflow:hidden;background:linear-gradient(140deg,#10312f 0%,#0c4a44 55%,#0a5a54 100%);border-color:transparent;color:#eafaf6">
+      <!-- On this day in Hijri history (after upcoming occasions) -->
+      <section class="card section-card" style="order:3;position:relative;overflow:hidden;background:linear-gradient(140deg,#10312f 0%,#0c4a44 55%,#0a5a54 100%);border-color:transparent;color:#eafaf6">
         <span aria-hidden="true" style="position:absolute;top:-24px;inset-inline-end:-10px;font-size:110px;opacity:.09;transform:rotate(12deg);color:#fbbf24">✦</span>
         <span aria-hidden="true" style="position:absolute;bottom:-34px;inset-inline-start:-12px;font-size:120px;opacity:.09;color:#fbbf24">☾</span>
         <span aria-hidden="true" style="position:absolute;bottom:-38px;inset-inline-end:6px;font-size:clamp(80px,14vw,150px);font-weight:800;line-height:1;color:rgba(251,191,36,.10);pointer-events:none;font-variant-numeric:tabular-nums">{_c.year.replace(/[^0-9]/g,'')}</span>
@@ -190,6 +191,7 @@ const jsonLd = JSON.stringify([
       <HomeCityPrayer lang="en" />
 
       <HomeOccasions lang="en" />
+      <div style="order:4"><KhatmaHeroDoor lang="en" /></div>
 
       <section class="card section-card" style="order:5">
         <h2 class="section-h2">{`The Hijri months of ${_curHy} AH`}</h2>

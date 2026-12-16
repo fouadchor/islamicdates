@@ -1,4 +1,5 @@
 ---
+import { g2h, todayUTC } from '../../lib/hijri';
 import Layout from '../../layouts/Layout.astro';
 import PrintCalendarIsland from '../../components/PrintCalendarIsland';
 
@@ -25,8 +26,8 @@ const jsonLd = JSON.stringify([
 ]);
 ---
 <Layout title={title} description={description} canonical={canonical} lang="ur" jsonLd={jsonLd} arPath="/printable/" enPath="/en/printable/" urPath="/ur/printable/">
-  <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script is:inline defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script is:inline defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <header class="site-header no-print">
     <div class="header-start">
@@ -46,12 +47,12 @@ const jsonLd = JSON.stringify([
 
   <div class="layout">
     <main>
-      <section class="card section-card no-print" style="order:1">
+      <section class="card section-card no-print">
         <h1 class="section-h2" style="font-size:25px">پرنٹ کے قابل ہجری کیلنڈر</h1>
         <p class="section-p" style="margin-top:8px">پرنٹ کے لیے تیار ہجری کیلنڈر PDF یا PNG تصویر کے طور پر ڈاؤن لوڈ کریں — ایک مہینہ یا پورا سال۔ ہجری سال منتخب کریں، پھر فائل ڈاؤن لوڈ کریں یا براہِ راست پرنٹ کریں۔ ہر دن ہجری اور عیسوی تاریخ کے ساتھ دکھایا جاتا ہے، اسلامی مناسبتیں اور آج کا دن نمایاں ہوتا ہے۔</p>
       </section>
 
-      <PrintCalendarIsland lang="ur" client:load />
+      <PrintCalendarIsland initial={g2h(todayUTC())} lang="ur" client:load />
 
       <section class="card section-card no-print">
         <h2 class="section-h2">کیلنڈر کیسے پرنٹ یا ڈاؤن لوڈ کریں؟</h2>

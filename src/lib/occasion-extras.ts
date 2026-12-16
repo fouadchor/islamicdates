@@ -15,13 +15,14 @@
 // one date and a definition. This module supplies the rest, in all three
 // languages, for every year the pages cover.
 //
-// It also holds the "the night begins the evening before" line for the three
+// It also holds the "the night begins the evening before" line for the
 // occasions that are nights (Isra and Miraj, Mid-Shaban, Laylat al-Qadr): the
 // page's date is the Hijri day, and the night people observe precedes it.
 
+import { occasionStart, startsAtSunset } from './occasion-time';
 import { h2g } from './hijri';
 import { type Lang, pick, hMonArr, hijriEra } from './data';
-import { fmtG, fmtGShort, occBasePath, G_YEAR_START, G_YEAR_END, type OccFaq } from './occasions';
+import { OCCASIONS, fmtG, fmtGShort, occBasePath, G_YEAR_START, G_YEAR_END, type OccFaq } from './occasions';
 
 const DAY = 86400000;
 const plus = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
@@ -46,8 +47,6 @@ export interface OccExtras {
   faq: OccFaq[];
 }
 
-const NIGHT_SLUGS = new Set(['isra-and-miraj', 'mid-shaban', 'laylat-al-qadr']);
-
 export function occExtras(slug: string, hy: number, gYear: number, lang: Lang): OccExtras {
   const G = (d: Date) => fmtG(d, lang);
   const era = hijriEra(lang);
@@ -62,13 +61,21 @@ export function occExtras(slug: string, hy: number, gYear: number, lang: Lang): 
 
   const out: OccExtras = { keyDates: [], faq: [] };
 
-  if (NIGHT_SLUGS.has(slug)) {
-    const [hm, hd] = slug === 'isra-and-miraj' ? [7, 27] : slug === 'mid-shaban' ? [8, 15] : [9, 27];
-    const eve = plus(h2g(hy, hm, hd), -1);
+  const event = OCCASIONS.find(o => o.slug === slug);
+  if (event && startsAtSunset(event.hm, event.hd)) {
+    const eve = occasionStart(event.hm, event.hd, h2g(hy, event.hm, event.hd));
     out.nightNote = pick(lang,
-      `وتبدأ الليلة من غروب شمس ${G(eve)}، فالليلة في التقويم الهجري تسبق نهارها.`,
-      `The night itself begins at sunset on ${G(eve)} — in the Hijri calendar the night comes before its day.`,
-      `یہ رات ${G(eve)} کو غروبِ آفتاب سے شروع ہوتی ہے — ہجری تقویم میں رات اپنے دن سے پہلے آتی ہے۔`);
+      `تبدأ هذه الليلة عند مغرب ${G(eve)} حسب تقويم أم القرى، وقد يختلف الموعد حسب بداية الشهر محلياً.`,
+      `This night starts at sunset on ${G(eve)} by Umm al-Qura. Local moon sighting may change the date.`,
+      `اُمّ القریٰ کے مطابق یہ رات ${G(eve)} کو مغرب سے شروع ہوگی۔ مقامی رؤیت کے مطابق تاریخ بدل سکتی ہے۔`);
+    if (event.hm === 9) {
+      out.keyDatesTitle = pick(lang, 'الليالي الوترية في العشر الأواخر', 'Odd nights in the last ten nights', 'آخری عشرے کی طاق راتیں');
+      out.keyDates = [21, 23, 25, 27, 29].map(day => ({
+        label: pick(lang, `ليلة ${day} رمضان`, `Night ${day} of Ramadan`, `رمضان کی ${day} ویں رات`),
+        when: evening(h2g(hy, 9, day - 1)),
+        hijri: pick(lang, `بعد مغرب ${H(9, day - 1)}`, `After Maghrib on ${H(9, day - 1)}`, `${H(9, day - 1)} کو مغرب کے بعد`),
+      }));
+    }
     return out;
   }
 
@@ -88,7 +95,7 @@ export function occExtras(slug: string, hy: number, gYear: number, lang: Lang): 
       { label: pick(lang, 'أول صلاة تراويح', 'First Tarawih prayer', 'پہلی تراویح'), when: evening(eve), hijri: pick(lang, `ليلة ${H(9, 1)}`, `Night of ${H(9, 1)}`, `${H(9, 1)} کی رات`) },
       { label: pick(lang, 'أول يوم صيام', 'First day of fasting', 'پہلا روزہ'), when: G(d1), hijri: H(9, 1) },
       { label: pick(lang, 'بداية العشر الأواخر', 'Last ten nights begin', 'آخری عشرے کا آغاز'), when: evening(d20), hijri: pick(lang, `ليلة ${H(9, 21)}`, `Night of ${H(9, 21)}`, `${H(9, 21)} کی رات`), href: link('last-ten-nights-of-ramadan', h2g(hy, 9, 21)) },
-      { label: pick(lang, 'ليلة السابع والعشرين', 'Laylat al-Qadr (27th night)', 'ستائیسویں شب (شبِ قدر)'), when: evening(d26), hijri: pick(lang, `ليلة ${H(9, 27)}`, `Night of ${H(9, 27)}`, `${H(9, 27)} کی رات`), href: link('laylat-al-qadr', h2g(hy, 9, 27)) },
+      { label: pick(lang, 'ليلة السابع والعشرين', '27th night of Ramadan', 'ستائیسویں شب'), when: evening(d26), hijri: pick(lang, `ليلة ${H(9, 27)}`, `Night of ${H(9, 27)}`, `${H(9, 27)} کی رات`), href: link('laylat-al-qadr', h2g(hy, 9, 27)) },
       { label: pick(lang, 'آخر يوم صيام', 'Last day of fasting', 'آخری روزہ'), when: G(last), hijri: H(9, n) },
       { label: pick(lang, 'عيد الفطر', 'Eid al-Fitr', 'عید الفطر'), when: G(eid), hijri: `1 ${hmon[9]} ${hy} ${era}`, href: link('eid-al-fitr', eid) },
     ];

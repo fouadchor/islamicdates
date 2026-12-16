@@ -1,8 +1,10 @@
+import { occasionStart, occasionDateLabel, reminderName } from '../lib/occasion-time';
+import { livePrayer } from '../lib/prayer-clock';
 import { useState, useEffect, useRef } from 'react';
 import { g2h, todayUTC } from '../lib/hijri';
 import { type Lang, pick, isRTL, hMonArr, gMonArr, wdArr, hijriEra, gregEra } from '../lib/data';
 import { OCCASIONS, occurrencesInGYear, occLoc, fmtG, fmtH, G_YEAR_END } from '../lib/occasions';
-import { computePrayerTimes, fmtTime, PRAYER_KEYS, PRAYER_LABELS, type MethodId, type PrayerKey } from '../lib/prayer';
+import { fmtTime, PRAYER_KEYS, PRAYER_LABELS, type MethodId, type PrayerKey } from '../lib/prayer';
 
 // Standalone widgets shown inside an <iframe> on other websites.
 // URL params: ?type=date|countdown|prayer  &lang=ar|en|ur  &theme=light|dark|auto
@@ -26,16 +28,6 @@ export const EMBED_CITIES: City[] = [
   { key: 'karachi',  ar: 'كراتشي',          en: 'Karachi',     ur: 'کراچی',       lat: 24.8607, lng: 67.0011,  zone: 'Asia/Karachi',     method: 'Karachi' },
   { key: 'jakarta',  ar: 'جاكرتا',          en: 'Jakarta',     ur: 'جکارتہ',      lat: -6.2088, lng: 106.8456, zone: 'Asia/Jakarta',     method: 'Singapore' },
 ];
-
-function zoneOffsetHours(zone: string, date: Date): number {
-  try {
-    const local = new Date(date.toLocaleString('en-US', { timeZone: zone }));
-    const utc = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
-    return Math.round(((local.getTime() - utc.getTime()) / 3600000) * 100) / 100;
-  } catch {
-    return -date.getTimezoneOffset() / 60;
-  }
-}
 
 type WType = 'date' | 'countdown' | 'prayer';
 interface Cfg { type: WType; lang: Lang; dark: boolean; occasion: string; city: string }
@@ -121,7 +113,8 @@ export default function EmbedIsland() {
     let next: { hy: number; date: Date } | null = null;
     for (let y = today.getUTCFullYear(); y <= G_YEAR_END && !next; y++) {
       for (const o of occurrencesInGYear(occ.hm, occ.hd, y)) {
-        if (o.date.getTime() >= today.getTime()) { next = o; break; }
+        const start = occasionStart(occ.hm, occ.hd, o.date);
+        if (start >= today) { next = { hy: o.hy, date: start }; break; }
       }
     }
     const days = next ? Math.round((next.date.getTime() - today.getTime()) / 86400000) : 0;
@@ -134,11 +127,11 @@ export default function EmbedIsland() {
         <div style={card}>
           <Brand c={c} label={pick(lang, 'العدّ التنازلي', 'Countdown', 'عددِ معکوس')} />
           <div style={{ fontSize: 'clamp(17px,5vw,21px)', fontWeight: 800, color: c.text, lineHeight: 1.35 }}>
-            {loc.name} {next ? next.date.getUTCFullYear() : ''}
+            {reminderName(occ.slug, loc.name, lang)} {next ? next.date.getUTCFullYear() : ''}
           </div>
           {next && (
             <div style={{ fontSize: 13, color: c.muted, marginTop: 4, lineHeight: 1.6 }}>
-              {fmtG(next.date, lang)}
+              {occasionDateLabel(occ.hm, occ.hd, fmtG(next.date, lang), lang)}
               <br />{fmtH(next.hy, occ.hm, occ.hd, lang)}
             </div>
           )}
@@ -151,23 +144,8 @@ export default function EmbedIsland() {
 
   // ── Widget 3: prayer times ───────────────────────────────────────────────
   const city = EMBED_CITIES.find(x => x.key === cfg.city) || EMBED_CITIES[0];
-  const offset = zoneOffsetHours(city.zone, now);
-  const opts = { method: city.method, asr: 'Standard' as const, highLat: 'NightMiddle' as const };
-  const times = computePrayerTimes(now, city.lat, city.lng, offset, opts);
-  const zoneNow = new Date(now.toLocaleString('en-US', { timeZone: city.zone }));
-  const curH = zoneNow.getHours() + zoneNow.getMinutes() / 60 + zoneNow.getSeconds() / 3600;
+  const { times, nextH, nextKey, tomorrow, countdown } = livePrayer(now, city, { method: city.method, asr: 'Standard', highLat: 'NightMiddle' });
   const plbl = (k: PrayerKey) => pick(lang, PRAYER_LABELS[k].ar, PRAYER_LABELS[k].en, PRAYER_LABELS[k].ur);
-  let nextKey: PrayerKey | null = null;
-  for (const k of PRAYER_KEYS) { if (times[k] > curH) { nextKey = k; break; } }
-  let nextH: number; let tomorrow = false;
-  if (nextKey) { nextH = times[nextKey]; }
-  else {
-    const t2 = computePrayerTimes(new Date(now.getTime() + 86400000), city.lat, city.lng, offset, opts);
-    nextH = t2.fajr + 24; nextKey = 'fajr'; tomorrow = true;
-  }
-  const remH = nextH - curH;
-  const rh = Math.floor(remH); const rm = Math.floor((remH - rh) * 60); const rs = Math.floor(((remH - rh) * 60 - rm) * 60);
-  const pad = (n: number) => String(n).padStart(2, '0');
   return (
     <div style={wrapStyle(isRTL(lang))}>
       <div style={card}>
@@ -176,7 +154,7 @@ export default function EmbedIsland() {
           <span style={{ fontSize: 13, fontWeight: 800, color: c.accent }}>
             {pick(lang, 'القادمة', 'Next', 'اگلی')}{tomorrow ? pick(lang, ' (غداً)', ' (tom.)', ' (کل)') : ''}: {plbl(nextKey)} · {fmtTime(nextH % 24, true, lang)}
           </span>
-          <span style={{ fontSize: 14.5, fontWeight: 800, color: c.accent, fontVariantNumeric: 'tabular-nums' }}>{pad(rh)}:{pad(rm)}:{pad(rs)}</span>
+          <span style={{ fontSize: 14.5, fontWeight: 800, color: c.accent, fontVariantNumeric: 'tabular-nums' }}>{countdown}</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
           {PRAYER_KEYS.map(k => (

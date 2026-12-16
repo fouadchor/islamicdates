@@ -193,17 +193,17 @@ const t = {
 
       <section class="card section-card">
         <h1 class="section-h2" style="font-size:24px">{t.h1}</h1>
-        <p class="section-p" style="margin-top:8px;color:var(--text);font-weight:600">{todaySentence}</p>
+        <p class="section-p" data-prayer-day style="margin-top:8px;color:var(--text);font-weight:600">{todaySentence}</p>
         <p class="section-p" style="margin-top:8px">{t.intro}</p>
-        {frSentence && <p class="section-p" lang="fr" dir="ltr" style="margin-top:8px;font-size:14px;text-align:left">{frSentence}</p>}
+        {frSentence && <p data-prayer-day class="section-p" lang="fr" dir="ltr" style="margin-top:8px;font-size:14px;text-align:left">{frSentence}</p>}
       </section>
 
-      <CountryTodayTable lang={lang} countryName={lang === 'en' ? enName : countryName} rows={rows} client:idle />
+      <CountryTodayTable lang={lang} countryName={lang === 'en' ? enName : countryName} rows={rows} client:load />
 
       <section class="card section-card">
         <h2 class="section-h2">{t.faqTitle}</h2>
         {faq.map((f, i) => (
-          <div class="faq-item" style={i === faq.length - 1 ? 'border-bottom:none' : ''}>
+          <div class="faq-item" data-prayer-day={i !== 2 ? "" : undefined} style={i === faq.length - 1 ? 'border-bottom:none' : ''}>
             <h3 class="faq-q">{f.q}</h3>
             <p class="faq-a">{f.a}</p>
           </div>

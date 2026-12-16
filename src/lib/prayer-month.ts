@@ -11,8 +11,8 @@
 // Everything here is pure, exactly like buildImsakiyah, so it runs at build time
 // and the rows ship inside the HTML.
 
-import { computePrayerTimes, type MethodId, type PrayerOptions } from './prayer';
-import { zoneOffsetHours } from './qibla';
+import { clockMinutes, type MethodId, type PrayerOptions } from './prayer';
+import { prayerDay } from './prayer-clock';
 import { g2h } from './hijri';
 import { type PtCity, cityMethod } from './cities';
 import { ymdInZone } from './imsakiyah';
@@ -66,9 +66,9 @@ export function buildPrayerMonth(city: PtCity, today: Date = new Date()): Prayer
   for (let day = 1; day <= daysInMonth; day++) {
     // Local (not UTC) date: computePrayerTimes reads Y/M/D off the local fields.
     const date = new Date(year, month, day);
-    const offset = zoneOffsetHours(city.zone, date);
-    const t = computePrayerTimes(date, city.lat, city.lng, offset, opts);
-    const h = g2h(new Date(Date.UTC(year, month, day)));
+    const civil = new Date(Date.UTC(year, month, day));
+    const t = prayerDay(civil, city, opts);
+    const h = g2h(civil);
     rows.push({
       day, date,
       fajr: t.fajr, sunrise: t.sunrise, dhuhr: t.dhuhr,
@@ -84,7 +84,6 @@ export function buildPrayerMonth(city: PtCity, today: Date = new Date()): Prayer
 /** Fractional hours → "HH:MM", the format the static table renders. */
 export function hhmm(t: number): string {
   if (!isFinite(t)) return '—';
-  let m = Math.round(t * 60);
-  m = ((m % 1440) + 1440) % 1440;
+  const m = clockMinutes(t);
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 }

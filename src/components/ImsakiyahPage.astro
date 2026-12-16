@@ -4,7 +4,7 @@
 // bits (today's row, the countdown) on top rather than re-rendering the table.
 import Layout from '../layouts/Layout.astro';
 import { type PtCity, type PtCountry, citiesOfCountry, cityPath } from '../lib/cities';
-import { METHODS, fmtTime } from '../lib/prayer';
+import { METHODS, fmtTime, clockMinutes } from '../lib/prayer';
 import { type Lang, pick, wdArr, gMonArr, hijriEra } from '../lib/data';
 import {
   buildImsakiyah, activeRamadanYear, fmtDuration, isoUTCDate,
@@ -74,7 +74,7 @@ const t = {
 };
 
 const title = pick(lang,
-  `إمساكية رمضان ${hy} هـ في ${cityName} · مواعيد السحور والإفطار ${countryName}`,
+  `إمساكية رمضان ${gYear} في ${cityName} (${hy} هـ) | الفجر والإفطار`,
   `Ramadan ${gYear} Timetable ${cityName} · Suhoor & Iftar Times, ${countryName}`,
   `${cityName} رمضان ${gYear} ٹائم ٹیبل · سحری و افطاری کے اوقات، ${countryName}`);
 
@@ -94,7 +94,7 @@ const faq = [
   {
     q: pick(lang, `كم ساعة يصوم أهل ${cityName} في رمضان؟`, `How many hours is the fast in ${cityName}?`, `${cityName} میں روزہ کتنے گھنٹے کا ہوتا ہے؟`),
     a: pick(lang,
-      `تتراوح مدة الصيام في ${cityName} بين ${fmtDuration(ims.shortest.fastMinutes, 'ar')} في اليوم ${ims.shortest.day} و${fmtDuration(ims.longest.fastMinutes, 'ar')} في اليوم ${ims.longest.day}، إذ تطول ساعات النهار تدريجياً خلال الشهر.`,
+      `تتراوح مدة الصيام في ${cityName} بين ${fmtDuration(ims.shortest.fastMinutes, 'ar')} في اليوم ${ims.shortest.day} و${fmtDuration(ims.longest.fastMinutes, 'ar')} في اليوم ${ims.longest.day}.`,
       `The fast in ${cityName} ranges from ${fmtDuration(ims.shortest.fastMinutes, 'en')} on day ${ims.shortest.day} to ${fmtDuration(ims.longest.fastMinutes, 'en')} on day ${ims.longest.day}, as daylight hours shift across the month.`,
       `${cityName} میں روزے کا دورانیہ ${ims.shortest.day} ویں دن ${fmtDuration(ims.shortest.fastMinutes, 'ur')} سے لے کر ${ims.longest.day} ویں دن ${fmtDuration(ims.longest.fastMinutes, 'ur')} تک ہوتا ہے۔`),
   },
@@ -122,7 +122,7 @@ const jsonLd = JSON.stringify([
 // [civil date, Fajr in minutes, Maghrib in minutes, day of Ramadan]. The day number
 // is carried explicitly — deriving it from the date string would print the day of the
 // month instead, which only coincides with the Ramadan day by accident.
-const clientRows = ims.rows.map(r => [isoUTCDate(r.date), Math.round(r.fajr * 60), Math.round(r.maghrib * 60), r.day]);
+const clientRows = ims.rows.map(r => [isoUTCDate(r.date), clockMinutes(r.fajr), clockMinutes(r.maghrib), r.day]);
 const shareText = pick(lang,
   `إمساكية رمضان ${hy} هـ في ${cityName}`,
   `Ramadan ${gYear} timetable for ${cityName}`,
@@ -151,6 +151,10 @@ const shareText = pick(lang,
       <section class="card section-card ims-hero">
         <h1 class="section-h2" style="font-size:26px;margin-bottom:4px">{t.h1}</h1>
         <p class="section-p" style="margin-top:0">{t.sub}</p>
+        <p class="section-p" style="margin-top:5px;font-size:14px">{pick(lang,
+          'تواريخ تقديرية حسب تقويم أم القرى، ويُعتمد إعلان بلدك لبداية الشهر.',
+          'Dates are estimated using Umm al-Qura. Follow your local announcement for the start of Ramadan.',
+          'یہ تاریخیں اُمّ القریٰ کے مطابق متوقع ہیں۔ رمضان کے آغاز کے لیے مقامی اعلان دیکھیں۔')}</p>
 
         <div class="ims-range">
           <span class="ims-range-dates">{rangeText}</span>
@@ -185,11 +189,11 @@ const shareText = pick(lang,
         </div>
 
         <div class="ims-actions">
-          <button type="button" id="ims-print" class="ims-btn ims-btn-primary">
+          <button type="button" id="ims-print" data-ga="imsakiyah_print" class="ims-btn ims-btn-primary">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
             {t.print}
           </button>
-          <a class="ims-btn" id="ims-share" href="#" rel="nofollow">
+          <a class="ims-btn" id="ims-share" data-ga="imsakiyah_share" href="#" rel="nofollow">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.2z"/></svg>
             {t.share}
           </a>
@@ -420,6 +424,13 @@ const shareText = pick(lang,
     /* People print these and stick them on the fridge — so the print view drops the
        furniture and fits the whole month on one sheet. */
     @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      :global(.site-nav), :global(.sm-footer), :global(.occ-banner), :global(.back-top),
+      :global(.site-footer), main > section:nth-child(n+3), .ims-stats { display:none !important; }
+      .layout { padding:0 !important; margin:0 !important; }
+      main { gap:4px !important; }
+      main > section { padding:4px !important; }
+      .ims-range { margin-block:4px !important; }
       .site-header, aside, .ims-actions, .ims-countdown, .ims-nearby { display: none !important; }
       .layout { display: block !important; }
       .card { box-shadow: none !important; border: none !important; }
@@ -427,7 +438,7 @@ const shareText = pick(lang,
       .ims-caption { position: static !important; width: auto !important; height: auto !important;
         clip-path: none !important; font-weight: 800; font-size: 15px; padding-bottom: 8px; }
       .ims-table { font-size: 11.5px; }
-      .ims-table th, .ims-table td { padding: 4px 6px; }
+      .ims-table th, .ims-table td { padding: 3px 6px; font-size: 12px; line-height: 1.35; }
       .ims-th-dur, .ims-dur { display: table-cell !important; }
       .ims-table tbody tr { break-inside: avoid; }
       .ims-table thead { display: table-header-group; }

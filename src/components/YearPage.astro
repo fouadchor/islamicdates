@@ -2,6 +2,7 @@
 // One Hijri year on one page: the twelve months with their Gregorian start and
 // end dates, and the year's occasions. Answers "1448 hijri to gregorian" with a
 // page about 1448, rather than leaving Google to rank a converter day page.
+import { occasionStart, occasionDateLabel, reminderName } from '../lib/occasion-time';
 import Layout from '../layouts/Layout.astro';
 import { fmtG, fmtGShort, fmtH, occLoc, OCCASIONS } from '../lib/occasions';
 import {
@@ -41,7 +42,7 @@ const jan1InYear = gy1 !== gy2 && jan1H.y === hy;
 
 const occs = yearOccasions(hy, lang).map(o => {
   const def = OCCASIONS.find(d => d.slug === o.slug)!;
-  return { ...o, name: occLoc(def, lang).name };
+  return { ...o, name: reminderName(def.slug, occLoc(def, lang).name, lang) };
 });
 
 const hasConv = hy >= CONV_HY_START && hy <= CONV_HY_END;
@@ -246,7 +247,7 @@ const dotFor = (hm: number, hd: number) =>
                 <div class="yr-occ-name">
                   {o.href ? <a href={o.href}>{o.name}</a> : <span>{o.name}</span>}
                 </div>
-                <div class="yr-occ-date">{fmtH(hy, o.hm, o.hd, lang)} · {fmtG(o.date, lang)}</div>
+                <div class="yr-occ-date">{fmtH(hy, o.hm, o.hd, lang)} · {occasionDateLabel(o.hm, o.hd, fmtG(occasionStart(o.hm, o.hd, o.date), lang), lang)}</div>
               </div>
             </div>
           ))}

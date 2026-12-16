@@ -17,8 +17,8 @@
 // Deliberately free of any import from ./cities (the whole city dataset) so the
 // island that uses it stays small.
 
-import { computePrayerTimes, type MethodId } from './prayer';
-import { zoneOffsetHours } from './qibla';
+import { clockMinutes, type MethodId } from './prayer';
+import { prayerDay } from './prayer-clock';
 
 export interface TodayPlace { lat: number; lng: number; zone: string; method: MethodId }
 
@@ -45,11 +45,6 @@ export function ymdInZone(instant: Date, zone: string): string {
   }
 }
 
-const toMin = (t: number): number => {
-  if (!isFinite(t)) return NaN;
-  const m = Math.round(t * 60);
-  return ((m % 1440) + 1440) % 1440;
-};
 const fmt = (m: number): string =>
   isNaN(m) ? '—' : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
@@ -61,13 +56,10 @@ const fmt = (m: number): string =>
 export function todayTimes(p: TodayPlace, now: Date = new Date()): TodayTimes {
   const key = ymdInZone(now, p.zone);
   const [y, m, d] = key.split('-').map(Number);
-  // Local (not UTC) date: computePrayerTimes reads Y/M/D off the local fields.
-  const date = new Date(y, m - 1, d);
-  const offset = zoneOffsetHours(p.zone, date);
-  const raw = computePrayerTimes(date, p.lat, p.lng, offset, { method: p.method, asr: 'Standard', highLat: 'NightMiddle' });
+  const raw = prayerDay(new Date(Date.UTC(y, m - 1, d)), p, { method: p.method, asr: 'Standard', highLat: 'NightMiddle' });
   const min = {} as Record<TodayKey, number>;
   const t = {} as Record<TodayKey, string>;
-  for (const k of TODAY_KEYS) { min[k] = toMin(raw[k]); t[k] = fmt(min[k]); }
+  for (const k of TODAY_KEYS) { min[k] = clockMinutes(raw[k]); t[k] = fmt(min[k]); }
   return { key, t, min };
 }
 

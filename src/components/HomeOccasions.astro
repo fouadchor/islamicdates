@@ -12,7 +12,8 @@
 import UpcomingIsland from './UpcomingIsland';
 import { OCCASIONS, occBasePath, occLoc, fmtGShort } from '../lib/occasions';
 import { MAJOR_OCC_KEYS, pick, type Lang } from '../lib/data';
-import { g2h, h2g, todayUTC } from '../lib/hijri';
+import { nextOccasion, occasionDateLabel, reminderName } from '../lib/occasion-time';
+import { g2h, todayUTC } from '../lib/hijri';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -22,15 +23,12 @@ const COUNTDOWN = 6;
 
 const today = todayUTC();
 const th = g2h(today);
-const nextDate = (hm: number, hd: number): Date => {
-  const d = h2g(th.y, hm, hd);
-  return d.getTime() < today.getTime() ? h2g(th.y + 1, hm, hd) : d;
-};
+const nextDate = (hm: number, hd: number) => nextOccasion(th.y, hm, hd, today);
 
 // The same selection and order UpcomingIsland makes from the same date.
 const inCountdown = new Set(
   MAJOR_OCC_KEYS
-    .map(([hm, hd]) => ({ k: `${hm}-${hd}`, t: nextDate(hm, hd).getTime() }))
+    .map(([hm, hd]) => ({ k: `${hm}-${hd}`, t: nextDate(hm, hd).start.getTime() }))
     .sort((a, b) => a.t - b.t)
     .slice(0, COUNTDOWN)
     .map(x => x.k)
@@ -39,8 +37,10 @@ const inCountdown = new Set(
 const later = OCCASIONS
   .filter(o => !inCountdown.has(`${o.hm}-${o.hd}`))
   .map(o => {
-    const d = nextDate(o.hm, o.hd);
-    return { name: occLoc(o, lang).name, date: d, href: occBasePath(o.slug, d.getUTCFullYear(), lang) };
+    const { date, start } = nextDate(o.hm, o.hd);
+    return { name: reminderName(o.slug, occLoc(o, lang).name, lang), date: start,
+      label: occasionDateLabel(o.hm, o.hd, fmtGShort(start, lang), lang),
+      href: occBasePath(o.slug, date.getUTCFullYear(), lang) };
   })
   .sort((a, b) => a.date.getTime() - b.date.getTime());
 
@@ -53,7 +53,7 @@ const T = {
   h3: pick(lang, 'بقية المناسبات خلال العام القادم', 'Later in the coming year', 'آنے والے سال میں باقی مناسبتیں'),
 };
 ---
-<section id="occasions" class="card section-card" style="order:3;scroll-margin-top:var(--anchor-offset)">
+<section id="occasions" class="card section-card" style="order:2;scroll-margin-top:var(--anchor-offset)">
   <h2 class="section-h2">{T.h2}</h2>
   <p class="section-p" style="margin-bottom:4px">{T.p}</p>
 
@@ -66,7 +66,7 @@ const T = {
         {later.map(o => (
           <a href={o.href} class="occ-chip">
             <span class="oc-n">{o.name}</span>
-            <span class="oc-d">{fmtGShort(o.date, lang)}</span>
+            <span class="oc-d">{o.label}</span>
           </a>
         ))}
       </div>

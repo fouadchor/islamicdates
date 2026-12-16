@@ -1,6 +1,7 @@
+import { livePrayer } from '../lib/prayer-clock';
 import { useState, useEffect, useRef } from 'react';
 import {
-  computePrayerTimes, fmtTime, METHODS, PRAYER_KEYS, PRAYER_LABELS,
+  fmtTime, METHODS, PRAYER_KEYS, PRAYER_LABELS,
   type MethodId, type AsrId, type PrayerKey,
 } from '../lib/prayer';
 import { type Lang, toLang, pick, isRTL } from '../lib/data';
@@ -48,16 +49,6 @@ function methodForZone(zone: string): MethodId {
   if (z.startsWith('america/') || z.startsWith('us/') || z.startsWith('canada/')) return 'ISNA';
   if (z.startsWith('europe/') || z.startsWith('africa/') || z.startsWith('australia/')) return 'MWL';
   return 'MWL';
-}
-
-function zoneOffsetHours(zone: string, date: Date): number {
-  try {
-    const local = new Date(date.toLocaleString('en-US', { timeZone: zone }));
-    const utc = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
-    return Math.round(((local.getTime() - utc.getTime()) / 3600000) * 100) / 100;
-  } catch {
-    return -date.getTimezoneOffset() / 60;
-  }
 }
 
 interface Loc { lat: number; lng: number; zone: string; key?: string; isGeo?: boolean }
@@ -146,34 +137,12 @@ export default function PrayerTimesIsland({ lang }: Props) {
     <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', boxShadow: 'var(--shadow)', padding: '28px 30px', minHeight: 360 }} />
   );
 
-  const offset = zoneOffsetHours(loc.zone, now);
-  const times = computePrayerTimes(now, loc.lat, loc.lng, offset, { method, asr, highLat: 'NightMiddle' });
-
-  const zoneNow = new Date(now.toLocaleString('en-US', { timeZone: loc.zone }));
-  const curH = zoneNow.getHours() + zoneNow.getMinutes() / 60 + zoneNow.getSeconds() / 3600;
-
-  const order: PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
-  let nextKey: PrayerKey | null = null;
-  for (const k of order) { if (times[k] > curH) { nextKey = k; break; } }
-  let nextH: number; let nextLabel: string; let tomorrow = false;
+  const { times, nextH, nextKey, tomorrow, countdown, curKey } = livePrayer(now, loc, { method, asr, highLat: 'NightMiddle' });
   const plbl = (k: PrayerKey) => pick(lang, PRAYER_LABELS[k].ar, PRAYER_LABELS[k].en, PRAYER_LABELS[k].ur);
-  if (nextKey) { nextH = times[nextKey]; nextLabel = plbl(nextKey); }
-  else {
-    const t2 = computePrayerTimes(new Date(now.getTime() + 86400000), loc.lat, loc.lng, offset, { method, asr, highLat: 'NightMiddle' });
-    nextH = t2.fajr + 24; nextKey = 'fajr'; nextLabel = plbl('fajr'); tomorrow = true;
-  }
-  let curKey: PrayerKey | null = null;
-  for (const k of order) { if (times[k] <= curH) curKey = k; }
+  const nextLabel = plbl(nextKey);
 
-  const remH = nextH - curH;
-  const rh = Math.floor(remH);
-  const rm = Math.floor((remH - rh) * 60);
-  const rs = Math.floor(((remH - rh) * 60 - rm) * 60);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const countdown = `${pad(rh)}:${pad(rm)}:${pad(rs)}`;
-
-  const wd = zoneNow.toLocaleDateString(dateLoc, { weekday: 'long', timeZone: loc.zone });
-  const gdate = zoneNow.toLocaleDateString(gregLoc, { day: 'numeric', month: 'long', year: 'numeric', timeZone: loc.zone });
+  const wd = now.toLocaleDateString(dateLoc, { weekday: 'long', timeZone: loc.zone });
+  const gdate = now.toLocaleDateString(gregLoc, { day: 'numeric', month: 'long', year: 'numeric', timeZone: loc.zone });
 
   const card: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', boxShadow: 'var(--shadow)' };
 

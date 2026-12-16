@@ -4,8 +4,8 @@
 // the HTML rather than being assembled by client JavaScript — that is the point of
 // the page, since a timetable a crawler cannot read is a timetable that never ranks.
 
-import { computePrayerTimes, type MethodId, type PrayerOptions } from './prayer';
-import { zoneOffsetHours } from './qibla';
+import { clockMinutes, type MethodId, type PrayerOptions } from './prayer';
+import { prayerDay } from './prayer-clock';
 import { h2g, g2h, daysInHMonth, todayUTC } from './hijri';
 import { type PtCity, type PtCountry, cityMethod, PT_COUNTRIES, PT_CITIES } from './cities';
 
@@ -136,7 +136,7 @@ export interface Imsakiyah {
  * straddle a daylight-saving change, and a single offset would silently shift every
  * row after the transition by an hour.
  */
-export function buildImsakiyah(city: PtCity, hijriYear: number, today: Date = todayUTC()): Imsakiyah {
+export function buildImsakiyah(city: PtCity, hijriYear: number, today: Date = new Date()): Imsakiyah {
   const method = cityMethod(city);
   const opts: PrayerOptions = { method, asr: 'Standard', highLat: 'NightMiddle' };
   const days = daysInHMonth(hijriYear, RAMADAN);
@@ -148,14 +148,13 @@ export function buildImsakiyah(city: PtCity, hijriYear: number, today: Date = to
   const rows: ImsakRow[] = [];
   for (let day = 1; day <= days; day++) {
     const date = h2g(hijriYear, RAMADAN, day);
-    const offset = zoneOffsetHours(city.zone, date);
-    const t = computePrayerTimes(date, city.lat, city.lng, offset, opts);
+    const t = prayerDay(date, city, opts);
     rows.push({
       day,
       date,
       fajr: t.fajr,
       maghrib: t.maghrib,
-      fastMinutes: Math.round((t.maghrib - t.fajr) * 60),
+      fastMinutes: (clockMinutes(t.maghrib) - clockMinutes(t.fajr) + 1440) % 1440,
       isToday: isoUTCDate(date) === todayKey,
     });
   }

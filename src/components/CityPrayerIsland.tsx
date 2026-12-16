@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { livePrayer, prayerDay, cityDate } from '../lib/prayer-clock';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import {
-  computePrayerTimes, fmtTime, METHODS, PRAYER_KEYS, PRAYER_LABELS,
+  fmtTime, METHODS, PRAYER_KEYS, PRAYER_LABELS,
   type MethodId, type AsrId, type PrayerKey,
 } from '../lib/prayer';
-import { qiblaBearing, qiblaDistanceKm, compassPoint, zoneOffsetHours } from '../lib/qibla';
+import { makkahQiblaNote, qiblaBearing, qiblaDistanceKm, compassPoint } from '../lib/qibla';
 import { g2h } from '../lib/hijri';
 import { type Lang, pick, isRTL, hMonArr, gMonArr, hijriEra } from '../lib/data';
 
@@ -58,6 +59,29 @@ export default function CityPrayerIsland({ lang, city, country, lat, lng, zone, 
     try { localStorage.setItem('pt_city_settings', JSON.stringify({ asr, h12 })); } catch {}
   }, [asr, h12, mounted]);
 
+  // Do not recalculate a month of solar positions on every countdown tick.
+  const dayKey = mounted ? cityDate(now, zone).getTime() : null;
+  const month = useMemo(() => {
+    const day = new Date(dayKey ?? 0);
+    const start = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + monthShift, 1));
+    const y = start.getUTCFullYear(), m = start.getUTCMonth();
+    const n = dayKey === null ? 0 : new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    const rows = Array.from({ length: n }, (_, i) => {
+      const date = new Date(Date.UTC(y, m, i + 1));
+      const t = prayerDay(date, { zone, lat, lng }, { method, asr, highLat: 'NightMiddle' });
+      return { d: i + 1, t, h: g2h(date), isToday: date.getTime() === dayKey, dow: date.getUTCDay() };
+    });
+    return { year: y, month: m, rows };
+  }, [dayKey, monthShift, zone, lat, lng, method, asr]);
+
+  // The static summary describes the original date and default method only.
+  useEffect(() => {
+    const summary = document.getElementById('city-summary');
+    if (summary && dayKey !== null) summary.hidden =
+      summary.dataset.day !== new Date(dayKey).toISOString().slice(0, 10) ||
+      method !== defaultMethod || asr !== 'Standard';
+  }, [dayKey, method, defaultMethod, asr]);
+
   // Pre-hydration render. This is what a crawler sees and what the reader sees
   // in the first frame, so it carries the real timetable rather than a blank
   // box: the same rows, minus the controls that need a client to be useful.
@@ -103,59 +127,24 @@ export default function CityPrayerIsland({ lang, city, country, lat, lng, zone, 
     );
   }
 
-  const offset = zoneOffsetHours(zone, now);
-  const opts = { method, asr, highLat: 'NightMiddle' as const };
-  const times = computePrayerTimes(now, lat, lng, offset, opts);
-
-  const zoneNow = new Date(now.toLocaleString('en-US', { timeZone: zone }));
-  const curH = zoneNow.getHours() + zoneNow.getMinutes() / 60 + zoneNow.getSeconds() / 3600;
-
-  const order: PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  const { times, nextH, nextKey, tomorrow, countdown, curKey } = livePrayer(now, { lat, lng, zone }, { method, asr, highLat: 'NightMiddle' });
   const plbl = (k: PrayerKey) => pick(lang, PRAYER_LABELS[k].ar, PRAYER_LABELS[k].en, PRAYER_LABELS[k].ur);
-  let nextKey: PrayerKey | null = null;
-  for (const k of order) { if (times[k] > curH) { nextKey = k; break; } }
-  let nextH: number; let nextLabel: string; let tomorrow = false;
-  if (nextKey) { nextH = times[nextKey]; nextLabel = plbl(nextKey); }
-  else {
-    const t2 = computePrayerTimes(new Date(now.getTime() + 86400000), lat, lng, offset, opts);
-    nextH = t2.fajr + 24; nextKey = 'fajr'; nextLabel = plbl('fajr'); tomorrow = true;
-  }
-  let curKey: PrayerKey | null = null;
-  for (const k of order) { if (times[k] <= curH) curKey = k; }
-
-  const remH = nextH - curH;
-  const rh = Math.floor(remH), rm = Math.floor((remH - rh) * 60), rs = Math.floor(((remH - rh) * 60 - rm) * 60);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const countdown = `${pad(rh)}:${pad(rm)}:${pad(rs)}`;
+  const nextLabel = plbl(nextKey);
 
   // Hijri + Gregorian date (in the city's timezone)
-  const zParts = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
-  const zy = +zParts.find(p => p.type === 'year')!.value, zm = +zParts.find(p => p.type === 'month')!.value, zd = +zParts.find(p => p.type === 'day')!.value;
-  const hd = g2h(new Date(Date.UTC(zy, zm - 1, zd, 12)));
+  const hd = g2h(new Date(dayKey!));
   const hijriStr = `${hd.d} ${hMonArr(lang)[hd.m - 1]} ${hd.y} ${hijriEra(lang)}`;
-  const wd = zoneNow.toLocaleDateString(dateLoc, { weekday: 'long', timeZone: zone });
-  const gdate = zoneNow.toLocaleDateString(gregLoc, { day: 'numeric', month: 'long', year: 'numeric', timeZone: zone });
+  const wd = now.toLocaleDateString(dateLoc, { weekday: 'long', timeZone: zone });
+  const gdate = now.toLocaleDateString(gregLoc, { day: 'numeric', month: 'long', year: 'numeric', timeZone: zone });
 
   // Qibla
   const bearing = qiblaBearing(lat, lng);
   const distKm = qiblaDistanceKm(lat, lng);
-  const cp = compassPoint(bearing);
-  const bearingTxt = `${bearing.toFixed(1)}°`;
+  const cp = bearing === null ? null : compassPoint(bearing);
+  const bearingTxt = bearing === null ? '' : `${bearing.toFixed(1)}°`;
 
-  // Monthly table
-  const mBase = new Date(zy, zm - 1 + monthShift, 1);
-  const my = mBase.getFullYear(), mm = mBase.getMonth();
-  const daysInMonth = new Date(my, mm + 1, 0).getDate();
-  const monthLabel = `${gMonArr(lang)[mm]} ${my}`;
-  const isThisMonth = monthShift === 0;
-  const rows = [];
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dDate = new Date(my, mm, d, 12);
-    const off = zoneOffsetHours(zone, dDate);
-    const t = computePrayerTimes(dDate, lat, lng, off, opts);
-    const h = g2h(new Date(Date.UTC(my, mm, d, 12)));
-    rows.push({ d, t, h, isToday: isThisMonth && d === zd, dow: dDate.getDay() });
-  }
+  const monthLabel = `${gMonArr(lang)[month.month]} ${month.year}`;
+  const rows = month.rows;
 
   const cityName = pick(lang, city.ar, city.en, city.ur);
   const countryName = pick(lang, country.ar, country.en, country.ur);
@@ -220,31 +209,40 @@ export default function CityPrayerIsland({ lang, city, country, lat, lng, zone, 
       {/* ---- Qibla card ---- */}
       <section style={{ ...card, padding: '22px', marginTop: 18 }}>
         <h2 className="section-h2" style={{ margin: 0, fontSize: 18 }}>{pick(lang, `اتجاه القبلة في ${cityName}`, `Qibla direction in ${cityName}`, `${cityName} میں قبلہ کا رخ`)}</h2>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center', marginTop: 14 }}>
-          <svg viewBox="0 0 120 120" width="130" height="130" role="img" aria-label={pick(lang, `القبلة ${bearingTxt}`, `Qibla ${bearingTxt}`, `قبلہ ${bearingTxt}`)}>
-            <circle cx="60" cy="60" r="56" fill="var(--surface2)" stroke="var(--border)" strokeWidth="2" />
-            <circle cx="60" cy="60" r="44" fill="none" stroke="var(--border)" strokeWidth="1" strokeDasharray="2 4" />
-            {['N', 'E', 'S', 'W'].map((c, i) => {
-              const a = (i * 90 - 90) * Math.PI / 180;
-              return <text key={c} x={60 + 50 * Math.cos(a)} y={60 + 50 * Math.sin(a) + 4} textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--muted)">{c}</text>;
-            })}
-            <g transform={`rotate(${bearing} 60 60)`}>
-              <path d="M60 18 L66 52 L60 46 L54 52 Z" fill="var(--accent)" />
-              <line x1="60" y1="46" x2="60" y2="86" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" opacity="0.45" />
-            </g>
-            <circle cx="60" cy="60" r="4" fill="var(--accent)" />
-            <text x="60" y="106" textAnchor="middle" fontSize="9" fill="var(--muted)">🕋</text>
-          </svg>
-          <div style={{ flex: 1, minWidth: 200 }}>
-            <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--accent)' }}>{bearingTxt} <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{pick(lang, cp.ar, cp.en, cp.ur)}</span></div>
-            <p style={{ margin: '8px 0 0', fontSize: 13.5, color: 'var(--muted)', lineHeight: 1.7 }}>
-              {pick(lang,
-                `اتجاه القبلة من ${cityName} هو ${bearingTxt} من الشمال الحقيقي (باتجاه عقارب الساعة)، والمسافة إلى الكعبة المشرفة نحو ${distKm.toLocaleString('ar')} كم.`,
-                `The Qibla from ${cityName} is ${bearingTxt} clockwise from true north. Distance to the Kaaba: about ${distKm.toLocaleString('en')} km.`,
-                `${cityName} سے قبلہ کا رخ حقیقی شمال سے ${bearingTxt} (گھڑی وار) ہے، اور کعبہ شریف کا فاصلہ تقریباً ${distKm.toLocaleString('ur')} کلومیٹر ہے۔`)}
-            </p>
+        {cp === null ? (
+          <p className="section-p" style={{ marginTop: 12 }}>
+            {makkahQiblaNote(lang)}{' '}
+            <a href={pick(lang, '/qibla/', '/en/qibla/', '/ur/qibla/')} style={{ color: 'var(--accent)', fontWeight: 700 }}>
+              {pick(lang, 'تحديد القبلة من موقعي', 'Find Qibla at my location', 'اپنے مقام سے قبلہ معلوم کریں')}
+            </a>
+          </p>
+        ) : (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center', marginTop: 14 }}>
+            <svg viewBox="0 0 120 120" width="130" height="130" role="img" aria-label={pick(lang, `القبلة ${bearingTxt}`, `Qibla ${bearingTxt}`, `قبلہ ${bearingTxt}`)}>
+              <circle cx="60" cy="60" r="56" fill="var(--surface2)" stroke="var(--border)" strokeWidth="2" />
+              <circle cx="60" cy="60" r="44" fill="none" stroke="var(--border)" strokeWidth="1" strokeDasharray="2 4" />
+              {['N', 'E', 'S', 'W'].map((c, i) => {
+                const a = (i * 90 - 90) * Math.PI / 180;
+                return <text key={c} x={60 + 50 * Math.cos(a)} y={60 + 50 * Math.sin(a) + 4} textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--muted)">{c}</text>;
+              })}
+              <g transform={`rotate(${bearing} 60 60)`}>
+                <path d="M60 18 L66 52 L60 46 L54 52 Z" fill="var(--accent)" />
+                <line x1="60" y1="46" x2="60" y2="86" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" opacity="0.45" />
+              </g>
+              <circle cx="60" cy="60" r="4" fill="var(--accent)" />
+              <text x="60" y="106" textAnchor="middle" fontSize="9" fill="var(--muted)">🕋</text>
+            </svg>
+            <div style={{ flex: 1, minWidth: 200 }}>
+              <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--accent)' }}>{bearingTxt} <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{pick(lang, cp.ar, cp.en, cp.ur)}</span></div>
+              <p style={{ margin: '8px 0 0', fontSize: 13.5, color: 'var(--muted)', lineHeight: 1.7 }}>
+                {pick(lang,
+                  `اتجاه القبلة من ${cityName} هو ${bearingTxt} من الشمال الحقيقي (باتجاه عقارب الساعة)، والمسافة إلى الكعبة المشرفة نحو ${distKm.toLocaleString('ar')} كم.`,
+                  `The Qibla from ${cityName} is ${bearingTxt} clockwise from true north. Distance to the Kaaba: about ${distKm.toLocaleString('en')} km.`,
+                  `${cityName} سے قبلہ کا رخ حقیقی شمال سے ${bearingTxt} (گھڑی وار) ہے، اور کعبہ شریف کا فاصلہ تقریباً ${distKm.toLocaleString('ur')} کلومیٹر ہے۔`)}
+              </p>
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       {/* ---- Monthly timetable ---- */}
@@ -263,7 +261,7 @@ export default function CityPrayerIsland({ lang, city, country, lat, lng, zone, 
               <tr style={{ background: 'var(--surface2)', borderBottom: '1px solid var(--border)' }}>
                 <th style={th}>{pick(lang, 'اليوم', 'Day', 'دن')}</th>
                 <th style={th}>{pick(lang, 'هجري', 'Hijri', 'ہجری')}</th>
-                {order.map(k => <th key={k} style={th}>{plbl(k)}</th>)}
+                {PRAYER_KEYS.map(k => <th key={k} style={th}>{plbl(k)}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -271,7 +269,7 @@ export default function CityPrayerIsland({ lang, city, country, lat, lng, zone, 
                 <tr key={r.d} style={{ borderBottom: '1px solid var(--border)', background: r.isToday ? 'var(--accent-soft)' : r.dow === 5 ? 'color-mix(in srgb, var(--accent-soft) 40%, transparent)' : 'transparent' }}>
                   <td style={{ ...td, fontWeight: r.isToday ? 800 : 600 }}>{r.d} {r.isToday && <span style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 800 }}>{pick(lang, '· اليوم', '· today', '· آج')}</span>}</td>
                   <td style={{ ...td, color: 'var(--muted)', fontSize: 12.5 }}>{r.h.d} {hMonArr(lang)[r.h.m - 1]}</td>
-                  {order.map(k => <td key={k} style={{ ...td, fontWeight: r.isToday ? 700 : 400 }}>{fmtTime(r.t[k], h12, lang)}</td>)}
+                  {PRAYER_KEYS.map(k => <td key={k} style={{ ...td, fontWeight: r.isToday ? 700 : 400 }}>{fmtTime(r.t[k], h12, lang)}</td>)}
                 </tr>
               ))}
             </tbody>

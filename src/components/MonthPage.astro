@@ -1,4 +1,5 @@
 ---
+import { occasionStart, occasionDateLabel } from '../lib/occasion-time';
 import Layout from '../layouts/Layout.astro';
 import RamadanImsakiyahCities from './RamadanImsakiyahCities.astro';
 import { fmtG, fmtGShort, fmtH } from '../lib/occasions';
@@ -126,6 +127,10 @@ const yearMonths = Array.from({ length: 12 }, (_, i) => ({
           </div>
         </div>
         <p class="section-p" style="margin-top:16px">{note}</p>
+        <a style="display:inline-block;margin-top:12px;color:var(--text);font-weight:700"
+          href={`${lang === 'ar' ? '' : '/' + lang}/printable/?year=${hy}&month=${hm}`}>
+          {pick(lang, 'طباعة هذا الشهر أو تنزيله', 'Print or download this month', 'اس مہینے کو پرنٹ یا ڈاؤن لوڈ کریں')}
+        </a>
       </section>
 
       <section class="card section-card" style="order:2">
@@ -161,7 +166,7 @@ const yearMonths = Array.from({ length: 12 }, (_, i) => ({
                       ? <a href={d.occ!.href} style="color:var(--accent);text-decoration:none">{d.occ!.name}</a>
                       : <span>{d.occ!.name}</span>}
                   </div>
-                  <div style="font-size:13.5px;color:var(--muted);margin-top:2px">{fmtH(hy, hm, d.hd, lang)} · {fmtG(d.date, lang)}</div>
+                  <div style="font-size:13.5px;color:var(--muted);margin-top:2px">{fmtH(hy, hm, d.hd, lang)} · {occasionDateLabel(hm, d.hd, fmtG(occasionStart(hm, d.hd, d.date), lang), lang)}</div>
                 </div>
               </div>
             ))}

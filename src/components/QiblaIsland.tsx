@@ -12,12 +12,12 @@ const fmtNum = (n: number, lang: Lang) => new Intl.NumberFormat(pick(lang, 'ar-E
 export default function QiblaIsland({ lang }: Props) {
   const rtl = isRTL(lang);
   const [status, setStatus] = useState<Status>('idle');
-  const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
+  const [pos, setPos] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
   const [heading, setHeading] = useState<number | null>(null);
   const [sensor, setSensor] = useState<Sensor>('idle');
   const listening = useRef(false);
 
-  const bearing = pos ? qiblaBearing(pos.lat, pos.lng) : null;
+  const bearing = pos ? qiblaBearing(pos.lat, pos.lng, pos.accuracy) : null;
   const distKm = pos ? qiblaDistanceKm(pos.lat, pos.lng) : null;
   const point = bearing !== null ? compassPoint(bearing) : null;
 
@@ -25,7 +25,7 @@ export default function QiblaIsland({ lang }: Props) {
     if (!navigator.geolocation) { setStatus('error'); return; }
     setStatus('locating');
     navigator.geolocation.getCurrentPosition(
-      p => { setPos({ lat: p.coords.latitude, lng: p.coords.longitude }); setStatus('ready'); },
+      p => { setPos({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }); setStatus('ready'); },
       err => setStatus(err.code === 1 ? 'denied' : 'error'),
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
     );
@@ -49,8 +49,8 @@ export default function QiblaIsland({ lang }: Props) {
       }
       if (!listening.current) {
         listening.current = true;
-        if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', onOrient as any, true);
-        else window.addEventListener('deviceorientation', onOrient as any, true);
+        const event = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+        window.addEventListener(event, onOrient as EventListener, true);
       }
       setSensor(s => (s === 'active' ? s : 'idle'));
       // If no reading arrives shortly, the device has no compass (most desktops).
@@ -108,6 +108,12 @@ export default function QiblaIsland({ lang }: Props) {
         </div>
       )}
 
+      {status === 'ready' && bearing === null && (
+        <p role="status" style={{ marginTop: 16 }}>{pick(lang,
+          'لا يمكن تحديد اتجاه دقيق لأن الكعبة ضمن نطاق دقة الموقع. اتّبع علامات القبلة في المسجد أو أعد تحديد موقعك.',
+          'The Kaaba is within the accuracy range of your location. Follow the mosque’s Qibla markers or try locating again.',
+          'کعبہ آپ کے آلے کی مقام کی درستگی کی حد میں ہے۔ مسجد کے نشانات دیکھیں یا مقام دوبارہ معلوم کریں۔')}</p>
+      )}
       {status === 'ready' && bearing !== null && (
         <>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 18 }}>
@@ -121,7 +127,7 @@ export default function QiblaIsland({ lang }: Props) {
             </div>
             <div style={{ flex: '1 1 140px', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 12, padding: '12px 16px', textAlign: 'center' }}>
               <div style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 700 }}>{pick(lang, 'المسافة إلى الكعبة', 'Distance to the Kaaba', 'کعبہ تک فاصلہ')}</div>
-              <div style={{ fontSize: 20, fontWeight: 800, marginTop: 5 }}>{fmtNum(distKm!, lang)} {pick(lang, 'كم', 'km', 'کلومیٹر')}</div>
+              <div style={{ fontSize: 20, fontWeight: 800, marginTop: 5 }}>{distKm === 0 ? pick(lang, 'أقل من 1', 'Under 1', 'ایک سے کم') : fmtNum(distKm!, lang)} {pick(lang, 'كم', 'km', 'کلومیٹر')}</div>
             </div>
           </div>
 

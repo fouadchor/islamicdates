@@ -49,6 +49,7 @@ const rows = PICK.map(([co, ci]) => {
   const city = country && PT_CITIES.find(c => c.cc === country.code && c.slug === ci);
   if (!country || !city) return null;
   const b = qiblaBearing(city.lat, city.lng);
+  if (b === null) return null;
   return {
     city: pick(lang, city.ar, city.en, city.ur),
     country: pick(lang, country.ar, country.en, country.ur),

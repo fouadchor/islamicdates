@@ -1,6 +1,7 @@
 ---
 // Landing page for the imsākiyya set: explains the month, then a crawlable
 // country-by-country index so every city page is one click (and one hop) away.
+import { arCities } from '../lib/prayer-today';
 import Layout from '../layouts/Layout.astro';
 import ImsakiyahSearchIsland from './ImsakiyahSearchIsland';
 import { PT_COUNTRIES, PT_CITIES, citiesOfCountry } from '../lib/cities';
@@ -53,7 +54,7 @@ const t = {
     'الإمساكية جدول يعرض موعد الإمساك (دخول وقت الفجر) وموعد الإفطار (أذان المغرب) لكل يوم من أيام رمضان في مدينة بعينها. وتختلف المواعيد من مدينة إلى أخرى تبعاً لخط العرض والطول وفارق التوقيت، ولذلك تجد هنا جدولاً مستقلاً لكل مدينة محسوباً بإحداثياتها.',
     'An imsakiyah is the table that lists imsak (the entry of Fajr) and iftar (the Maghrib adhan) for each day of Ramadan in one particular city. The times shift from city to city with latitude, longitude and timezone, which is why every city here gets its own table computed from its own coordinates.',
     'امساکیہ وہ جدول ہے جس میں رمضان کے ہر دن کے لیے امساک (فجر کا داخلہ) اور افطار (اذانِ مغرب) کے اوقات درج ہوتے ہیں۔ عرض البلد، طول البلد اور وقت کے فرق سے یہ اوقات ہر شہر میں مختلف ہوتے ہیں، اس لیے یہاں ہر شہر کا الگ جدول اُس کے اپنے محلِ وقوع سے نکالا گیا ہے۔'),
-  count: (n: number) => pick(lang, `${n} مدينة`, `${n} cities`, `${n} شہر`),
+  count: (n: number) => pick(lang, arCities(n), n === 1 ? '1 city' : `${n} cities`, `${n} شہر`),
   daysWord: pick(lang, 'يوماً', 'days', 'دن'),
 };
 

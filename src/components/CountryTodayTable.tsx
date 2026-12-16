@@ -39,15 +39,25 @@ export default function CountryTodayTable({ lang, countryName, rows: ssrRows }: 
   const [rows, setRows] = useState(ssrRows);
 
   useEffect(() => {
-    const now = new Date();
-    let changed = false;
-    const next = ssrRows.map(r => {
-      const live = todayTimes(r, now);
-      if (live.key !== r.key) changed = true;
-      return { ...r, key: live.key, t: live.t };
-    });
-    if (changed) setRows(next);
-  }, []);
+    const refresh = () => {
+      const now = new Date();
+      const next = ssrRows.map(r => {
+        const live = todayTimes(r, now);
+        return { ...r, key: live.key, t: live.t };
+      });
+      // A static country summary or FAQ may still describe yesterday.
+      const changed = next.some((r, i) => r.key !== ssrRows[i].key);
+      document.querySelectorAll<HTMLElement>('[data-prayer-day]').forEach(el => { el.hidden = changed; });
+      setRows(prev => next.some((r, i) => r.key !== prev[i].key) ? next : prev);
+    };
+    refresh();
+    const id = window.setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [ssrRows]);
 
   const th: React.CSSProperties = { padding: '9px 10px', fontSize: 12.5, fontWeight: 700, color: 'var(--muted)', whiteSpace: 'nowrap', textAlign: rtl ? 'right' : 'left' };
   const td: React.CSSProperties = { padding: '10px 10px', fontSize: 14, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' as any };
@@ -71,6 +81,7 @@ export default function CountryTodayTable({ lang, countryName, rows: ssrRows }: 
               <tr key={r.href} style={{ borderBottom: i === rows.length - 1 ? 'none' : '1px solid var(--border)' }}>
                 <th scope="row" style={{ ...td, textAlign: rtl ? 'right' : 'left', fontWeight: 700 }}>
                   <a href={r.href} style={{ color: 'var(--accent)', textDecoration: 'none' }}>{r.name}</a>
+                  {r.key !== rows[0].key && <small style={{ display: 'block' }}>{r.key}</small>}
                 </th>
                 {TODAY_KEYS.map(k => <td key={k} style={td}>{r.t[k]}</td>)}
               </tr>

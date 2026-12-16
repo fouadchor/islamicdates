@@ -172,13 +172,18 @@ export function computePrayerTimes(date: Date, lat: number, lng: number, timezon
   return { ...times, midnight: fixHour(midnight) };
 }
 
+/** Use the same minute for displayed times and the differences between them. */
+export function clockMinutes(t: number): number {
+  return Number.isFinite(t) ? ((Math.round(t * 60) % 1440) + 1440) % 1440 : NaN;
+}
+
 // Format decimal hours (0..24) to "HH:MM" 24h, or 12h with suffix.
 import { type LangLike, toLang } from './data';
 export function fmtTime(t: number, h12: boolean, lang: LangLike): string {
-  if (isNaN(t)) return '--:--';
-  t = fixHour(t + 0.5 / 60); // round to nearest minute
-  let h = Math.floor(t);
-  const m = Math.floor((t - h) * 60);
+  const minutes = clockMinutes(t);
+  if (!Number.isFinite(minutes)) return '--:--';
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
   const mm = String(m).padStart(2, '0');
   if (!h12) return `${String(h).padStart(2, '0')}:${mm}`;
   const l = toLang(lang);

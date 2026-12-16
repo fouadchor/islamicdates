@@ -1,4 +1,5 @@
 ---
+import { g2h, todayUTC } from '../../lib/hijri';
 import Layout from '../../layouts/Layout.astro';
 import PrintCalendarIsland from '../../components/PrintCalendarIsland';
 
@@ -25,8 +26,8 @@ const jsonLd = JSON.stringify([
 ]);
 ---
 <Layout title={title} description={description} canonical={canonical} lang="en" jsonLd={jsonLd} arPath="/printable/" enPath="/en/printable/" urPath="/ur/printable/">
-  <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script is:inline defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script is:inline defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <header class="site-header no-print">
     <div class="header-start">
@@ -46,12 +47,12 @@ const jsonLd = JSON.stringify([
 
   <div class="layout">
     <main>
-      <section class="card section-card no-print" style="order:1">
+      <section class="card section-card no-print">
         <h1 class="section-h2" style="font-size:25px">Printable Hijri Calendar</h1>
         <p class="section-p" style="margin-top:8px">Download a ready-to-print Hijri calendar as a PDF or PNG image — a single month or the full year. Pick a Hijri year, then download the file or print it directly. Each day shows the Hijri and Gregorian date, with Islamic occasions and today highlighted.</p>
       </section>
 
-      <PrintCalendarIsland lang="en" client:load />
+      <PrintCalendarIsland initial={g2h(todayUTC())} lang="en" client:load />
 
       <section class="card section-card no-print">
         <h2 class="section-h2">How to print or download the calendar</h2>

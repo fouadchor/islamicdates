@@ -5,7 +5,7 @@ import {
   type PtCity, type PtCountry, citiesOfCountry, cityMethod, cityPath, countryPath, ptBase,
 } from '../lib/cities';
 import { METHODS } from '../lib/prayer';
-import { qiblaBearing, qiblaDistanceKm } from '../lib/qibla';
+import { makkahQiblaNote, qiblaBearing, qiblaDistanceKm } from '../lib/qibla';
 import { type Lang, pick, gMonArr, wdArr } from '../lib/data';
 import { imsakCityPath } from '../lib/imsakiyah';
 import { buildPrayerMonth, hhmm, type PrayerMonthRow } from '../lib/prayer-month';
@@ -17,7 +17,7 @@ const cityName    = pick(lang, city.ar, city.en, city.ur);
 const countryName = pick(lang, country.ar, country.en, country.ur);
 const method      = cityMethod(city);
 const methodName  = pick(lang, METHODS[method].ar, METHODS[method].en, METHODS[method].ur);
-const bearing     = qiblaBearing(city.lat, city.lng).toFixed(1);
+const bearing     = qiblaBearing(city.lat, city.lng)?.toFixed(1);
 const distKm      = qiblaDistanceKm(city.lat, city.lng);
 
 const canonical = `https://islamicdates.org${cityPath(country.slug, city.slug, lang)}`;
@@ -76,7 +76,7 @@ const faq = [
   },
   {
     q: pick(lang, `ما اتجاه القبلة في ${cityName}؟`, `What is the Qibla direction in ${cityName}?`, `${cityName} میں قبلہ کا رخ کیا ہے؟`),
-    a: pick(lang,
+    a: bearing === undefined ? makkahQiblaNote(lang) : pick(lang,
       `اتجاه القبلة من ${cityName} هو ${bearing}° من الشمال الحقيقي باتجاه عقارب الساعة، والمسافة إلى الكعبة المشرفة نحو ${distKm} كم.`,
       `The Qibla from ${cityName} is ${bearing}° clockwise from true north; the distance to the Kaaba is about ${distKm} km.`,
       `${cityName} سے قبلہ حقیقی شمال سے ${bearing}° (گھڑی وار) ہے، اور کعبہ شریف تقریباً ${distKm} کلومیٹر دور ہے۔`),
@@ -152,7 +152,7 @@ const t = {
 
       <section class="card section-card">
         <h1 class="section-h2" style="font-size:24px">{t.h1}</h1>
-        {todaySentence && <p class="section-p" style="margin-top:8px;color:var(--text);font-weight:600">{todaySentence}</p>}
+        {todaySentence && todayRow && <p id="city-summary" data-day={new Date(Date.UTC(pm.year, pm.month, todayRow.day)).toISOString().slice(0, 10)} class="section-p" style="margin-top:8px;color:var(--text);font-weight:600">{todaySentence}</p>}
         <p class="section-p" style="margin-top:8px">{t.intro}</p>
       </section>
 
@@ -196,6 +196,7 @@ const t = {
         <h3 style="margin:0 0 12px;font-size:15.5px;font-weight:700">{t.tools}</h3>
         <div style="display:flex;flex-direction:column;gap:10px;font-size:14.5px">
           <a href={imsakCityPath(country.slug, city.slug, lang)} style="color:var(--accent);text-decoration:none;font-weight:700">{t.imsak}</a>
+          {bearing === undefined && <a href={homeHref + 'qibla/'} style="color:var(--accent);font-weight:700">{pick(lang, 'حدّد القبلة من موقعك', 'Find Qibla at your location', 'اپنے مقام سے قبلہ معلوم کریں')}</a>}
           <a href={ptBase(lang)} style="color:var(--accent);text-decoration:none">{t.mainTool}</a>
           <a href={homeHref} style="color:var(--accent);text-decoration:none">{t.fullCal}</a>
         </div>

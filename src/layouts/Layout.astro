@@ -1,6 +1,7 @@
 ---
 // redeploy marker 2026-06-29 — trilingual (ar / en / ur)
 import { type Lang, pick } from '../lib/data';
+import { occasionStart, occasionDateLabel, reminderName } from '../lib/occasion-time';
 import { OCCASIONS, occLoc, occBasePath, occurrencesInGYear, fmtGShort, isoUTC } from '../lib/occasions';
 // Self-hosted fonts (until 2026-10-31 these came from fonts.googleapis.com).
 // The Google stylesheet was the slowest render-blocking request on the page:
@@ -162,7 +163,7 @@ const _footOcc = _footOccSlugs.map(_s => {
   if (!_o) return null;
   let _gy = _footYear;
   for (let _y = _footYear; _y <= _footYear + 1; _y++) {
-    const _hit = occurrencesInGYear(_o.hm, _o.hd, _y).find(oc => oc.date.getTime() >= _footNow);
+    const _hit = occurrencesInGYear(_o.hm, _o.hd, _y).find(oc => occasionStart(_o.hm, _o.hd, oc.date).getTime() >= _footNow - 86400000);
     if (_hit) { _gy = _y; break; }
   }
   return { name: occLoc(_o, lang).name, href: occBasePath(_s, _gy, lang) };
@@ -175,8 +176,9 @@ const _bnList = OCCASIONS.flatMap(o => {
   const out: { s: string; n: string; gy: number; href: string; d: string; dt: string }[] = [];
   for (let y = _footYear; y <= _footYear + 1; y++) {
     for (const oc of occurrencesInGYear(o.hm, o.hd, y)) {
-      if (oc.date.getTime() >= _footNow - 86400000) {
-        out.push({ s: o.slug, n: occLoc(o, lang).name, gy: y, href: occBasePath(o.slug, y, lang), d: isoUTC(oc.date), dt: fmtGShort(oc.date, lang) });
+      const start = occasionStart(o.hm, o.hd, oc.date);
+      if (start.getTime() >= _footNow - 86400000) {
+        out.push({ s: o.slug, n: reminderName(o.slug, occLoc(o, lang).name, lang), gy: y, href: occBasePath(o.slug, y, lang), d: isoUTC(start), dt: occasionDateLabel(o.hm, o.hd, fmtGShort(start, lang), lang) });
       }
     }
   }
@@ -271,7 +273,9 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
     document.addEventListener('click', function (e) {
       var el = e.target && e.target.closest ? e.target.closest('[data-ga]') : null;
       if (!el) return;
-      gtag('event', el.getAttribute('data-ga'), { link_url: el.getAttribute('href') || undefined });
+      const href = el.getAttribute('href') || '';
+      // Exclude calendar file payloads and prefilled share URLs from analytics.
+      gtag('event', el.getAttribute('data-ga'), { link_url: href.startsWith('/') || href.startsWith('#') ? href : undefined });
     }, { passive: true, capture: true });
   </script>
   {!quiet && <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1722763564281190" crossorigin="anonymous"></script>}
@@ -503,10 +507,7 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
     /* Home only: today's date spans the full grid instead of being squeezed
        into the narrow centre column between the two rails. */
     .layout.with-hero { grid-template-areas: "hero hero hero" "railstart main railend"; }
-    /* Home: two doors in the hero — today's date and the group khatma — side
-       by side on wide screens, stacked (date first) below 1100px. The date's
-       h1 steps down a size while it shares the row; on phones the date's moon
-       badge (a repeat of the h1) is hidden so both doors fit the first screen. */
+    /* The date and the daily tools share a row on desktop and stack on phones. */
     .hero-band.has-door { display: grid; gap: 22px; align-items: stretch; }
     @media (min-width: 1101px) {
       .hero-band.has-door {
@@ -920,7 +921,7 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
           for (var i = 0; i < bnItems.length; i++) {
             if (Date.parse(bnItems[i].d + 'T00:00:00Z') >= today) { item = bnItems[i]; break; }
           }
-          if (!item || localStorage.getItem('occBannerHide') === item.s + item.gy) { el.style.display = 'none'; return; }
+          if (!item || localStorage.getItem('occBannerHide') === item.s + item.d) { el.style.display = 'none'; return; }
           var days = Math.round((Date.parse(item.d + 'T00:00:00Z') - today) / 86400000);
           document.getElementById('occ-bn-link').setAttribute('href', item.href);
           document.getElementById('occ-bn-name').textContent = item.n + ' ' + item.gy;
@@ -929,7 +930,7 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
             days === 0 ? (bnLang === 'ar' ? 'اليوم' : bnLang === 'ur' ? 'آج' : 'Today')
             : (bnLang === 'ar' ? 'باقٍ ' + days + ' يوم' : bnLang === 'ur' ? days + ' دن باقی' : days + (days === 1 ? ' day left' : ' days left'));
           document.getElementById('occ-bn-close').addEventListener('click', function () {
-            try { localStorage.setItem('occBannerHide', item.s + item.gy); } catch (e) {}
+            try { localStorage.setItem('occBannerHide', item.s + item.d); } catch (e) {}
             el.style.display = 'none';
           });
         } catch (e) {}

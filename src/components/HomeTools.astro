@@ -1,0 +1,94 @@
+---
+import { type Lang, pick } from '../lib/data';
+import { cityPath } from '../lib/cities';
+import { activeRamadanYear, IMSAK_FEATURED_CITIES, imsakCityPath, imsakiyahIsIndexable } from '../lib/imsakiyah';
+import { h2g } from '../lib/hijri';
+
+const { lang } = Astro.props as { lang: Lang };
+const root = lang === 'ar' ? '/' : `/${lang}/`;
+const ramadan = imsakiyahIsIndexable();
+const year = h2g(activeRamadanYear(), 9, 1).getUTCFullYear();
+const cities = IMSAK_FEATURED_CITIES.map(({ city, country }) => ({
+  slug: city.slug, name: pick(lang, city.ar, city.en, city.ur),
+  prayer: cityPath(country.slug, city.slug, lang), imsak: imsakCityPath(country.slug, city.slug, lang),
+}));
+const t = {
+  tools: pick(lang, 'أدوات اليوم', 'Daily tools', 'آج کے اوزار'),
+  convert: pick(lang, 'تحويل التاريخ', 'Convert date', 'تاریخ بدلیں'),
+  prayer: pick(lang, 'مواقيت الصلاة', 'Prayer times', 'اوقاتِ نماز'),
+  calendar: pick(lang, 'تقويم الشهر', 'This month', 'ماہ کا کیلنڈر'),
+  city: pick(lang, 'اختر مدينتك', 'Choose city', 'شہر منتخب کریں'),
+  all: pick(lang, 'كل المدن', 'All cities', 'تمام شہر'),
+  schedule: pick(lang, `إمساكية رمضان ${year}`, `Ramadan ${year} timetable`, `رمضان ${year} کا نقشہ`),
+  print: pick(lang, 'التقويم الهجري للطباعة', 'Printable calendar', 'کیلنڈر پرنٹ کریں'),
+};
+---
+<section class="home-tools card" aria-label={t.tools}>
+  <div class="tools-head">
+    <h2>{t.tools}</h2>
+    <select id="home-city" aria-label={t.city} disabled>
+      <option value="">{t.city}</option>
+      {cities.map(c => <option value={c.slug} data-prayer={c.prayer} data-imsak={c.imsak}>{c.name}</option>)}
+    </select>
+  </div>
+  <nav aria-label={t.tools}>
+    <a href="#converter" data-ga="home_converter">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-4-4m4 14H4l4 4"/></svg>{t.convert}
+    </a>
+    <a id="home-prayer" href={root + 'prayer-times/'} data-ga="home_prayer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{t.prayer}
+    </a>
+    <a href="#calendar" data-ga="home_calendar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></svg>{t.calendar}
+    </a>
+  </nav>
+  <div class="tools-end">
+    {ramadan
+      ? <a id="home-imsak" href={root + 'imsakiyah/'} data-ga="home_imsakiyah">{t.schedule}</a>
+      : <a href={root + 'printable/'} data-ga="home_printable">{t.print}</a>}
+    <a class="all" href={root + 'prayer-times/'}>{t.all}</a>
+  </div>
+</section>
+<script>
+  const picker = document.querySelector<HTMLSelectElement>('#home-city');
+  if (picker) {
+    const prayer = document.querySelector<HTMLAnchorElement>('#home-prayer')!;
+    const imsak = document.querySelector<HTMLAnchorElement>('#home-imsak');
+    const directory = prayer.href, schedule = imsak?.href;
+    function linkCity() {
+      const city = picker?.selectedOptions[0]?.dataset;
+      prayer.href = city?.prayer || directory;
+      if (imsak && schedule) imsak.href = city?.imsak || schedule;
+    }
+    // Only keep the chosen public city slug. No geolocation or automatic redirect.
+    try {
+      const saved = localStorage.getItem('home-city');
+      if (saved && Array.from(picker.options).some(o => o.value === saved)) picker.value = saved;
+    } catch {}
+    picker.disabled = false;
+    linkCity();
+    picker.addEventListener('change', () => {
+      linkCity();
+      try { localStorage.setItem('home-city', picker.value); } catch {}
+    });
+  }
+</script>
+<style>
+  .home-tools { padding: clamp(14px,2vw,24px); min-width:0; display:flex; flex-direction:column; gap:16px; justify-content:center; }
+  .tools-head,.tools-end { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+  h2 { font-size:18px; line-height:1.4; margin:0; }
+  select { max-width:60%; font-size:16px; padding:6px 8px; min-height:44px; background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:10px; }
+  nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  a { color:var(--text); font-weight:700; font-size:14px; text-decoration:none; display:flex; align-items:center; justify-content:center; min-height:44px; text-align:center; line-height:1.45; }
+  nav a { flex-direction:column; gap:8px; padding:14px 3px; border-radius:12px; background:var(--surface2); }
+  nav a:hover, nav a:focus-visible { background:var(--accent-soft); }
+  svg { stroke:var(--accent-strong); fill:none; width:24px; height:24px; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .tools-end { border-top:1px solid var(--border); padding-top:10px; }
+  .tools-end a:first-child { color:var(--gold-deep); background:var(--gold-soft); border-radius:10px; padding:6px 12px; }
+  .all { text-decoration:underline; text-underline-offset:4px; }
+  @media (max-width:560px) {
+    .home-tools { gap:10px; }
+    nav { gap:5px; }
+    nav a { font-size:13px; padding:10px 3px; }
+  }
+</style>

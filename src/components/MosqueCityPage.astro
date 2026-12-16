@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import NearbyMosquesIsland from './NearbyMosquesIsland';
 import { type PtCity, type PtCountry, cityPath } from '../lib/cities';
 import { curatedMosquesFor, cityMosqueTotal, mosqueCitiesOfCountry, mosqueCityPath, mosqueCountryPath, mosqueBase, mapsDir } from '../lib/mosque-cities';
-import { qiblaBearing, qiblaDistanceKm } from '../lib/qibla';
+import { makkahQiblaNote, qiblaBearing, qiblaDistanceKm } from '../lib/qibla';
 import { type Lang, pick } from '../lib/data';
 
 interface Props { lang: Lang; country: PtCountry; city: PtCity }
@@ -14,7 +14,7 @@ const countryName = pick(lang, country.ar, country.en, country.ur);
 const list        = curatedMosquesFor(city.slug);
 const listed      = list.length;
 const total       = cityMosqueTotal(city.slug);
-const bearing     = qiblaBearing(city.lat, city.lng).toFixed(1);
+const bearing     = qiblaBearing(city.lat, city.lng)?.toFixed(1);
 const distKm      = qiblaDistanceKm(city.lat, city.lng);
 
 // Display name / area for a mosque in the current language.
@@ -57,7 +57,7 @@ const faq = [
   },
   {
     q: pick(lang, `ما مواقيت الصلاة واتجاه القبلة في ${cityName}؟`, `What are the prayer times and Qibla direction in ${cityName}?`, `${cityName} میں اوقاتِ نماز اور قبلہ کا رخ کیا ہے؟`),
-    a: pick(lang,
+    a: bearing === undefined ? makkahQiblaNote(lang) : pick(lang,
       `اتجاه القبلة من ${cityName} نحو ${bearing}° من الشمال الحقيقي، والمسافة إلى الكعبة المشرفة قرابة ${distKm} كم. ولمعرفة مواقيت الصلاة الخمس اليوم في ${cityName} يمكنك زيارة صفحة مواقيت الصلاة الخاصة بالمدينة.`,
       `The Qibla from ${cityName} is about ${bearing}° from true north, and the Kaaba is roughly ${distKm} km away. For today's five daily prayer times in ${cityName}, visit the city's prayer-times page.`,
       `${cityName} سے قبلہ حقیقی شمال سے تقریباً ${bearing}° پر ہے، اور کعبہ شریف تقریباً ${distKm} کلومیٹر دور ہے۔ ${cityName} میں آج کے اوقاتِ نماز کے لیے شہر کا اوقاتِ نماز صفحہ دیکھیں۔`),
@@ -95,7 +95,7 @@ const t = {
   listTitle: pick(lang, `أبرز مساجد ${cityName}`, `Notable mosques in ${cityName}`, `${cityName} کی نمایاں مساجد`),
   directions: pick(lang, 'الاتجاهات', 'Directions', 'راستہ'),
   crossTitle: pick(lang, `مواقيت الصلاة والقبلة في ${cityName}`, `Prayer times & Qibla in ${cityName}`, `${cityName} میں اوقاتِ نماز و قبلہ`),
-  crossP: pick(lang,
+  crossP: bearing === undefined ? makkahQiblaNote(lang) : pick(lang,
     `اعرف مواقيت الصلاة الخمس اليوم في ${cityName} مع العدّ التنازلي للصلاة القادمة، واتجاه القبلة الدقيق (${bearing}° والمسافة نحو ${distKm} كم إلى الكعبة).`,
     `See today's five prayer times in ${cityName} with a countdown to the next prayer, and the precise Qibla direction (${bearing}°, about ${distKm} km to the Kaaba).`,
     `${cityName} میں آج کے پانچ اوقاتِ نماز، اگلی نماز کی الٹی گنتی، اور درست قبلہ کا رخ (${bearing}°، کعبہ تقریباً ${distKm} کلومیٹر) دیکھیں۔`),

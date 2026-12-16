@@ -1,3 +1,4 @@
+import { occasionStart, startsAtSunset, occasionDateLabel } from '../lib/occasion-time';
 import { useState, useRef, useEffect } from 'react';
 import { g2h, h2g, daysInHMonth, getOcc, occName, dotColor, todayUTC } from '../lib/hijri';
 import type { HDate } from '../lib/hijri';
@@ -102,7 +103,7 @@ export default function CalendarIsland({ lang }: Props) {
 
   // selected day info
   const isoC = (d: Date) => `${d.getUTCFullYear()}${String(d.getUTCMonth()+1).padStart(2,'0')}${String(d.getUTCDate()).padStart(2,'0')}`;
-  let selHijri='', selGreg='', selOcc: string|null=null, selRelLabel='', selGcal='';
+  let selHijri='', selGreg='', selOcc: string|null=null, selRelLabel='', selGcal='', eveningLabel='';
   if (selDate) {
     selHijri = fmtH(selDate, true);
     selGreg  = fmtG(selDate, false);
@@ -115,8 +116,13 @@ export default function CalendarIsland({ lang }: Props) {
       : diff > 0
         ? pick(lang, `بعد ${diff} يوم`, `in ${diff} day${diff===1?'':'s'}`, `${diff} دن بعد`)
         : pick(lang, `قبل ${-diff} يوم`, `${-diff} day${-diff===1?'':'s'} ago`, `${-diff} دن پہلے`);
-    const title = selOcc || selHijri;
-    selGcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${isoC(selDate)}/${isoC(new Date(selDate.getTime()+86400000))}&details=${encodeURIComponent(selHijri + ' — islamicdates.org')}`;
+    const onEve = startsAtSunset(sh.m, sh.d);
+    const start = occasionStart(sh.m, sh.d, selDate);
+    if (onEve) eveningLabel = occasionDateLabel(sh.m, sh.d, fmtG(start, false), lang);
+    const title = onEve
+      ? pick(lang, `${selOcc} بعد المغرب`, `${selOcc} at sunset`, `${selOcc} مغرب کے بعد`)
+      : selOcc || selHijri;
+    selGcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${isoC(start)}/${isoC(new Date(start.getTime()+86400000))}&details=${encodeURIComponent(selHijri + ' — islamicdates.org')}`;
   }
   const copySel = () => {
     if (!selDate) return;
@@ -223,6 +229,9 @@ export default function CalendarIsland({ lang }: Props) {
           </div>
           <div style={{ fontWeight:800, fontSize:'clamp(20px,3vw,25px)', lineHeight:1.3, color:'var(--text)' }}>{selHijri}</div>
           <div style={{ color:'var(--muted)', marginTop:5, fontSize:'15.5px' }}>{selGreg}</div>
+          {eveningLabel && <p style={{ marginBlock: 8, fontWeight: 600 }}>
+            {pick(lang, 'تذكير الليلة', 'Evening reminder', 'رات کی یاد دہانی')} · {eveningLabel}
+          </p>}
           {selOcc && (
             <div style={{ marginTop:14 }}>
               <span style={{ display:'inline-flex', alignItems:'center', gap:8, padding:'7px 15px', borderRadius:999, background:'var(--accent)', color:'var(--accent-contrast)', fontWeight:700, fontSize:'13.5px' }}>

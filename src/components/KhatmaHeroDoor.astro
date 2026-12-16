@@ -1,11 +1,5 @@
 ---
-// «باب الختمة» — الباب الثاني في رأس الصفحة الرئيسية، بجانب تاريخ اليوم الهجري.
-//
-// Replaces the in-feed card that sat at `order:4` inside <main>, below the
-// calendar, converter and occasions. Same destination and the same GA event
-// (`khatma_home_cta`), so clicks before and after the move compare directly.
-//
-// Rendered on the server, no island: nothing here needs JavaScript.
+// After the daily tools. Keep the existing CTA and its analytics event.
 import type { Lang } from '../lib/data';
 import { khatmaT } from '../lib/khatma-i18n';
 import { num } from '../lib/khatma-juz';
