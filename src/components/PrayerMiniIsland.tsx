@@ -5,6 +5,7 @@ import {
   type MethodId, type AsrId, type PrayerKey,
 } from '../lib/prayer';
 import { type Lang, pick } from '../lib/data';
+import { nearestCity, samePlace, geoAlreadyGranted } from '../lib/prayer-geo';
 
 interface Props { lang: Lang }
 
@@ -50,7 +51,9 @@ function methodForZone(zone: string): MethodId {
   return 'MWL';
 }
 
-interface Loc { lat: number; lng: number; zone: string; key?: string; isGeo?: boolean }
+// isGeo: raw GPS coordinates (no listed city nearby) · gps: the location came
+// from the device, so it is refreshed on later visits when permission allows.
+interface Loc { lat: number; lng: number; zone: string; key?: string; isGeo?: boolean; gps?: boolean }
 
 // Compact prayer-times card for the sidebar. Shares the same `pt_settings`
 // localStorage key as the full prayer-times page so choices stay in sync.
@@ -63,6 +66,9 @@ export default function PrayerMiniIsland({ lang }: Props) {
   const [geo, setGeo] = useState<'idle' | 'loading' | 'denied' | 'error'>('idle');
   const [now, setNow] = useState(() => new Date());
   const tick = useRef<number | null>(null);
+  // Set once the visitor picks a city or presses "my location", so a slower
+  // background refresh can never overwrite their choice.
+  const userActed = useRef(false);
 
   useEffect(() => {
     setMounted(true);
@@ -72,16 +78,23 @@ export default function PrayerMiniIsland({ lang }: Props) {
       if (s.asr) setAsr(s.asr);
       if (typeof s.h12 === 'boolean') setH12(s.h12);
       if (s.loc && typeof s.loc.lat === 'number') {
+        // Snap by distance, not time zone (every Saudi location would become Makkah).
         let loaded = s.loc as Loc;
         if (!loaded.key) {
-          const m = CITIES.find(c => c.zone === loaded.zone);
-          if (m) { loaded = { lat: m.lat, lng: m.lng, zone: m.zone, key: m.key }; setMethod(m.method); }
+          const m = nearestCity(loaded, CITIES);
+          if (m) { loaded = { lat: m.lat, lng: m.lng, zone: m.zone, key: m.key, gps: loaded.gps || loaded.isGeo }; setMethod(m.method); }
         }
         setLoc(loaded);
+        // A location that came from the device follows the device (no prompt).
+        if (loaded.gps) geoAlreadyGranted().then(ok => { if (ok) locate(true, loaded); });
       } else {
         const c = cityForTz() || CITIES[0];
-        setLoc({ lat: c.lat, lng: c.lng, zone: c.zone, key: c.key });
+        const guess: Loc = { lat: c.lat, lng: c.lng, zone: c.zone, key: c.key };
+        setLoc(guess);
         setMethod(c.method);
+        // First visit: the time-zone guess is only a guess. If location is
+        // already allowed for this site, use the real position instead.
+        geoAlreadyGranted().then(ok => { if (ok) locate(true, guess); });
       }
     } catch {
       const c = cityForTz() || CITIES[0];
@@ -100,24 +113,37 @@ export default function PrayerMiniIsland({ lang }: Props) {
   const cityName = (key?: string) => { const c = CITIES.find(x => x.key === key); return c ? pick(lang, c.ar, c.en, c.ur) : ''; };
   const locLabel = !loc ? '' : loc.isGeo ? pick(lang, 'موقعي الحالي', 'My location', 'میرا موجودہ مقام') : (loc.key ? cityName(loc.key) : pick(lang, 'موقع مخصص', 'Custom location', 'حسبِ ضرورت مقام'));
 
-  const useMyLocation = () => {
-    if (!navigator.geolocation) { setGeo('error'); return; }
-    setGeo('loading');
+  // silent: a background refresh on page load — no spinner, no error message,
+  // and no change unless the device has actually moved away from `prev`.
+  const locate = (silent: boolean, prev?: Loc) => {
+    if (!navigator.geolocation) { if (!silent) setGeo('error'); return; }
+    if (!silent) { userActed.current = true; setGeo('loading'); }
     navigator.geolocation.getCurrentPosition(
       pos => {
+        if (silent && userActed.current) return;
+        const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        const city = nearestCity(here, CITIES);
         const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-        const city = CITIES.find(c => c.zone === zone);
-        if (city) { setLoc({ lat: city.lat, lng: city.lng, zone: city.zone, key: city.key }); setMethod(city.method); }
-        else { setLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude, zone, isGeo: true }); setMethod(methodForZone(zone)); }
-        setGeo('idle');
+        const next: Loc = city
+          ? { lat: city.lat, lng: city.lng, zone: city.zone, key: city.key, gps: true }
+          : { ...here, zone, isGeo: true, gps: true };
+        if (!(silent && prev && samePlace(prev, next))) {
+          setLoc(next);
+          setMethod(city ? city.method : methodForZone(zone));
+        }
+        if (!silent) setGeo('idle');
       },
-      () => setGeo('denied'),
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
+      () => { if (!silent) setGeo('denied'); },
+      silent
+        ? { enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000 }
+        : { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
     );
   };
+  const useMyLocation = () => locate(false);
 
   const pickCity = (key: string) => {
     const c = CITIES.find(x => x.key === key); if (!c) return;
+    userActed.current = true;
     setLoc({ lat: c.lat, lng: c.lng, zone: c.zone, key: c.key });
     setMethod(c.method);
   };
