@@ -161,7 +161,7 @@ const AR: AboutT = {
 // ── English ──────────────────────────────────────────────────────────────────
 const EN: AboutT = {
   title: 'About Us & Methodology · How We Calculate Hijri Dates and Prayer Times',
-  description: 'Meet the islamicdates.org team, and see how we calculate Umm al-Qura dates, prayer times, qibla and zakat, where our supplications come from, and how we correct mistakes.',
+  description: 'Meet the islamicdates.org team and see how we calculate Umm al-Qura dates, prayer times, qibla and zakat, and how we correct mistakes.',
   h1: 'About us & methodology',
   intro: 'This page introduces our team and explains how every number on the site is produced, where the religious text comes from, and what we do when something is wrong.',
   breadcrumbHome: 'Home', breadcrumb: 'About us & methodology', tagline: 'About us & methodology', home: 'Home',
@@ -267,7 +267,7 @@ const EN: AboutT = {
 // ── Urdu ─────────────────────────────────────────────────────────────────────
 const UR: AboutT = {
   title: 'ہمارے بارے میں اور طریقۂ کار · ہجری تاریخ اور نماز کے اوقات کیسے نکالے جاتے ہیں',
-  description: 'islamicdates.org کی ٹیم سے ملیں، اور جانیں کہ ہم اُمّ القریٰ تاریخ، نماز کے اوقات، قبلہ اور زکوٰۃ کیسے نکالتے ہیں، دعائیں کہاں سے لیتے ہیں، اور غلطی کیسے درست کرتے ہیں۔',
+  description: 'islamicdates.org کی ٹیم سے ملیں اور جانیں کہ ہم اُمّ القریٰ تاریخ، نماز کے اوقات، قبلہ اور زکوٰۃ کیسے نکالتے ہیں اور غلطی کیسے درست کرتے ہیں۔',
   h1: 'ہمارے بارے میں اور طریقۂ کار',
   intro: 'یہ صفحہ ہماری ٹیم کا تعارف کراتا ہے اور بتاتا ہے کہ یہاں کا ہر عدد کیسے نکلتا ہے، دینی متن کہاں سے آتا ہے، اور غلطی ہو تو ہم کیا کرتے ہیں۔',
   breadcrumbHome: 'ہوم', breadcrumb: 'ہمارے بارے میں', tagline: 'ہمارے بارے میں اور طریقۂ کار', home: 'ہوم',

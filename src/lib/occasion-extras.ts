@@ -21,7 +21,7 @@
 
 import { occasionStart, startsAtSunset } from './occasion-time';
 import { h2g } from './hijri';
-import { type Lang, pick, hMonArr, hijriEra } from './data';
+import { type Lang, pick, hMonArr, hijriEra, gMonArr, wdArr } from './data';
 import { OCCASIONS, fmtG, fmtGShort, occBasePath, G_YEAR_START, G_YEAR_END, type OccFaq } from './occasions';
 
 const DAY = 86400000;
@@ -38,8 +38,13 @@ export interface KeyDate {
 }
 
 export interface OccExtras {
-  /** One sentence that answers the whole question; shown under the date and used as the meta description. */
+  /** One sentence that answers the whole question; shown under the date. */
   lead?: string;
+  /**
+   * The same answer in at most 160 characters, for the meta description (Bing
+   * flags longer ones): no year on dates in the page's own year.
+   */
+  metaLead?: string;
   /** For occasions that are nights: when the night actually begins. */
   nightNote?: string;
   keyDatesTitle?: string;
@@ -49,6 +54,11 @@ export interface OccExtras {
 
 export function occExtras(slug: string, hy: number, gYear: number, lang: Lang): OccExtras {
   const G = (d: Date) => fmtG(d, lang);
+  // Weekday, day and month; the year only when it differs from the page's year.
+  const GM = (d: Date) => {
+    const y = d.getUTCFullYear() === gYear ? '' : ` ${d.getUTCFullYear()}`;
+    return `${wdArr(lang)[d.getUTCDay()]}${lang === 'en' ? ',' : '،'} ${d.getUTCDate()} ${gMonArr(lang)[d.getUTCMonth()]}${y}`;
+  };
   const era = hijriEra(lang);
   const hmon = hMonArr(lang);
   const H = (m: number, d: number | string) => `${d} ${hmon[m - 1]} ${hy} ${era}`;
@@ -90,6 +100,10 @@ export function occExtras(slug: string, hy: number, gYear: number, lang: Lang): 
       `وفق تقويم أم القرى يبدأ رمضان ${gYear} يوم ${G(d1)} وينتهي يوم ${G(last)}، أي ${n} يوماً، ويكون عيد الفطر يوم ${G(eid)}.`,
       `By the Umm al-Qura calendar, Ramadan ${gYear} begins on ${G(d1)} and ends on ${G(last)} — ${n} days — with Eid al-Fitr on ${G(eid)}.`,
       `اُمّ القریٰ تقویم کے مطابق رمضان ${gYear} کا آغاز ${G(d1)} کو اور اختتام ${G(last)} کو ہے — یعنی ${n} دن — اور عید الفطر ${G(eid)} کو ہے۔`);
+    out.metaLead = pick(lang,
+      `رمضان ${gYear} يبدأ ${GM(d1)} وينتهي ${GM(last)} (${n} يوماً) وفق تقويم أم القرى، وعيد الفطر ${GM(eid)}.`,
+      `Ramadan ${gYear} begins ${GM(d1)} and ends ${GM(last)} (${n} days) by Umm al-Qura. Eid al-Fitr: ${GM(eid)}.`,
+      `رمضان ${gYear}: آغاز ${GM(d1)}، اختتام ${GM(last)} (${n} دن، اُمّ القریٰ)۔ عید الفطر: ${GM(eid)}۔`);
     out.keyDatesTitle = pick(lang, `أهم تواريخ رمضان ${gYear}`, `Ramadan ${gYear} key dates`, `رمضان ${gYear} کی اہم تاریخیں`);
     out.keyDates = [
       { label: pick(lang, 'أول صلاة تراويح', 'First Tarawih prayer', 'پہلی تراویح'), when: evening(eve), hijri: pick(lang, `ليلة ${H(9, 1)}`, `Night of ${H(9, 1)}`, `${H(9, 1)} کی رات`) },
@@ -128,6 +142,10 @@ export function occExtras(slug: string, hy: number, gYear: number, lang: Lang): 
       `وفق تقويم أم القرى يوافق عيد الفطر ${gYear} يوم ${G(eid)} (1 شوال ${hy} هـ)، وهو اليوم التالي لآخر أيام رمضان ${G(last)}.`,
       `By the Umm al-Qura calendar, Eid al-Fitr ${gYear} is on ${G(eid)} (1 Shawwal ${hy} AH), the day after Ramadan ends on ${G(last)}.`,
       `اُمّ القریٰ تقویم کے مطابق عید الفطر ${gYear} ${G(eid)} کو ہے (1 شوال ${hy} ھ)، یعنی ${G(last)} کو رمضان ختم ہونے کے اگلے دن۔`);
+    out.metaLead = pick(lang,
+      `عيد الفطر ${gYear} يوم ${GM(eid)} (1 شوال ${hy} هـ) وفق تقويم أم القرى، وآخر أيام رمضان ${GM(last)}.`,
+      `Eid al-Fitr ${gYear} is on ${GM(eid)} (1 Shawwal ${hy} AH) by Umm al-Qura. The last day of Ramadan is ${GM(last)}.`,
+      `عید الفطر ${gYear}: ${GM(eid)} (1 شوال ${hy} ھ، اُمّ القریٰ)۔ رمضان کا آخری دن: ${GM(last)}۔`);
     out.keyDatesTitle = pick(lang, `أهم تواريخ عيد الفطر ${gYear}`, `Eid al-Fitr ${gYear} key dates`, `عید الفطر ${gYear} کی اہم تاریخیں`);
     out.keyDates = [
       { label: pick(lang, 'آخر أيام رمضان', 'Last day of Ramadan', 'رمضان کا آخری دن'), when: G(last), hijri: H(9, n), href: link('ramadan', d1) },
@@ -163,6 +181,10 @@ export function occExtras(slug: string, hy: number, gYear: number, lang: Lang): 
       `وفق تقويم أم القرى يوافق عيد الأضحى ${gYear} يوم ${G(d10)} (10 ذو الحجة ${hy} هـ)، بعد يوم عرفة ${G(d9)}، وتليه أيام التشريق حتى ${G(d13)}.`,
       `By the Umm al-Qura calendar, Eid al-Adha ${gYear} is on ${G(d10)} (10 Dhul Hijjah ${hy} AH), the day after the Day of Arafah on ${G(d9)}; the Days of Tashriq follow until ${G(d13)}.`,
       `اُمّ القریٰ تقویم کے مطابق عید الاضحیٰ ${gYear} ${G(d10)} کو ہے (10 ذوالحجہ ${hy} ھ)، یعنی ${G(d9)} کو یومِ عرفہ کے اگلے دن؛ اس کے بعد ایامِ تشریق ${G(d13)} تک ہیں۔`);
+    out.metaLead = pick(lang,
+      `عيد الأضحى ${gYear} يوم ${GM(d10)} (10 ذو الحجة ${hy} هـ) وفق تقويم أم القرى، ويوم عرفة ${GM(d9)}.`,
+      `Eid al-Adha ${gYear} is on ${GM(d10)} (10 Dhul Hijjah ${hy} AH) by Umm al-Qura. The Day of Arafah is ${GM(d9)}.`,
+      `عید الاضحیٰ ${gYear}: ${GM(d10)} (10 ذوالحجہ ${hy} ھ، اُمّ القریٰ)۔ یومِ عرفہ: ${GM(d9)}۔`);
     out.keyDatesTitle = pick(lang, `أهم تواريخ عيد الأضحى والحج ${gYear}`, `Eid al-Adha and Hajj ${gYear} key dates`, `عید الاضحیٰ اور حج ${gYear} کی اہم تاریخیں`);
     out.keyDates = [
       { label: pick(lang, 'بداية العشر الأوائل من ذي الحجة', 'First ten days of Dhul Hijjah begin', 'ذوالحجہ کے پہلے عشرے کا آغاز'), when: G(dh1), hijri: H(12, 1), href: link('ten-days-of-dhul-hijjah', dh1) },

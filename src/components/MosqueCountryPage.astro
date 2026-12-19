@@ -17,10 +17,12 @@ const title = pick(lang,
   `Mosques in ${countryName} · Directory by City`,
   `${countryName} کی مساجد · شہر کے حساب سے فہرست`);
 
+// Short first sentence (Bing shows up to 160 characters); the city list is a
+// trailing sentence the Layout keeps only when it fits.
 const description = pick(lang,
-  `دليل مساجد ${countryName}: اختر مدينتك لعرض أبرز المساجد والجوامع مع اتجاهات لكل مسجد وأداة تُظهر أقرب مسجد إلى موقعك. يشمل ${cities.map(c => c.ar).slice(0, 6).join('، ')} وغيرها.`,
-  `Mosque directory for ${countryName}: choose your city to see notable mosques with directions and a tool that finds the mosque nearest to you. Covers ${cities.map(c => c.en).slice(0, 6).join(', ')} and more.`,
-  `${countryName} کی مساجد کی فہرست: اپنا شہر منتخب کریں اور نمایاں مساجد، راستے اور قریب ترین مسجد تلاش کرنے والا ٹول دیکھیں۔ ${cities.map(c => c.ur).slice(0, 6).join('، ')} وغیرہ شامل ہیں۔`);
+  `دليل مساجد ${countryName}: اختر مدينتك لعرض أبرز المساجد مع الاتجاهات وأقرب مسجد إليك. يشمل ${cities.map(c => c.ar).slice(0, 4).join('، ')} وغيرها.`,
+  `Mosques in ${countryName} by city: notable mosques with directions and the mosque nearest to you. Covers ${cities.map(c => c.en).slice(0, 4).join(', ')} and more.`,
+  `${countryName} کی مساجد شہر کے حساب سے: نمایاں مساجد، راستے اور قریب ترین مسجد۔ ${cities.map(c => c.ur).slice(0, 4).join('، ')} وغیرہ شامل ہیں۔`);
 
 const jsonLd = JSON.stringify([
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [

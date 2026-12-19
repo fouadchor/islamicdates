@@ -3,6 +3,7 @@
 import { type Lang, pick } from '../lib/data';
 import { occasionStart, occasionDateLabel, reminderName } from '../lib/occasion-time';
 import { OCCASIONS, occLoc, occBasePath, occurrencesInGYear, fmtGShort, isoUTC } from '../lib/occasions';
+import { fitDescription } from '../lib/meta-description';
 // Self-hosted fonts (until 2026-10-31 these came from fonts.googleapis.com).
 // The Google stylesheet was the slowest render-blocking request on the page:
 // a separate host, so a DNS + TLS round trip before any text could paint
@@ -54,6 +55,8 @@ interface Props {
 }
 const { title, description, canonical, lang, jsonLd, arPath = '/', enPath = '/en/', urPath = '/ur/', altLangs = true, noindex = false, googleNoindex = false,
         ogImage = 'https://islamicdates.org/og-image.png', ogImageAlt, quiet = false } = Astro.props;
+// Bing flags descriptions over 160 characters; keep the leading whole sentences that fit.
+const metaDescription = fitDescription(description);
 const dir = lang === 'en' ? 'ltr' : 'rtl';
 const ogLocale = pick(lang, 'ar_AR', 'en_US', 'ur_PK');
 const base = 'https://islamicdates.org';
@@ -201,7 +204,7 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
   <title>{title}</title>
   {/* Bing reads the page language from this as well as from <html lang>; hreflang alone it largely ignores. */}
   <meta http-equiv="content-language" content={lang} />
-  <meta name="description" content={description} />
+  <meta name="description" content={metaDescription} />
   <meta name="robots" content={`${noindex ? 'noindex' : 'index'}, follow, max-image-preview:large`} />
   {/* Google-only noindex: Google applies the stricter of `robots` and `googlebot`;
       Bing ignores `googlebot` and follows `robots`. Used for the templated page
@@ -223,7 +226,7 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
+  <meta property="og:description" content={metaDescription} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={ogImage} />
   {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
@@ -232,7 +235,7 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
   <meta property="og:locale" content={ogLocale} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
-  <meta name="twitter:description" content={description} />
+  <meta name="twitter:description" content={metaDescription} />
   <meta name="twitter:image" content={ogImage} />
   {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
   <script is:inline>

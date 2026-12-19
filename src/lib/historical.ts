@@ -88,7 +88,7 @@ const AR = {
 
 const EN = {
   title: 'Historical Hijri Date Converter: Hijri ⇄ Gregorian & Julian from 1 AH (622 CE)',
-  description: 'Convert historical Hijri dates to Gregorian or Julian and back, from 1 AH (622 CE) to today: Umm al-Qura from 1300 AH, the tabular Islamic calendar before it, Julian dates before 1582. Free, no sign-up.',
+  description: 'Convert historical Hijri dates to Gregorian or Julian and back, from 1 AH (622 CE) to today, with Umm al-Qura from 1300 AH. Free, no sign-up.',
   home: 'Home',
   tagline: 'Umm al-Qura calendar',
   breadcrumb: 'Historical date converter',
@@ -128,7 +128,7 @@ const EN = {
 
 const UR = {
   title: 'تاریخی ہجری تاریخ کنورٹر: یکم ہجری (622ء) سے آج تک ہجری ⇄ عیسوی و جولین',
-  description: 'قدیم ہجری تاریخ کو عیسوی یا جولین میں اور اس کے برعکس بدلیں، یکم ہجری (622ء) سے آج تک: 1300ھ سے اُمّ القریٰ، اس سے پہلے حسابی ہجری تقویم، اور 1582ء سے پہلے جولین تاریخیں۔ مفت، بغیر رجسٹریشن۔',
+  description: 'قدیم ہجری تاریخ کو عیسوی یا جولین میں اور اس کے برعکس بدلیں، یکم ہجری (622ء) سے آج تک، 1300ھ سے اُمّ القریٰ کے مطابق۔ مفت، بغیر رجسٹریشن۔',
   home: 'ہوم',
   tagline: 'اُمّ القریٰ تقویم',
   breadcrumb: 'تاریخی تاریخ کنورٹر',

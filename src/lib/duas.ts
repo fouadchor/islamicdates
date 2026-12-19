@@ -480,7 +480,7 @@ export const DUA_SECTION_SEO: Record<string, { title: Tri; desc: Tri }> = {
     },
     desc: {
       ar: 'أذكار الصباح والمساء الثابتة عن النبي ﷺ كاملةً: سيد الاستغفار، آية الكرسي، المعوذات وغيرها، مع عدد المرات ومصدر كل ذكر.',
-      en: 'The complete morning and evening remembrances established from the Prophet ﷺ — Sayyid al-Istighfar, Ayat al-Kursi, the protective surahs and more, with repetitions and sources.',
+      en: 'Complete morning and evening adhkar from the Sunnah: Sayyid al-Istighfar, Ayat al-Kursi, the protective surahs and more, with counts and sources.',
       ur: 'نبی کریم ﷺ سے ثابت صبح و شام کے مکمل اذکار: سید الاستغفار، آیت الکرسی، معوذات وغیرہ، تعداد اور حوالہ کے ساتھ۔',
     },
   },
@@ -516,7 +516,7 @@ export const DUA_SECTION_SEO: Record<string, { title: Tri; desc: Tri }> = {
     },
     desc: {
       ar: 'أدعية وأذكار اليوم الثابتة: النوم والاستيقاظ والطعام والخروج والسفر والاستخارة ودخول المسجد والسوق والعطاس والإفطار، مع مصدر كل دعاء.',
-      en: 'Established everyday duas: sleeping, waking, eating, leaving home, travel, istikharah, entering the mosque and the market, sneezing, and breaking the fast — each with its source.',
+      en: 'Everyday duas with sources: sleeping, waking, eating, leaving home, travel, istikharah, entering the mosque, sneezing and breaking the fast.',
       ur: 'روزمرہ کی ثابت دعائیں: سونا، جاگنا، کھانا، گھر سے نکلنا، سفر، استخارہ، مسجد اور بازار میں داخلہ، چھینک اور افطار کے وقت، حوالہ کے ساتھ۔',
     },
   },
@@ -528,7 +528,7 @@ export const DUA_SECTION_SEO: Record<string, { title: Tri; desc: Tri }> = {
     },
     desc: {
       ar: 'أدعية من القرآن والسنة لبرّ الوالدين والدعاء لهما، وتهنئة العروسين، وطلب الذرية الصالحة، وحفظ الأبناء، مع مصدر كل دعاء.',
-      en: 'Supplications from the Quran and Sunnah for honoring one’s parents, congratulating newlyweds, praying for righteous children, and protecting them — each with its source.',
+      en: 'Duas from the Quran and Sunnah for parents, newlyweds, righteous children and their protection, each with its source.',
       ur: 'قرآن و سنت سے والدین کی دعا، دولہا دلہن کی تہنیت، نیک اولاد کی دعا اور بچوں کی حفاظت کی دعائیں، حوالہ کے ساتھ۔',
     },
   },
@@ -540,7 +540,7 @@ export const DUA_SECTION_SEO: Record<string, { title: Tri; desc: Tri }> = {
     },
     desc: {
       ar: 'أدعية ورقى نبوية ثابتة لشفاء المريض، ورقية جبريل عليه السلام، ودفع العين والحسد، مع مصدر كل دعاء من صحيح السنة.',
-      en: 'Established prophetic supplications and ruqyah for healing the sick, the ruqyah of Jibril, and warding off the evil eye and envy — each sourced from authentic Sunnah.',
+      en: 'Prophetic supplications and ruqyah for healing the sick, the ruqyah of Jibril, and protection from the evil eye and envy, from authentic Sunnah.',
       ur: 'مریض کی شفا، جبریل علیہ السلام کی رقیہ اور نظرِ بد و حسد سے حفاظت کی نبوی دعائیں، صحیح سنت کے حوالہ کے ساتھ۔',
     },
   },
@@ -552,7 +552,7 @@ export const DUA_SECTION_SEO: Record<string, { title: Tri; desc: Tri }> = {
     },
     desc: {
       ar: 'أدعية نبوية لطلب الرزق الحلال والعلم النافع، والتوبة والاستغفار، ودعاء القنوت الثابت عن النبي ﷺ، مع مصدر كل دعاء.',
-      en: 'Prophetic supplications for lawful provision and beneficial knowledge, repentance and seeking forgiveness, and the Qunut supplication established from the Prophet ﷺ — each with its source.',
+      en: 'Prophetic duas for lawful provision and beneficial knowledge, repentance and forgiveness, and the Qunut supplication, each with its source.',
       ur: 'حلال رزق، نفع بخش علم، توبہ و استغفار اور نبی ﷺ سے ثابت دعائے قنوت، حوالہ کے ساتھ۔',
     },
   },
