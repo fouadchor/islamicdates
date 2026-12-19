@@ -1,7 +1,7 @@
 // Run npm run build, then npm test. Network access is never needed by the tests.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -149,4 +149,29 @@ test('IndexNow rejects a stale deploy, ignores unchanged pages and notices edits
   assert.equal(pageFingerprint(html(city)), manifest.pages[city]);
   assert.notEqual(pageFingerprint('<main>04:51</main>'), pageFingerprint('<main>04:52</main>'));
   assert.equal(pageFingerprint('<header>1</header><main>A</main>'), pageFingerprint('<header>2</header><main>A</main>'));
+});
+
+test('every meta description fits Bing (25–160 characters) and answer pages are never cut short', t => {
+  // Bing Webmaster Tools flags "Meta Description too long or too short" outside 25–160.
+  const decode = v => v
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const files = readdirSync('dist', { recursive: true }).filter(f => /(?:^|[\\/])index\.html$/.test(f));
+  const answerPage = /^(?:(?:en|ur)\/)?(?:prayer-times\/|imsakiyah\/|mosques\/|\d{4}\/|[a-z-]+-\d{4}\/)/;
+  const bad = [];
+  let checked = 0;
+  for (const file of files) {
+    const m = readFileSync(join('dist', file), 'utf8').match(/<meta name="description" content="([^"]*)"/);
+    if (!m) continue;
+    const path = file.replace(/\\/g, '/').replace(/index\.html$/, '');
+    const desc = decode(m[1]);
+    const n = [...desc].length;
+    checked++;
+    if (n > 160 || n < 25) bad.push(`${n} /${path}`);
+    else if (answerPage.test(path) && desc.endsWith('…')) bad.push(`cut /${path}: ${desc}`);
+  }
+  assert.deepEqual(bad.slice(0, 20), [], `${bad.length} pages`);
+  assert.ok(checked > 9000, `${checked} descriptions checked`);
+  t.diagnostic(`${checked} descriptions within 25–160 characters`);
 });

@@ -193,10 +193,14 @@ const description = pick(lang,
 const countryIntro = lang === 'en' && slug === 'eid-al-adha' && gYear === 2027 && first
   ? `Saudi Arabia’s Umm al-Qura calendar places Eid al-Adha on ${fmtG(first.date, lang)}. Some communities may celebrate on ${fmtGShort(new Date(first.date.getTime() + 86400000), lang)} depending on local moon sighting.`
   : '';
-const leadDescription = countryIntro || (night ? faqItems[0]?.a : '') || (extras?.lead ? pick(lang,
-  `${extras.lead} مع أهم التواريخ، وموعده في كل دولة، والعدّ التنازلي.`,
-  `${extras.lead}${loc.alias ? ` Also called ${loc.alias}.` : ''} Key dates, the date by country and a countdown.`,
-  `${extras.lead} اہم تاریخیں، ملک بہ ملک تاریخ اور عددِ معکوس۔`) : '');
+// The meta description uses the short form of the answer (≤160 characters, which
+// Bing requires); the page itself shows the full sentence. The Layout keeps only
+// the whole sentences that fit, so the trailing ones are extras.
+const metaLead = extras?.metaLead ?? extras?.lead;
+const leadDescription = countryIntro || (night ? faqItems[0]?.a : '') || (metaLead ? pick(lang,
+  `${metaLead} مع أهم التواريخ، وموعده في كل دولة، والعدّ التنازلي.`,
+  `${metaLead}${loc.alias ? ` Also called ${loc.alias}.` : ''} Key dates, the date by country and a countdown.`,
+  `${metaLead} اہم تاریخیں، ملک بہ ملک تاریخ اور عددِ معکوس۔`) : '');
 
 const breadcrumb = {
   "@context": "https://schema.org", "@type": "BreadcrumbList",

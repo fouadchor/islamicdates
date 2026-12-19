@@ -7,7 +7,7 @@ const posts = (await getCollection('articles')).sort((a, b) => a.data.order - b.
 
 const canonical = 'https://islamicdates.org/articles/';
 const title = 'مقالات عن التقويم الهجري: الرؤية والحساب، أم القرى، التحويل، وتاريخ التقويم';
-const description = 'مقالات أصلية مكتوبة بالعربية تشرح التقويم الهجري بوضوح: كيف يبدأ الشهر، ما تقويم أم القرى، لماذا تختلف الدول في رمضان والعيد، وكيف تحوّل التواريخ يدوياً — بمصادر مذكورة.';
+const description = 'مقالات أصلية بالعربية تشرح التقويم الهجري: كيف يبدأ الشهر، وما تقويم أم القرى، ولماذا تختلف الدول في رمضان والعيد — بمصادر مذكورة.';
 
 const fmtDate = (iso: string) => new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso));
 

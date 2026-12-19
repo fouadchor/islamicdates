@@ -35,10 +35,12 @@ const title = pick(lang,
   `Mosques in ${cityName} · Find the Nearest Mosque in ${cityName}, ${countryName}`,
   `${cityName} کی مساجد · ${cityName}، ${countryName} میں قریبی مسجد تلاش کریں`);
 
+// Short first sentence (Bing shows up to 160 characters); the Layout drops the
+// trailing sentences that do not fit.
 const description = pick(lang,
-  `دليل مساجد ${cityName}، ${countryName}: قائمة بأبرز المساجد والجوامع مع رابط اتجاهات لكل مسجد، وأداة تعرض أقرب مسجد إلى موقعك، إضافةً إلى مواقيت الصلاة واتجاه القبلة في ${cityName}. بيانات المساجد من خرائط OpenStreetMap.`,
-  `Mosque directory for ${cityName}, ${countryName}: a list of notable mosques with directions to each, a tool that shows the mosque nearest to your location, plus prayer times and the Qibla direction in ${cityName}. Mosque data from OpenStreetMap.`,
-  `${cityName}، ${countryName} کی مساجد کی فہرست: نمایاں مساجد، ہر مسجد تک راستہ، آپ کے قریب ترین مسجد دکھانے والا ٹول، اور ${cityName} میں اوقاتِ نماز و قبلہ کا رخ۔ مساجد کا ڈیٹا OpenStreetMap سے۔`);
+  `أبرز المساجد والجوامع في ${cityName}، ${countryName} مع الاتجاهات، وأقرب مسجد إلى موقعك. مع مواقيت الصلاة واتجاه القبلة. بيانات المساجد من OpenStreetMap.`,
+  `Notable mosques in ${cityName}, ${countryName} with directions, and the mosque nearest to you. Plus prayer times and Qibla direction. Mosque data from OpenStreetMap.`,
+  `${cityName}، ${countryName} کی نمایاں مساجد، راستوں اور آپ کے قریب ترین مسجد کے ساتھ۔ اوقاتِ نماز اور قبلہ کا رخ بھی۔ مساجد کا ڈیٹا OpenStreetMap سے۔`);
 
 const faq = [
   {
