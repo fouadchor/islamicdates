@@ -14,6 +14,12 @@ export interface OccLoc {
    * impressions in Oct–Nov 2026 at position 7.7 with no clicks.
    */
   spellings?: string;
+  /**
+   * What the page's section headings are about, when that is not the name itself:
+   * the "Start of Shaban" page explains the month, so its headings read "The
+   * virtue of the month of Shaban", not "The virtue of Start of Shaban".
+   */
+  topic?: string;
   what: string;
   /** The occasion's virtue / significance — rendered as its own section. */
   virtues?: string;
@@ -292,6 +298,12 @@ export const OCCASIONS: OccDef[] = [
       what: 'الإسراء والمعراج يوافق السابع والعشرين من رجب عند كثير من المسلمين، ويحيي ذكرى رحلة النبي ﷺ الليلية من المسجد الحرام إلى المسجد الأقصى ثم العروج إلى السماوات، وفيها فُرضت الصلوات الخمس.',
       virtues: 'هي معجزة عظيمة أكرم الله بها نبيه ﷺ بعد عام الحزن، أُسري به فيها من المسجد الحرام إلى المسجد الأقصى ثم عُرج به إلى السماوات العلا. وفيها فُرضت الصلوات الخمس من فوق سبع سماوات، مما يدل على عظيم مكانتها في الدين.',
       practices: 'ليست لها عبادة مخصوصة ثابتة في السنة، لكن كثيراً من المسلمين يحيون ذكراها بالدروس والمحاضرات عن تفاصيل الرحلة ودلالاتها، ومكانة المسجد الأقصى، واستشعار عظمة الصلاة التي فُرضت فيها والمحافظة عليها.',
+      history: 'الإسراء ثابت بالقرآن في مطلع سورة الإسراء: ﴿سُبْحَانَ الَّذِي أَسْرَى بِعَبْدِهِ لَيْلًا مِنَ الْمَسْجِدِ الْحَرَامِ إِلَى الْمَسْجِدِ الْأَقْصَى﴾، وتفاصيل الرحلة في صحيحي البخاري ومسلم: ركب النبي ﷺ البُراق إلى بيت المقدس وصلّى فيه، ثم عُرج به مع جبريل عليه السلام إلى السماوات فلقي فيها عدداً من الأنبياء، وفُرضت الصلاة خمسين ثم خُفّفت إلى خمس في العدد وخمسين في الأجر.',
+      faq: [
+        { q: 'ما الفرق بين الإسراء والمعراج؟', a: 'الإسراء هو انتقال النبي ﷺ ليلاً من المسجد الحرام في مكة إلى المسجد الأقصى في القدس، والمعراج هو صعوده بعد ذلك من المسجد الأقصى إلى السماوات العلا. وكلاهما في ليلة واحدة عند جمهور العلماء.' },
+        { q: 'هل ثبت أن الإسراء والمعراج كان ليلة 27 رجب؟', a: 'الحادثة نفسها ثابتة بالقرآن والسنة، أما تاريخها فلم يثبت بنص صحيح، وقد اختلف العلماء في سنتها وشهرها على أقوال كثيرة. وليلة السابع والعشرين من رجب هي المشهورة بين الناس.' },
+        { q: 'هل يُسنّ صيام يوم 27 رجب؟', a: 'لم يثبت في تخصيص يوم 27 رجب بصيام ولا ليلته بصلاة معيّنة حديث صحيح. ومن كانت له عادة صيام، كالإثنين والخميس، فوافقها هذا اليوم فلا بأس أن يصومه.' },
+      ],
     },
     en: {
       name: 'Isra and Miraj',
@@ -300,12 +312,24 @@ export const OCCASIONS: OccDef[] = [
       what: 'Isra and Miraj is observed by many Muslims on the 27th of Rajab, commemorating the Prophet’s ﷺ night journey from the Sacred Mosque to al-Aqsa and his ascension through the heavens, during which the five daily prayers were ordained.',
       virtues: 'It was a tremendous miracle with which Allah honoured His Prophet ﷺ after the Year of Sorrow — carried by night from the Sacred Mosque to al-Aqsa, then raised through the heavens. In it the five daily prayers were ordained from above the seven heavens, a sign of their exalted place in the religion.',
       practices: 'No specific ritual is established in the Sunnah for the night, but many Muslims mark it with lessons and lectures on the journey and its meanings, the status of al-Aqsa Mosque, and a renewed appreciation of the prayer that was ordained in it — the best commemoration being to guard the five prayers themselves.',
+      history: 'The Night Journey is stated in the opening verse of Surah al-Isra (17:1), and its details are in Sahih al-Bukhari and Sahih Muslim: the Prophet ﷺ rode the Buraq to Jerusalem and prayed there, then ascended with the angel Jibril through the heavens, meeting several of the prophets. Prayer was first ordained fifty times a day and then lightened to five, which carry the reward of fifty.',
+      faq: [
+        { q: 'What is the difference between Isra and Miraj?', a: 'Isra is the night journey from the Sacred Mosque in Makkah to al-Aqsa Mosque in Jerusalem. Miraj is the ascension that followed, from al-Aqsa through the heavens. Most scholars hold that both took place in a single night.' },
+        { q: 'Is it established that Isra and Miraj happened on 27 Rajab?', a: 'The event itself is established by the Quran and authentic hadith, but no authentic text fixes its date, and scholars have differed widely over the year and the month. The 27th of Rajab is the date most widely known and observed.' },
+        { q: 'Should Muslims fast on 27 Rajab (Shab-e-Miraj)?', a: 'No authentic hadith singles out 27 Rajab for fasting or its night for a particular prayer. Someone who already fasts regularly, such as on Mondays and Thursdays, may fast it if it falls on one of those days.' },
+      ],
     },
     ur: {
       name: 'شبِ معراج',
       what: 'شبِ معراج (اسراء و معراج) کو بہت سے مسلمان رجب کی ستائیسویں تاریخ کو مناتے ہیں، جو نبی کریم ﷺ کے مسجدِ حرام سے مسجدِ اقصیٰ تک کے رات کے سفر اور پھر آسمانوں کی طرف عروج کی یاد دلاتی ہے، اسی موقع پر پانچ نمازیں فرض ہوئیں۔',
       virtues: 'یہ وہ عظیم معجزہ ہے جس سے اللہ نے عام الحزن کے بعد اپنے نبی ﷺ کو عزت بخشی — راتوں رات مسجدِ حرام سے مسجدِ اقصیٰ تک لے جایا گیا، پھر آسمانوں کی بلندیوں پر عروج ہوا۔ اسی میں سات آسمانوں کے اوپر سے پانچ نمازیں فرض ہوئیں، جو دین میں نماز کے بلند مقام کی دلیل ہے۔',
       practices: 'اس شب کی کوئی مخصوص عبادت سنت سے ثابت نہیں، لیکن بہت سے مسلمان اسے سفرِ معراج اور اس کے معانی، مسجدِ اقصیٰ کے مقام، اور اس نماز کی عظمت پر دروس و خطبات سے مناتے ہیں جو اسی موقع پر فرض ہوئی — بہترین یاد یہی ہے کہ پانچوں نمازوں کی حفاظت کی جائے۔',
+      history: 'اسراء کا ذکر سورۂ بنی اسرائیل (الاسراء) کی پہلی آیت میں ہے، اور سفر کی تفصیل صحیح بخاری اور صحیح مسلم میں: نبی کریم ﷺ براق پر بیت المقدس تشریف لے گئے اور وہاں نماز پڑھی، پھر جبریل علیہ السلام کے ساتھ آسمانوں پر تشریف لے گئے جہاں کئی انبیاء سے ملاقات ہوئی۔ نماز پہلے پچاس وقت کی فرض ہوئی، پھر تخفیف ہو کر پانچ رہ گئی جن کا ثواب پچاس کے برابر ہے۔',
+      faq: [
+        { q: 'اسراء اور معراج میں کیا فرق ہے؟', a: 'اسراء مکہ کی مسجدِ حرام سے بیت المقدس کی مسجدِ اقصیٰ تک رات کا سفر ہے، اور معراج اس کے بعد مسجدِ اقصیٰ سے آسمانوں کی طرف عروج ہے۔ جمہور علماء کے نزدیک دونوں ایک ہی رات میں ہوئے۔' },
+        { q: 'کیا یہ ثابت ہے کہ معراج 27 رجب کو ہوئی؟', a: 'خود واقعہ قرآن اور صحیح احادیث سے ثابت ہے، لیکن اس کی تاریخ کسی صحیح نص سے متعین نہیں، اور علماء کے درمیان سال اور مہینے کے بارے میں بہت اختلاف ہے۔ ستائیسویں رجب لوگوں میں سب سے زیادہ مشہور ہے۔' },
+        { q: 'کیا 27 رجب کا روزہ سنت ہے؟', a: '27 رجب کے روزے یا اس رات کی کسی مخصوص نماز کے بارے میں کوئی صحیح حدیث ثابت نہیں۔ جو شخص پہلے سے پیر اور جمعرات جیسے نفلی روزے رکھتا ہو اور یہ دن اس میں آ جائے تو روزہ رکھ سکتا ہے۔' },
+      ],
     },
   },
   {
@@ -337,6 +361,10 @@ export const OCCASIONS: OccDef[] = [
       what: 'ليلة النصف من شعبان هي ليلة الخامس عشر من شهر شعبان، يحييها كثير من المسلمين بالدعاء والذكر والصلاة. وقد وردت في فضلها بعض الأحاديث، واختلف أهل العلم في تخصيصها بعبادة معيّنة، والأصل أنها ليلة مباركة يُستحب فيها الإكثار من الطاعات والاستغفار.',
       virtues: 'ورد في الحديث: «يطّلع الله إلى خلقه في ليلة النصف من شعبان فيغفر لجميع خلقه إلا لمشرك أو مشاحن»، وقد حسّنه جماعة من أهل العلم. وكان النبي ﷺ يُكثر الصيام في شعبان أكثر من أي شهر بعد رمضان.',
       practices: 'يحييها كثيرون بالدعاء والاستغفار وتصفية القلوب من الشحناء التي تمنع المغفرة كما في الحديث. ويصوم بعضهم يوم النصف ضمن الأيام البيض (13 و14 و15)، مع مراعاة أن تخصيصها بعبادات معيّنة محل خلاف بين أهل العلم.',
+      faq: [
+        { q: 'هل لليلة النصف من شعبان صلاة أو دعاء مخصوص؟', a: 'لم يثبت عن النبي ﷺ في هذه الليلة صلاة بعدد معيّن ولا دعاء مخصوص. ومن أراد إحياءها فبما يُشرع في كل ليلة: قيام ما تيسّر، والدعاء، والاستغفار، وإصلاح ما بينه وبين الناس.' },
+        { q: 'هل يجوز الصيام بعد منتصف شعبان؟', a: 'من كانت له عادة صيام، أو عليه قضاء، أو وصل النصف الثاني بما قبله، فلا حرج عليه. أما ابتداء التطوع بعد النصف فاختلف فيه العلماء لاختلافهم في صحة حديث: «إذا انتصف شعبان فلا تصوموا»، فكرهه بعضهم أو منعه وأجازه آخرون.' },
+      ],
     },
     en: {
       name: 'Mid-Shaban',
@@ -345,12 +373,20 @@ export const OCCASIONS: OccDef[] = [
       what: 'Mid-Shaban (Laylat al-Baraah) is the 15th night of the month of Shaban, observed by many Muslims with supplication, remembrance and prayer. Scholars have differed over singling it out for specific acts of worship, but it is widely regarded as a blessed night for increasing in good deeds and seeking forgiveness.',
       virtues: 'A hadith — graded sound by a number of scholars — states: "Allah looks upon His creation on the middle night of Shaban and forgives them all, except one who associates partners with Him or one who harbours rancour." The Prophet ﷺ also fasted more in Shaban than in any month besides Ramadan.',
       practices: 'Many spend it in supplication and seeking forgiveness, and in clearing the heart of the rancour that bars forgiveness per the hadith. Some fast the 15th as one of the three "white days" (13th–15th), while noting that assigning the night specific rituals remains a point of scholarly difference.',
+      faq: [
+        { q: 'Is there a special prayer or dua for Shab-e-Barat?', a: 'No prayer with a set number of units and no specific supplication is authentically reported from the Prophet ﷺ for this night. Those who wish to spend it in worship do what is recommended on any night: voluntary prayer, supplication, seeking forgiveness and reconciling with others.' },
+        { q: 'Can you fast after the middle of Shaban?', a: 'Yes for anyone with a regular habit of fasting, missed fasts to make up, or who began fasting before the 15th. Starting voluntary fasts only after the middle of the month is debated, because scholars differ on the authenticity of the hadith “When Shaban reaches its middle, do not fast”.' },
+      ],
     },
     ur: {
       name: 'شبِ برات',
       what: 'شبِ برات شعبان کے مہینے کی پندرہویں شب ہے، جسے بہت سے مسلمان دعا، ذکر اور نماز کے ساتھ مناتے ہیں۔ علماء کا اس کو کسی مخصوص عبادت کے ساتھ خاص کرنے میں اختلاف رہا ہے، تاہم اسے نیکیوں میں اضافے اور استغفار کے لیے ایک بابرکت شب سمجھا جاتا ہے۔',
       virtues: 'حدیث میں آیا ہے — جسے متعدد اہلِ علم نے حسن قرار دیا: «اللہ شعبان کی پندرہویں شب اپنی مخلوق کی طرف نظر فرماتا ہے اور مشرک اور کینہ رکھنے والے کے سوا سب کو معاف کر دیتا ہے»۔ نبی کریم ﷺ رمضان کے بعد سب سے زیادہ روزے شعبان ہی میں رکھتے تھے۔',
       practices: 'بہت سے لوگ یہ رات دعا اور استغفار میں گزارتے ہیں اور دلوں کو اس کینے سے پاک کرتے ہیں جو حدیث کے مطابق مغفرت سے محروم کرتا ہے۔ بعض پندرہویں کا روزہ ایامِ بیض (13، 14، 15) کے طور پر رکھتے ہیں، تاہم اس شب کو مخصوص عبادات کے ساتھ خاص کرنا اہلِ علم کے درمیان اختلافی مسئلہ ہے۔',
+      faq: [
+        { q: 'کیا شبِ برات کی کوئی مخصوص نماز یا دعا ہے؟', a: 'اس رات کے لیے نبی کریم ﷺ سے رکعات کی کسی مقررہ تعداد والی نماز یا کوئی مخصوص دعا صحیح طور پر ثابت نہیں۔ جو عبادت کرنا چاہے وہ وہی کرے جو ہر رات مستحب ہے: نوافل، دعا، استغفار اور لوگوں سے صلح صفائی۔' },
+        { q: 'کیا نصف شعبان کے بعد روزہ رکھ سکتے ہیں؟', a: 'جس کی روزے رکھنے کی عادت ہو، یا قضا روزے باقی ہوں، یا جس نے پہلے نصف سے روزے شروع کیے ہوں، اس کے لیے کوئی حرج نہیں۔ صرف نصف کے بعد نفلی روزے شروع کرنے میں اختلاف ہے، کیونکہ حدیث «جب نصف شعبان ہو جائے تو روزہ نہ رکھو» کی صحت میں علماء کا اختلاف ہے۔' },
+      ],
     },
   },
   // ---- Expanded set ----------------------------------------------------------
@@ -373,6 +409,45 @@ export const OCCASIONS: OccDef[] = [
       what: 'رجب کی پہلی تاریخ — یہ ان چار حرمت والے مہینوں میں سے ہے جن کے بارے میں اللہ نے فرمایا: ﴿ان میں سے چار حرمت والے ہیں﴾۔ رجب ان میں منفرد ہے کیونکہ یہ جمادی الثانی اور شعبان کے درمیان اکیلا آتا ہے، جب کہ باقی تین مسلسل آتے ہیں۔ اس کے آنے سے شعبان اور پھر رمضان کی قربت کا احساس ہوتا ہے۔',
       virtues: 'اللہ نے اپنی کتاب میں حرمت والے مہینوں کی عظمت بیان کی اور ان میں ظلم سے منع فرمایا: ﴿پس ان میں اپنے اوپر ظلم نہ کرو﴾۔ مفسرین کے بقول ان میں نیکیوں کا اجر بڑھ جاتا ہے اور گناہوں کا بوجھ بھاری ہو جاتا ہے — اور رجب اُس موسمِ خیر کا دروازہ ہے جو رمضان تک پھیلا ہے۔',
       practices: 'یکم رجب کی کوئی مخصوص عبادت ثابت نہیں، لیکن بہت سے مسلمان اسے رمضان کی روحانی تیاری کا آغاز بناتے ہیں — نفلی روزوں، قرآن اور استغفار کا اہتمام کرتے ہیں۔ زبانوں پر مشہور دعا ہے: «اے اللہ! ہمارے لیے رجب اور شعبان میں برکت دے اور ہمیں رمضان تک پہنچا»۔',
+    },
+  },
+  {
+    // Added 22 Dec 2026: the two Rajab 2026 pages took ~500 views in the two weeks
+    // around 1 Rajab 1448, and Shaban had no page of its own.
+    slug: 'start-of-shaban', hm: 8, hd: 1,
+    ar: {
+      name: 'بداية شهر شعبان',
+      topic: 'شهر شعبان',
+      what: 'شعبان هو الشهر الثامن في التقويم الهجري، يأتي بين رجب ورمضان، وبدخوله لا يبقى على رمضان إلا شهر واحد. وفي منتصفه ليلة النصف من شعبان، وفي آخره يُتحرّى هلال رمضان.',
+      virtues: 'سأل أسامة بن زيد رضي الله عنهما النبي ﷺ عن كثرة صيامه في شعبان فقال: «ذلك شهر يغفل الناس عنه بين رجب ورمضان، وهو شهر تُرفع فيه الأعمال إلى رب العالمين، فأحب أن يُرفع عملي وأنا صائم» (رواه النسائي وحسّنه جماعة من أهل العلم).',
+      practices: 'أبرز ما فيه الصيام: قالت عائشة رضي الله عنها عن النبي ﷺ: «وما رأيته أكثر صياماً منه في شعبان» (متفق عليه). ويستعد فيه المسلمون لرمضان بقضاء ما فاتهم من صيام، والعودة إلى ورد القرآن، والصدقة. وليس لأول ليلة منه عبادة مخصوصة ثابتة.',
+      faq: [
+        { q: 'هل يجوز قضاء ما فات من رمضان في شعبان؟', a: 'نعم، وهو آخر شهر قبل رمضان التالي. قالت عائشة رضي الله عنها: «كان يكون عليّ الصوم من رمضان فما أستطيع أن أقضيه إلا في شعبان» (متفق عليه). ومن عليه قضاء فليبادر به قبل دخول رمضان.' },
+        { q: 'هل يجوز صيام آخر يوم أو يومين من شعبان؟', a: 'نهى النبي ﷺ عن تقدّم رمضان بصوم يوم أو يومين، إلا من وافق ذلك عادة له في الصيام (متفق عليه)، كمن اعتاد صيام الإثنين والخميس. ومن عليه قضاء من رمضان الماضي يصومه.' },
+      ],
+    },
+    en: {
+      name: 'Start of Shaban',
+      topic: 'the month of Shaban',
+      spellings: 'Also written Shaaban, Sha’ban or Shabaan — 1 Shaban, the month before Ramadan.',
+      what: 'Shaban is the eighth month of the Hijri calendar. It comes between Rajab and Ramadan, so its first day means Ramadan is one month away. Its middle night is Mid-Shaban (Shab-e-Barat), and on its last evenings the crescent of Ramadan is looked for.',
+      virtues: 'Usama ibn Zayd asked the Prophet ﷺ why he fasted so much in Shaban. He answered that it is a month people neglect, between Rajab and Ramadan, in which deeds are raised to the Lord of the worlds, and that he loved for his deeds to be raised while he was fasting (an-Nasa’i; graded sound by a number of scholars).',
+      practices: 'Fasting is what the month is known for: Aisha said she never saw the Prophet ﷺ fast more in any month than in Shaban, apart from Ramadan (al-Bukhari and Muslim). Muslims also use it to make up missed fasts, return to regular Quran reading and give charity before Ramadan. No specific act of worship is established for its first night.',
+      faq: [
+        { q: 'Can missed Ramadan fasts be made up in Shaban?', a: 'Yes, and it is the last month to do so before the next Ramadan. Aisha said that she would have fasts to make up from Ramadan and could only do so in Shaban (al-Bukhari and Muslim).' },
+        { q: 'Can you fast the last day or two of Shaban?', a: 'The Prophet ﷺ told Muslims not to precede Ramadan with a day or two of fasting, except someone whose usual fast falls on that day (al-Bukhari and Muslim), such as a person who always fasts Mondays and Thursdays. Missed fasts from the previous Ramadan may still be made up.' },
+      ],
+    },
+    ur: {
+      name: 'ماہِ شعبان کا آغاز',
+      topic: 'ماہِ شعبان',
+      what: 'شعبان ہجری تقویم کا آٹھواں مہینہ ہے جو رجب اور رمضان کے درمیان آتا ہے، اور اس کے شروع ہوتے ہی رمضان میں صرف ایک مہینہ رہ جاتا ہے۔ اس کی پندرہویں رات شبِ برات ہے، اور اس کے آخر میں رمضان کا چاند دیکھا جاتا ہے۔',
+      virtues: 'حضرت اسامہ بن زید رضی اللہ عنہما نے نبی کریم ﷺ سے شعبان میں کثرت سے روزے رکھنے کی وجہ پوچھی تو آپ ﷺ نے فرمایا کہ یہ رجب اور رمضان کے درمیان وہ مہینہ ہے جس سے لوگ غافل رہتے ہیں، اس میں اعمال رب العالمین کے حضور پیش کیے جاتے ہیں، اور مجھے پسند ہے کہ میرا عمل روزے کی حالت میں پیش ہو (نسائی؛ متعدد اہلِ علم نے اسے حسن کہا)۔',
+      practices: 'اس مہینے کی نمایاں عبادت روزہ ہے: حضرت عائشہ رضی اللہ عنہا فرماتی ہیں کہ میں نے نبی کریم ﷺ کو رمضان کے علاوہ کسی مہینے میں شعبان سے زیادہ روزے رکھتے نہیں دیکھا (متفق علیہ)۔ مسلمان اس میں قضا روزے پورے کرتے، تلاوت کا معمول بناتے اور صدقہ کرتے ہوئے رمضان کی تیاری کرتے ہیں۔ اس کی پہلی رات کی کوئی مخصوص عبادت ثابت نہیں۔',
+      faq: [
+        { q: 'کیا رمضان کے قضا روزے شعبان میں رکھے جا سکتے ہیں؟', a: 'جی ہاں، اور اگلے رمضان سے پہلے یہ آخری مہینہ ہے۔ حضرت عائشہ رضی اللہ عنہا فرماتی ہیں کہ مجھ پر رمضان کے روزے باقی ہوتے تو میں انہیں شعبان ہی میں قضا کر پاتی تھی (متفق علیہ)۔' },
+        { q: 'کیا شعبان کے آخری ایک دو دن روزہ رکھنا جائز ہے؟', a: 'نبی کریم ﷺ نے رمضان سے ایک دو دن پہلے روزہ رکھنے سے منع فرمایا، سوائے اس کے جس کے معمول کا روزہ اس دن آ جائے (متفق علیہ)، جیسے پیر اور جمعرات کا روزہ رکھنے والا۔ پچھلے رمضان کی قضا رکھی جا سکتی ہے۔' },
+      ],
     },
   },
   {

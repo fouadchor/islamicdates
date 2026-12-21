@@ -94,6 +94,8 @@ test('event date, Google Calendar, ICS and local countdown agree across language
       'laylat-al-qadr': '2027-03-05', 'mid-shaban': '2027-01-22',
       'last-ten-nights-of-ramadan': '2027-02-27', ramadan: '2027-02-08',
       'eid-al-adha': '2027-05-16',
+      // Fall twice in 2027: these pages move on to December once January passes.
+      ...(Date.now() < Date.parse('2027-01-04') ? { 'isra-and-miraj': '2027-01-04', 'start-of-shaban': '2027-01-09' } : {}),
     })) {
       const text = html(`${locale}${slug}-2027/`);
       const start = date.replaceAll('-', '');
@@ -110,6 +112,25 @@ test('event date, Google Calendar, ICS and local countdown agree across language
         assert.ok(text.includes(`href="${locale}1452/ramadan/"`));
       }
     }
+  }
+});
+
+test('Rajab–Shaban pages carry the season dates, link to each other and can be shared', () => {
+  for (const locale of locales) {
+    const mid = html(`${locale}mid-shaban-2027/`);
+    const shaban = html(`${locale}start-of-shaban-2027/`);
+    const isra = html(`${locale}isra-and-miraj-2027/`);
+    for (const text of [mid, shaban, isra]) {
+      assert.ok(text.includes('data-ga="occasion_whatsapp"'));
+      const main = text.match(/<main[\s\S]*?<\/main>/)[0];
+      assert.doesNotMatch(main, /undefined|NaN/);
+    }
+    assert.ok(mid.includes(`href="${locale}start-of-shaban-2027/"`));
+    assert.ok(isra.includes(`href="${locale}start-of-shaban-`));
+    assert.ok(html(`${locale}start-of-rajab-2026/`).includes(`href="${locale}start-of-shaban-2027/"`));
+    assert.ok(html(`${locale}ramadan-2027/`).includes(`href="${locale}start-of-shaban-2027/"`));
+    // Far years stay live without the share row.
+    assert.ok(!html(`${locale}start-of-shaban-2034/`).includes('occasion_whatsapp'));
   }
 });
 
