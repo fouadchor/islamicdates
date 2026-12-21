@@ -15,6 +15,9 @@
 // one date and a definition. This module supplies the rest, in all three
 // languages, for every year the pages cover.
 //
+// The Rajab–Shaban season (Isra and Miraj, start of Shaban, Mid-Shaban) got the
+// same treatment on 22 Dec 2026.
+//
 // It also holds the "the night begins the evening before" line for the
 // occasions that are nights (Isra and Miraj, Mid-Shaban, Laylat al-Qadr): the
 // page's date is the Hijri day, and the night people observe precedes it.
@@ -71,6 +74,97 @@ export function occExtras(slug: string, hy: number, gYear: number, lang: Lang): 
 
   const out: OccExtras = { keyDates: [], faq: [] };
 
+  // ---- Rajab → Shaban → Ramadan ----------------------------------------------
+  // The three pages of this season share their dates, so each one links to the
+  // next: Isra and Miraj → start of Shaban → Mid-Shaban → Ramadan.
+  function seasonRows() {
+    const rajab1 = h2g(hy, 7, 1), rajab27 = h2g(hy, 7, 27);
+    const sh1 = h2g(hy, 8, 1), sh13 = h2g(hy, 8, 13), sh15 = h2g(hy, 8, 15), ram1 = h2g(hy, 9, 1);
+    const last = plus(ram1, -1);
+    const n = Math.round((ram1.getTime() - sh1.getTime()) / DAY);
+    const night = (m: number, d: number) => pick(lang, `ليلة ${H(m, d)}`, `Night of ${H(m, d)}`, `${H(m, d)} کی رات`);
+    const rows = {
+      rajab: { label: pick(lang, 'بداية شهر رجب', 'Rajab begins', 'ماہِ رجب کا آغاز'), when: G(rajab1), hijri: H(7, 1), href: link('start-of-rajab', rajab1) },
+      israNight: { label: pick(lang, 'ليلة الإسراء والمعراج', 'Night of Isra and Miraj (Shab-e-Miraj)', 'شبِ معراج'), when: evening(plus(rajab27, -1)), hijri: night(7, 27), href: link('isra-and-miraj', rajab27) },
+      israDay: { label: pick(lang, 'يوم 27 رجب', 'The day of 27 Rajab', '27 رجب کا دن'), when: G(rajab27), hijri: H(7, 27) },
+      shaban: { label: pick(lang, 'أول شعبان', '1 Shaban — the month begins', 'یکم شعبان'), when: G(sh1), hijri: H(8, 1), href: link('start-of-shaban', sh1) },
+      white: { label: pick(lang, 'الأيام البيض من شعبان', 'White days of Shaban', 'شعبان کے ایامِ بیض'), when: `${fmtGShort(sh13, lang)} – ${fmtGShort(sh15, lang)}`, hijri: H(8, '13–15') },
+      midNight: { label: pick(lang, 'ليلة النصف من شعبان', 'Mid-Shaban night (Shab-e-Barat)', 'شبِ برات'), when: evening(plus(sh15, -1)), hijri: night(8, 15), href: link('mid-shaban', sh15) },
+      midDay: { label: pick(lang, 'يوم النصف من شعبان', 'The day of 15 Shaban', '15 شعبان کا دن'), when: G(sh15), hijri: H(8, 15) },
+      last: { label: pick(lang, 'آخر أيام شعبان', 'Last day of Shaban', 'شعبان کا آخری دن'), when: G(last), hijri: H(8, n) },
+      ramadan: { label: pick(lang, 'أول رمضان', 'Ramadan begins', 'یکم رمضان'), when: G(ram1), hijri: H(9, 1), href: link('ramadan', ram1) },
+    } satisfies Record<string, KeyDate>;
+    // The same row never links to the page it is on.
+    for (const r of Object.values(rows) as KeyDate[]) if (r.href === occBasePath(slug, gYear, lang)) delete r.href;
+    return { rows, rajab27, sh1, sh13, sh15, ram1, last, n };
+  }
+
+  function isra() {
+    const { rows, rajab27 } = seasonRows();
+    const eve = plus(rajab27, -1);
+    out.keyDatesTitle = pick(lang, `من رجب إلى رمضان ${hy} هـ`, `From Rajab to Ramadan ${hy} AH`, `رجب سے رمضان ${hy} ھ تک`);
+    out.keyDates = [rows.rajab, rows.israNight, rows.israDay, rows.shaban, rows.midNight, rows.ramadan];
+    out.faq = pick<OccFaq[]>(lang, [
+      { q: `هل الإسراء والمعراج يوم ${fmtGShort(eve, lang)} أم ${fmtGShort(rajab27, lang)}؟`, a: `الليلة تسبق نهارها في التقويم الهجري: تبدأ ليلة 27 رجب من مغرب ${G(eve)}، ونهار 27 رجب هو ${G(rajab27)}. وفي البلدان التي بدأ فيها رجب بعد أم القرى بيوم تكون الليلة مساء ${G(rajab27)}.` },
+    ], [
+      { q: `Is Isra and Miraj on ${fmtGShort(eve, lang)} or ${fmtGShort(rajab27, lang)}?`, a: `In the Hijri calendar the night comes before its day: the night of 27 Rajab begins at sunset on ${G(eve)}, and the day of 27 Rajab is ${G(rajab27)}. Where Rajab began a day after Umm al-Qura, as often happens in Pakistan, India and Bangladesh, Shab-e-Miraj is the evening of ${G(rajab27)}.` },
+    ], [
+      { q: `شبِ معراج ${fmtGShort(eve, lang)} کو ہے یا ${fmtGShort(rajab27, lang)} کو؟`, a: `ہجری تقویم میں رات اپنے دن سے پہلے آتی ہے: 27 رجب کی رات ${G(eve)} کو مغرب سے شروع ہوتی ہے اور 27 رجب کا دن ${G(rajab27)} ہے۔ جہاں رجب اُمّ القریٰ سے ایک دن بعد شروع ہوا ہو، جیسا کہ پاکستان، بھارت اور بنگلہ دیش میں اکثر ہوتا ہے، وہاں شبِ معراج ${G(rajab27)} کی شام ہے۔` },
+    ]);
+  }
+
+  function midShaban() {
+    const { rows, sh13, sh15, ram1 } = seasonRows();
+    const eve = plus(sh15, -1);
+    const left = Math.round((ram1.getTime() - sh15.getTime()) / DAY);
+    out.keyDatesTitle = pick(lang, `أهم تواريخ شعبان ${hy} هـ`, `Shaban ${hy} AH key dates`, `شعبان ${hy} ھ کی اہم تاریخیں`);
+    out.keyDates = [rows.shaban, rows.white, rows.midNight, rows.midDay, rows.last, rows.ramadan];
+    out.faq = pick<OccFaq[]>(lang, [
+      { q: `هل ليلة النصف من شعبان ${fmtGShort(eve, lang)} أم ${fmtGShort(sh15, lang)}؟`, a: `تبدأ الليلة من مغرب ${G(eve)} وتنتهي بفجر ${G(sh15)}، ونهار النصف من شعبان هو ${G(sh15)}. وفي البلدان التي يبدأ فيها شعبان بعد أم القرى بيوم تكون الليلة مساء ${G(sh15)}.` },
+      { q: `متى الأيام البيض في شعبان ${hy}؟`, a: `الأيام البيض هي 13 و14 و15 من الشهر، وتوافق في شعبان ${hy} هـ من ${G(sh13)} إلى ${G(sh15)} وفق تقويم أم القرى.` },
+      { q: 'كم يبقى على رمضان بعد النصف من شعبان؟', a: `من يوم النصف ${G(sh15)} إلى أول رمضان ${G(ram1)} يبقى ${left} يوماً وفق تقويم أم القرى، وقد يزيد أو ينقص يوماً بحسب رؤية الهلال.` },
+    ], [
+      { q: `Is Shab-e-Barat on ${fmtGShort(eve, lang)} or ${fmtGShort(sh15, lang)}?`, a: `The night begins at sunset on ${G(eve)} and ends at dawn on ${G(sh15)}, which is the day of 15 Shaban. Where Shaban begins a day after Umm al-Qura, as often happens in Pakistan, India and Bangladesh, Shab-e-Barat is the evening of ${G(sh15)}.` },
+      { q: `When are the white days of Shaban ${hy}?`, a: `The white days (Ayyam al-Bid) are the 13th, 14th and 15th of the month. In Shaban ${hy} AH they run from ${G(sh13)} to ${G(sh15)} by Umm al-Qura.` },
+      { q: 'How long after Shab-e-Barat does Ramadan start?', a: `From 15 Shaban, ${G(sh15)}, there are ${left} days to the first of Ramadan on ${G(ram1)} by Umm al-Qura. Local moon sighting may change this by a day.` },
+    ], [
+      { q: `شبِ برات ${fmtGShort(eve, lang)} کو ہے یا ${fmtGShort(sh15, lang)} کو؟`, a: `یہ رات ${G(eve)} کو مغرب سے شروع ہو کر ${G(sh15)} کی فجر پر ختم ہوتی ہے، اور 15 شعبان کا دن ${G(sh15)} ہے۔ جہاں شعبان اُمّ القریٰ سے ایک دن بعد شروع ہو، جیسا کہ پاکستان، بھارت اور بنگلہ دیش میں اکثر ہوتا ہے، وہاں شبِ برات ${G(sh15)} کی شام ہے۔` },
+      { q: `شعبان ${hy} کے ایامِ بیض کب ہیں؟`, a: `ایامِ بیض مہینے کی 13، 14 اور 15 تاریخ ہیں۔ شعبان ${hy} ھ میں اُمّ القریٰ کے مطابق یہ ${G(sh13)} سے ${G(sh15)} تک ہیں۔` },
+      { q: 'شبِ برات کے کتنے دن بعد رمضان شروع ہوتا ہے؟', a: `15 شعبان، ${G(sh15)} سے یکم رمضان ${G(ram1)} تک اُمّ القریٰ کے مطابق ${left} دن ہیں۔ مقامی رؤیت سے ایک دن کا فرق ہو سکتا ہے۔` },
+    ]);
+  }
+
+  function startOfShaban() {
+    const { rows, sh1, sh13, sh15, ram1, last, n } = seasonRows();
+    const next = plus(sh1, 1), midEve = plus(sh15, -1);
+    out.lead = pick(lang,
+      `وفق تقويم أم القرى يبدأ شهر شعبان ${hy} هـ يوم ${G(sh1)} وينتهي يوم ${G(last)}، أي ${n} يوماً، ويكون أول رمضان يوم ${G(ram1)}. ومن يعتمد رؤية الهلال قد يبدأ الشهر عنده يوم ${G(next)}.`,
+      `By the Umm al-Qura calendar, Shaban ${hy} AH begins on ${G(sh1)} and ends on ${G(last)} — ${n} days — with Ramadan starting on ${G(ram1)}. Where the month is set by local moon sighting, it may begin on ${G(next)}.`,
+      `اُمّ القریٰ تقویم کے مطابق شعبان ${hy} ھ ${G(sh1)} کو شروع اور ${G(last)} کو ختم ہوگا — یعنی ${n} دن — اور یکم رمضان ${G(ram1)} کو ہے۔ جہاں مہینہ مقامی رؤیت سے طے ہوتا ہے وہاں آغاز ${G(next)} کو ہو سکتا ہے۔`);
+    out.metaLead = pick(lang,
+      `أول شعبان ${hy} هـ يوم ${GM(sh1)} ${gYear} وفق تقويم أم القرى، وليلة النصف مساء ${GM(midEve)}، وأول رمضان ${GM(ram1)}.`,
+      `1 Shaban ${hy} AH is ${GM(sh1)} ${gYear} by Umm al-Qura. Shab-e-Barat is the evening of ${GM(midEve)}, and Ramadan begins ${GM(ram1)}.`,
+      `یکم شعبان ${hy} ھ: ${GM(sh1)} ${gYear} (اُمّ القریٰ)۔ شبِ برات ${GM(midEve)} کی شام، یکم رمضان ${GM(ram1)}۔`);
+    out.keyDatesTitle = pick(lang, `أهم تواريخ شعبان ${hy} هـ`, `Shaban ${hy} AH key dates`, `شعبان ${hy} ھ کی اہم تاریخیں`);
+    out.keyDates = [rows.shaban, rows.white, rows.midNight, rows.midDay, rows.last, rows.ramadan];
+    out.faq = pick<OccFaq[]>(lang, [
+      { q: `كم عدد أيام شعبان ${hy}؟`, a: `شعبان ${hy} هـ ${n} يوماً في تقويم أم القرى، من ${G(sh1)} إلى ${G(last)}. وحيث يُعتمد على رؤية الهلال قد يكون الشهر 29 أو 30 يوماً.` },
+      { q: `متى ليلة النصف من شعبان ${hy}؟`, a: `تبدأ من مغرب ${G(midEve)}، ونهار النصف من شعبان هو ${G(sh15)} وفق تقويم أم القرى.` },
+      { q: `متى الأيام البيض في شعبان ${hy}؟`, a: `الأيام البيض هي 13 و14 و15 من الشهر، وتوافق في شعبان ${hy} هـ من ${G(sh13)} إلى ${G(sh15)}.` },
+      { q: 'كم يوماً بين أول شعبان ورمضان؟', a: `بين أول شعبان وأول رمضان ${hy} هـ ${n} يوماً وفق تقويم أم القرى، وأول أيام الصيام ${G(ram1)}.` },
+    ], [
+      { q: `How many days are in Shaban ${hy}?`, a: `Shaban ${hy} AH has ${n} days in the Umm al-Qura calendar, from ${G(sh1)} to ${G(last)}. Where the month is set by moon sighting it may be 29 or 30 days.` },
+      { q: `When is Shab-e-Barat (15 Shaban ${hy})?`, a: `The night begins at sunset on ${G(midEve)}, and the day of 15 Shaban is ${G(sh15)} by Umm al-Qura. Where Shaban begins a day later, the night is a day later too.` },
+      { q: `When are the white days of Shaban ${hy}?`, a: `The white days (Ayyam al-Bid) are the 13th, 14th and 15th of the month: from ${G(sh13)} to ${G(sh15)} in Shaban ${hy} AH.` },
+      { q: 'How many days from 1 Shaban to Ramadan?', a: `There are ${n} days from 1 Shaban to 1 Ramadan ${hy} AH in the Umm al-Qura calendar; the first day of fasting is ${G(ram1)}.` },
+    ], [
+      { q: `شعبان ${hy} کتنے دن کا ہے؟`, a: `اُمّ القریٰ تقویم میں شعبان ${hy} ھ ${n} دن کا ہے، ${G(sh1)} سے ${G(last)} تک۔ جہاں مہینہ رؤیتِ ہلال سے طے ہوتا ہے وہاں 29 یا 30 دن کا ہو سکتا ہے۔` },
+      { q: `شبِ برات ${hy} کب ہے؟`, a: `یہ رات ${G(midEve)} کو مغرب سے شروع ہوتی ہے، اور 15 شعبان کا دن اُمّ القریٰ کے مطابق ${G(sh15)} ہے۔ جہاں شعبان ایک دن بعد شروع ہو وہاں یہ رات بھی ایک دن بعد ہوگی۔` },
+      { q: `شعبان ${hy} کے ایامِ بیض کب ہیں؟`, a: `ایامِ بیض مہینے کی 13، 14 اور 15 تاریخ ہیں: شعبان ${hy} ھ میں ${G(sh13)} سے ${G(sh15)} تک۔` },
+      { q: 'یکم شعبان سے رمضان تک کتنے دن ہیں؟', a: `اُمّ القریٰ تقویم میں یکم شعبان سے یکم رمضان ${hy} ھ تک ${n} دن ہیں؛ پہلا روزہ ${G(ram1)} کو ہے۔` },
+    ]);
+  }
+
   const event = OCCASIONS.find(o => o.slug === slug);
   if (event && startsAtSunset(event.hm, event.hd)) {
     const eve = occasionStart(event.hm, event.hd, h2g(hy, event.hm, event.hd));
@@ -86,6 +180,20 @@ export function occExtras(slug: string, hy: number, gYear: number, lang: Lang): 
         hijri: pick(lang, `بعد مغرب ${H(9, day - 1)}`, `After Maghrib on ${H(9, day - 1)}`, `${H(9, day - 1)} کو مغرب کے بعد`),
       }));
     }
+    if (event.hm === 7) isra();
+    if (event.hm === 8) midShaban();
+    return out;
+  }
+
+  if (slug === 'start-of-rajab') {
+    const { rows } = seasonRows();
+    out.keyDatesTitle = pick(lang, `من رجب إلى رمضان ${hy} هـ`, `From Rajab to Ramadan ${hy} AH`, `رجب سے رمضان ${hy} ھ تک`);
+    out.keyDates = [rows.rajab, rows.israNight, rows.shaban, rows.midNight, rows.ramadan];
+    return out;
+  }
+
+  if (slug === 'start-of-shaban') {
+    startOfShaban();
     return out;
   }
 

@@ -34,6 +34,7 @@ const OCC_IMG: Record<string, { src: string; alt: [string, string, string] }> = 
   'mawlid-al-nabi': { src: '/images/mawlid.svg', alt: ['القبة الخضراء يعلوها هلال ذهبي وزخارف وردية — رسم توضيحي للمولد النبوي', 'The Green Dome topped with a golden crescent and rosettes — Mawlid al-Nabi illustration', 'سبز گنبد اور سنہرا ہلال — میلاد النبی کی تصویر'] },
   'isra-and-miraj': { src: '/images/isra-miraj.svg', alt: ['قبة الصخرة ومسار نجمي يصعد نحو الهلال — رسم توضيحي للإسراء والمعراج', 'The Dome of the Rock with a star trail ascending to a crescent — Isra and Miraj illustration', 'قبۃ الصخرہ اور ہلال کی طرف چڑھتی ستاروں کی راہ — اسراء و معراج کی تصویر'] },
   'start-of-rajab': { src: '/images/islamic-new-year.svg', alt: ['هلال جديد يولد فوق فجر مشرق — رسم توضيحي لبداية شهر رجب', 'A new crescent rising over a bright dawn — start of the month of Rajab illustration', 'نئی صبح پر ابھرتا نیا ہلال — ماہِ رجب کے آغاز کی تصویر'] },
+  'start-of-shaban': { src: '/images/islamic-new-year.svg', alt: ['هلال جديد يولد فوق فجر مشرق — رسم توضيحي لبداية شهر شعبان', 'A new crescent rising over a bright dawn — start of the month of Shaban illustration', 'نئی صبح پر ابھرتا نیا ہلال — ماہِ شعبان کے آغاز کی تصویر'] },
   'mid-shaban': { src: '/images/shaban-full-moon.svg', alt: ['بدر مكتمل بين سحب رقيقة فوق مسجد — رسم توضيحي لليلة النصف من شعبان', 'A full moon among thin clouds over a mosque — Mid-Shaban illustration', 'بادلوں کے بیچ چودھویں کا چاند — شبِ برات کی تصویر'] },
 };
 const occImg = OCC_IMG[slug];
@@ -48,14 +49,25 @@ const when = (date: Date, short = false) => occasionDateLabel(occ.hm, occ.hd,
 const today = todayUTC();
 // A Gregorian year may contain two starts of the same Hijri month.
 const first = occs.find(o => startOf(o.date) >= today) ?? occs[occs.length - 1];
-const question = qadr
+const shabanStart = slug === 'start-of-shaban';
+// English readers search the two nights by their South Asian names ("shab e barat
+// 2027 date": 518 Bing impressions in three months, "shaban 2027" almost none).
+const enNight = slug === 'mid-shaban' ? `${loc.alias} ${gYear} (${loc.name})`
+  : slug === 'isra-and-miraj' ? `${loc.name} ${gYear} (${loc.alias})` : `${loc.name} ${gYear}`;
+const question = shabanStart
+  ? pick(lang, `متى بداية شهر شعبان ${gYear}؟`, `When does Shaban ${gYear} start?`, `شعبان ${gYear} کب شروع ہوگا؟`)
+  : qadr
   ? pick(lang, `متى نتحرّى ليلة القدر في رمضان ${gYear}؟`, `When to seek Laylat al-Qadr in ${gYear}?`, `${gYear} میں شبِ قدر کب تلاش کریں؟`)
-  : pick(lang, `متى ${slug === 'last-ten-nights-of-ramadan' ? 'تبدأ ' : ''}${loc.name} ${gYear}؟`, slug === 'last-ten-nights-of-ramadan' ? `When do the last ten nights of Ramadan ${gYear} begin?` : `When is ${loc.name} ${gYear}?`, `${loc.name} ${gYear} کب ہے؟`);
+  : pick(lang, `متى ${slug === 'last-ten-nights-of-ramadan' ? 'تبدأ ' : ''}${loc.name} ${gYear}؟`, slug === 'last-ten-nights-of-ramadan' ? `When do the last ten nights of Ramadan ${gYear} begin?` : `When is ${enNight}?`, `${loc.name} ${gYear} کب ہے؟`);
 const reminder = reminderName(slug, loc.name, lang);
 const qadrNote = pick(lang,
   'تُتحرّى ليلة القدر في الليالي الوترية من العشر الأواخر، ولا يُعرف موعدها يقيناً. التاريخ المعروض يخصّ ليلة 27 رمضان.',
   'Seek Laylat al-Qadr on the odd nights of the last ten. The exact night is unknown. The date shown is for the 27th night.',
   'شبِ قدر کو آخری عشرے کی طاق راتوں میں تلاش کریں۔ اس کی تاریخ یقینی نہیں۔ یہاں ستائیسویں شب کا آغاز دکھایا گیا ہے۔');
+
+// The section headings' subject — see OccLoc.topic.
+const topic = loc.topic ?? loc.name;
+const onTopic = loc.topic ? `in ${topic}` : `on ${topic}`;
 
 // Hijri-day alias (e.g. "10 محرم" / "10 Muharram") — many people search by this.
 const hijriDay = `${occ.hd} ${hMonArr(lang)[occ.hm - 1]}`;
@@ -93,7 +105,7 @@ const faqItems = first ? pick<{ q: string; a: string }[]>(lang, [
   { q: `هل يختلف تاريخ ${loc.name} ${gYear} بين الدول مثل السعودية ومصر وباكستان؟`, a: `التاريخ المعروض محسوب وفق تقويم أم القرى المعتمد في السعودية. وتعتمد بعض الدول مثل مصر وباكستان والمغرب على رؤية الهلال المباشرة، لذا قد يتقدّم اليوم الفعلي أو يتأخّر بمقدار يوم واحد تقريباً.` },
 ], [
   { q: `When is ${loc.name} ${gYear}?`, a: `${loc.name} ${gYear} falls on ${fmtG(first.date, lang)}, i.e. ${fmtH(first.hy, occ.hm, occ.hd, lang)} (${hijriDay}) per the Umm al-Qura calendar.` },
-  { q: `Does the date of ${loc.name} ${gYear} differ between countries like Saudi Arabia, Pakistan and Egypt?`, a: `The date shown is calculated using the Umm al-Qura calendar used in Saudi Arabia. Some countries such as Pakistan, Egypt and Morocco rely on direct moon sighting, so the actual day may shift by about one day.` },
+  { q: `Does the date of ${shabanStart ? 'the start of Shaban' : loc.name} ${gYear} differ between countries like Saudi Arabia, Pakistan and Egypt?`, a: `The date shown is calculated using the Umm al-Qura calendar used in Saudi Arabia. Some countries such as Pakistan, Egypt and Morocco rely on direct moon sighting, so the actual day may shift by about one day.` },
 ], [
   { q: `${loc.name} ${gYear} کب ہے؟`, a: `${loc.name} ${gYear} کو ${fmtG(first.date, lang)} ہے، یعنی ${fmtH(first.hy, occ.hm, occ.hd, lang)} (${hijriDay}) اُمّ القریٰ تقویم کے مطابق۔` },
   { q: `کیا ${loc.name} ${gYear} کی تاریخ سعودی عرب، پاکستان اور مصر جیسے ممالک میں مختلف ہوتی ہے؟`, a: `دکھائی گئی تاریخ سعودی عرب میں رائج اُمّ القریٰ تقویم سے نکالی گئی ہے۔ پاکستان، مصر اور مراکش جیسے بعض ممالک براہِ راست رؤیتِ ہلال پر انحصار کرتے ہیں، اس لیے اصل دن تقریباً ایک دن آگے پیچھے ہو سکتا ہے۔` },
@@ -103,13 +115,15 @@ if (first && extras?.nightNote) {
   faqItems[0] = { q: question, a: [qadr ? qadrNote : '', extras.nightNote].filter(Boolean).join(' ') };
 }
 
+if (first && shabanStart && extras?.lead) faqItems[0] = { q: question, a: extras.lead };
+
 // Occasion-specific computed questions (how many days, Tarawih, Arafah, Hajj…).
 if (extras) faqItems.push(...extras.faq);
 
 // Practices FAQ item (rendered + included in FAQ rich result)
 if (first && loc.practices) {
   faqItems.push({
-    q: pick(lang, `ماذا يفعل المسلمون في ${loc.name}؟`, `What do Muslims do on ${loc.name}?`, `${loc.name} میں مسلمان کیا کرتے ہیں؟`),
+    q: pick(lang, `ماذا يفعل المسلمون في ${topic}؟`, `What do Muslims do ${onTopic}?`, `${topic} میں مسلمان کیا کرتے ہیں؟`),
     a: loc.practices,
   });
 }
@@ -173,7 +187,18 @@ function enTitle(): string {
   return candidates.find(c => c.length <= EN_TITLE_MAX) ?? candidates[candidates.length - 1];
 }
 
-const title = night ? question : loc.alias
+// The two nights and the start of Shaban say the date in the title, in every
+// language: the search result then answers before it is opened.
+const eveText = first ? { ar: `${wdArr('ar')[startOf(first.date).getUTCDay()]} ${startOf(first.date).getUTCDate()} ${gMonArr('ar')[startOf(first.date).getUTCMonth()]}`,
+  en: enDay(startOf(first.date), false),
+  ur: `${startOf(first.date).getUTCDate()} ${gMonArr('ur')[startOf(first.date).getUTCMonth()]}` } : null;
+const datedTitle = eveText && (slug === 'isra-and-miraj' || slug === 'mid-shaban')
+  ? pick(lang, `${question} مساء ${eveText.ar} (${hijriDay})`, `${question} Evening of ${eveText.en}`, `${question} ${eveText.ur} کی شام (${hijriDay})`)
+  : eveText && shabanStart
+    ? pick(lang, `${question} ${eveText.ar} (1 شعبان ${first.hy} هـ)`, `${question} ${enDay(first.date, true)} (1 Shaban ${first.hy})`, `${question} ${eveText.ur} (یکم شعبان ${first.hy} ھ)`)
+    : '';
+
+const title = datedTitle ? datedTitle : night ? question : loc.alias
   ? pick(lang,
     `متى ${loc.name} ${gYear}؟ (${hijriDay}) موعده في السعودية ومصر وباكستان`,
     enTitle(),
@@ -198,9 +223,9 @@ const countryIntro = lang === 'en' && slug === 'eid-al-adha' && gYear === 2027 &
 // the whole sentences that fit, so the trailing ones are extras.
 const metaLead = extras?.metaLead ?? extras?.lead;
 const leadDescription = countryIntro || (night ? faqItems[0]?.a : '') || (metaLead ? pick(lang,
-  `${metaLead} مع أهم التواريخ، وموعده في كل دولة، والعدّ التنازلي.`,
-  `${metaLead}${loc.alias ? ` Also called ${loc.alias}.` : ''} Key dates, the date by country and a countdown.`,
-  `${metaLead} اہم تاریخیں، ملک بہ ملک تاریخ اور عددِ معکوس۔`) : '');
+  `${metaLead} مع أهم التواريخ${countryRows.length ? '، وموعده في كل دولة' : ''}، والعدّ التنازلي.`,
+  `${metaLead}${loc.alias ? ` Also called ${loc.alias}.` : ''} Key dates${countryRows.length ? ', the date by country' : ''} and a countdown.`,
+  `${metaLead} اہم تاریخیں${countryRows.length ? '، ملک بہ ملک تاریخ' : ''} اور عددِ معکوس۔`) : '');
 
 const breadcrumb = {
   "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -234,6 +259,13 @@ const icsUrl = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(calendar
   { uid, title: calTitle, description: details, start, end },
 ]));
 
+// Sharing: the answer, then the link. Only on years people are still planning for —
+// a share row on /ashura-2033/ would be noise, and would resend every far-year
+// page to IndexNow for nothing.
+const showShare = !!first && occIsIndexable(gYear);
+const shareDate = first ? `${when(first.date)} (${fmtH(first.hy, occ.hm, occ.hd, lang)})` : '';
+const waHref = 'https://wa.me/?text=' + encodeURIComponent(`${question}\n${shareDate}\n${canonical}`);
+
 const homeHref = pick(lang, '/', '/en/', '/ur/');
 const prayerHref = pick(lang, '/prayer-times/', '/en/prayer-times/', '/ur/prayer-times/');
 const privacyHref = pick(lang, '/privacy/', '/en/privacy/', '/ur/privacy/');
@@ -244,12 +276,12 @@ const t = {
     : pick(lang, 'الموعد حسب تقويم أم القرى', 'Umm al-Qura calendar date', 'اُمّ القریٰ کے مطابق تاریخ'),
   corresponds: pick(lang, 'الموافق', 'corresponding to', 'بمطابق'),
   twiceNote: pick(lang,
-    `يقع ${loc.name} مرتين في عام ${gYear} الميلادي بسبب قِصَر السنة الهجرية عن الميلادية.`,
-    `${loc.name} occurs twice in ${gYear} because the Hijri year is shorter than the Gregorian year.`,
+    `${/^(بداية|ليلة|العشر|الأيام|رأس)/.test(loc.name) && slug !== 'islamic-new-year' ? 'تقع' : 'يقع'} ${loc.name} مرتين في عام ${gYear} الميلادي بسبب قِصَر السنة الهجرية عن الميلادية.`,
+    `${shabanStart ? 'Shaban begins' : loc.name + ' occurs'} twice in ${gYear} because the Hijri year is shorter than the Gregorian year.`,
     `سالِ ${gYear} میں ${loc.name} دو بار آتا ہے کیونکہ ہجری سال عیسوی سال سے چھوٹا ہے۔`),
-  whatTitle: pick(lang, loc.name.startsWith("ليلة") ? `ما هي ${loc.name}؟` : `ما المقصود بـ${loc.name}؟`, `What is ${loc.name}?`, `${loc.name} کیا ہے؟`),
-  virtuesTitle: pick(lang, `فضل ${loc.name}`, `The virtue of ${loc.name}`, `${loc.name} کی فضیلت`),
-  practicesTitle: pick(lang, `ماذا يُفعل في ${loc.name}؟`, `What is done on ${loc.name}?`, `${loc.name} میں کیا کیا جاتا ہے؟`),
+  whatTitle: pick(lang, loc.topic ? `ما هو ${topic}؟` : loc.name.startsWith("ليلة") ? `ما هي ${loc.name}؟` : `ما المقصود بـ${loc.name}؟`, `What is ${topic}?`, `${topic} کیا ہے؟`),
+  virtuesTitle: pick(lang, `فضل ${topic}`, `The virtue of ${topic}`, `${topic} کی فضیلت`),
+  practicesTitle: pick(lang, `ماذا يُفعل في ${topic}؟`, `What is done ${onTopic}?`, `${topic} میں کیا کیا جاتا ہے؟`),
   howTitle: pick(lang, 'كيف يُحدَّد التاريخ؟', 'How is the date determined?', 'تاریخ کا تعین کیسے ہوتا ہے؟'),
   howBody: pick(lang,
     'تُحسب التواريخ هنا فلكياً وفق معايير تقويم أم القرى المعتمد في السعودية. وقد تعتمد بعض الدول على رؤية الهلال المباشرة، فيختلف التاريخ الفعلي بيوم واحد تقريباً بين دولة وأخرى.',
@@ -265,6 +297,10 @@ const t = {
   gcal: pick(lang, 'تقويم Google', 'Google Calendar', 'گوگل کیلنڈر'),
   ics: pick(lang, 'تنزيل (‎.ics)', 'Download .ics', 'ڈاؤن لوڈ (‎.ics)'),
   prayer: pick(lang, 'مواقيت الصلاة', 'Prayer times', 'مواقیتِ نماز'),
+  share: pick(lang, 'شارك الموعد', 'Share', 'تاریخ شیئر کریں'),
+  whatsapp: pick(lang, 'واتساب', 'WhatsApp', 'واٹس ایپ'),
+  copyLink: pick(lang, 'نسخ الرابط', 'Copy link', 'لنک کاپی کریں'),
+  copied: pick(lang, 'تم النسخ', 'Copied', 'کاپی ہو گیا'),
   faq: pick(lang, 'أسئلة شائعة', 'Frequently asked questions', 'اکثر پوچھے جانے والے سوالات'),
   th_year: pick(lang, 'السنة', 'Year', 'سال'),
   th_greg: pick(lang, 'التاريخ الميلادي', 'Gregorian date', 'عیسوی تاریخ'),
@@ -273,7 +309,7 @@ const t = {
   home: pick(lang, 'الصفحة الرئيسية', 'Home', 'ہوم'),
   footer: pick(lang, 'الحساب وفق تقويم أم القرى', 'Dates based on the Umm al-Qura calendar · for reference', 'حساب اُمّ القریٰ تقویم کے مطابق'),
   privacy: pick(lang, 'سياسة الخصوصية', 'Privacy Policy', 'رازداری پالیسی'),
-  twiceJoin: pick(lang, ' و ', ' and ', ' اور '),
+  twiceJoin: pick(lang, ' و', ' and ', ' اور '),
   aliasKnown: loc.alias ? pick(lang, `ويُعرف أيضاً باسم «${loc.alias}»`, `Also known as ${loc.alias}`, `${loc.alias} کے نام سے بھی معروف`) : '',
   historyTitle: pick(lang, 'لمحة تاريخية', 'A brief history', 'مختصر تاریخی پس منظر'),
   countriesTitle: pick(lang, `موعد ${loc.name} ${gYear} حسب الدولة`, `${loc.name} ${gYear} date by country`, `${loc.name} ${gYear}: ملک بہ ملک تاریخ`),
@@ -333,6 +369,11 @@ const t = {
               <a data-ga="occasion_google_calendar" href={gcalUrl} target="_blank" rel="noopener" style="padding:9px 16px;border-radius:11px;background:var(--accent);color:var(--accent-contrast);font-weight:700;font-size:13.5px;text-decoration:none">{t.gcal}</a>
               <a data-ga="occasion_ics" id="ics-btn" href={icsUrl} download={fileName + '.ics'} style="padding:9px 16px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none">{t.ics}</a>
             </div>
+            {showShare && <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+              <span style="font-size:13.5px;color:var(--muted);font-weight:600">{t.share}:</span>
+              <a data-ga="occasion_whatsapp" href={waHref} target="_blank" rel="noopener nofollow" style="padding:9px 16px;border-radius:11px;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none">{t.whatsapp}</a>
+              <button data-ga="occasion_copy_link" id="occ-copy" type="button" data-url={canonical} data-done={t.copied} aria-live="polite" style="padding:9px 16px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);color:var(--accent);font-weight:700;font-size:13.5px;font-family:inherit;cursor:pointer">{t.copyLink}</button>
+            </div>}
             {showImsakiyah && <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;font-weight:700">
               <a data-ga="occasion_imsakiyah" href={homeHref + 'imsakiyah/'}>{pick(lang, 'اختر مدينتك للإمساكية', 'Find suhoor and iftar by city', 'اپنے شہر کا نقشہ منتخب کریں')}</a>
               {monthLink(first.hy) && <a href={monthLink(first.hy)}>{pick(lang, 'تقويم رمضان كاملاً', 'Full Ramadan calendar', 'رمضان کا مکمل کیلنڈر')}</a>}
@@ -512,6 +553,17 @@ const t = {
   </footer>
 
   <script define:vars={{ targetIso: calStart ? isoUTC(calStart) : null, lang }}>
+    (function () {
+      var cp = document.getElementById('occ-copy');
+      if (cp) cp.addEventListener('click', function () {
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(cp.dataset.url).then(function () {
+          var was = cp.textContent;
+          cp.textContent = cp.dataset.done;
+          setTimeout(function () { cp.textContent = was; }, 1800);
+        }).catch(function () { /* clipboard refused — the link is in the address bar */ });
+      });
+    })();
     (function () {
       var el = document.getElementById('occ-countdown');
       if (!el || !targetIso) return;
