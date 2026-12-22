@@ -1,0 +1,86 @@
+---
+// Served by Cloudflare Pages, with status 404, for any address that has no file.
+// Until 22 Dec 2026 there was no such page: a mistyped or outdated link showed
+// the browser's own blank error screen, with no way back into the site.
+//
+// One static file answers for all three languages, so all three are in the HTML
+// and a small script shows the one that matches the address. `quiet`: no ads and
+// no occasion banner — AdSense does not allow ads on error pages.
+import Layout from '../layouts/Layout.astro';
+import { OCCASIONS, occurrencesInGYear, occBasePath } from '../lib/occasions';
+import { todayUTC } from '../lib/hijri';
+import type { Lang } from '../lib/data';
+
+// The next Ramadan and Eids, so the links never point at a past year.
+const today = todayUTC();
+const nextPath = (slug: string, lang: Lang) => {
+  const occ = OCCASIONS.find(o => o.slug === slug)!;
+  const y = today.getUTCFullYear();
+  const year = [y, y + 1].find(g => occurrencesInGYear(occ.hm, occ.hd, g).some(o => o.date >= today)) ?? y + 1;
+  return { href: occBasePath(slug, year, lang), year };
+};
+
+const copy: { lang: Lang; root: string; h1: string; p: string; home: string; tools: [string, string][]; ram: string; adha: string }[] = [
+  { lang: 'ar', root: '/', h1: 'هذه الصفحة غير موجودة',
+    p: 'قد يكون الرابط قديماً أو فيه خطأ. ابدأ من إحدى هذه الصفحات:',
+    home: 'التاريخ الهجري اليوم',
+    tools: [['#converter', 'محوّل التاريخ'], ['prayer-times/', 'مواقيت الصلاة'], ['imsakiyah/', 'إمساكية رمضان'], ['qibla/', 'اتجاه القبلة'], ['khatma/', 'ختمة جماعية'], ['pray-for/', 'صفحة دعاء لمن تحب'], ['dua/', 'الأدعية']],
+    ram: 'متى رمضان', adha: 'متى عيد الأضحى' },
+  { lang: 'en', root: '/en/', h1: 'This page doesn’t exist',
+    p: 'The link may be old or mistyped. Start from one of these pages:',
+    home: 'Today’s Hijri date',
+    tools: [['#converter', 'Date converter'], ['prayer-times/', 'Prayer times'], ['imsakiyah/', 'Ramadan timetable'], ['qibla/', 'Qibla direction'], ['khatma/', 'Group khatma'], ['pray-for/', 'Prayer page for someone'], ['dua/', 'Duas']],
+    ram: 'When is Ramadan', adha: 'When is Eid al-Adha' },
+  { lang: 'ur', root: '/ur/', h1: 'یہ صفحہ موجود نہیں',
+    p: 'لنک پرانا یا غلط ہو سکتا ہے۔ ان صفحات میں سے کسی سے شروع کریں:',
+    home: 'آج کی ہجری تاریخ',
+    tools: [['#converter', 'تاریخ کنورٹر'], ['prayer-times/', 'مواقیتِ نماز'], ['imsakiyah/', 'رمضان کا نقشہ'], ['qibla/', 'قبلہ کا رخ'], ['khatma/', 'اجتماعی ختم'], ['pray-for/', 'کسی کے لیے دعا کا صفحہ'], ['dua/', 'دعائیں']],
+    ram: 'رمضان کب ہے', adha: 'عید الاضحیٰ کب ہے' },
+];
+---
+<Layout title="الصفحة غير موجودة · Page not found" description="هذه الصفحة غير موجودة على موقع التقويم الهجري. This page does not exist on islamicdates.org."
+  canonical="https://islamicdates.org/404" lang="ar" altLangs={false} noindex quiet>
+  <header class="site-header">
+    <a href="/" class="logo" id="nf-logo">
+      <div class="logo-icon">☾</div>
+      <div><div class="brand">islamicdates.org</div></div>
+    </a>
+  </header>
+  <div class="layout">
+    <main>
+      {copy.map(c => {
+        const ram = nextPath('ramadan', c.lang);
+        const adha = nextPath('eid-al-adha', c.lang);
+        return (
+          <section class="card section-card nf" data-lang={c.lang} lang={c.lang} dir={c.lang === 'en' ? 'ltr' : 'rtl'} hidden={c.lang !== 'ar'}>
+            <p class="nf-code" aria-hidden="true">404</p>
+            <h1 class="section-h2" style="font-size:25px">{c.h1}</h1>
+            <p class="section-p">{c.p}</p>
+            <div class="quicklinks" style="margin-top:16px">
+              <a href={c.root}>{c.home}</a>
+              {c.tools.map(([path, label]) => <a href={c.root + path}>{label}</a>)}
+              <a href={ram.href}>{c.ram} {ram.year}</a>
+              <a href={adha.href}>{c.adha} {adha.year}</a>
+            </div>
+          </section>
+        );
+      })}
+    </main>
+  </div>
+  <script is:inline>
+    (function () {
+      var m = location.pathname.match(/^\/(en|ur)(\/|$)/);
+      if (!m) return;
+      document.documentElement.lang = m[1];
+      document.documentElement.dir = m[1] === 'en' ? 'ltr' : 'rtl';
+      document.getElementById('nf-logo').href = '/' + m[1] + '/';
+      Array.prototype.forEach.call(document.querySelectorAll('.nf'), function (el) {
+        el.hidden = el.dataset.lang !== m[1];
+      });
+    })();
+  </script>
+  <style>
+    .nf-code { margin: 0 0 4px; font-size: 44px; font-weight: 800; line-height: 1; color: var(--accent); opacity: .35; }
+    .nf[hidden] { display: none; }
+  </style>
+</Layout>

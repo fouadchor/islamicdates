@@ -1,4 +1,5 @@
 import { nextOccasion, occasionDateLabel } from '../lib/occasion-time';
+import { daysLeft } from '../lib/days-left';
 import { g2h, getOcc, occName, dotColor, todayUTC } from '../lib/hijri';
 import { MAJOR_OCC_KEYS, type Lang, pick, hMonArr, gMonArr, hijriEra } from '../lib/data';
 import { OCCASIONS, occBasePath } from '../lib/occasions';
@@ -24,7 +25,7 @@ export default function UpcomingIsland({ lang, embedded = false, limit }: Props)
   const daysLabel = (n: number) =>
     n === 0 ? pick(lang, 'اليوم', 'Today', 'آج') :
     n === 1 ? pick(lang, 'غداً', 'Tomorrow', 'کل') :
-    pick(lang, `باقٍ ${n} يوم`, `${n} days left`, `${n} دن باقی`);
+    daysLeft(n, lang);
 
   // Slug lookup so each occasion row can link to its dedicated page.
   const slugFor = (hm: number, hd: number) =>

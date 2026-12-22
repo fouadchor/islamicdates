@@ -196,3 +196,32 @@ test('every meta description fits Bing (25–160 characters) and answer pages ar
   assert.ok(checked > 9000, `${checked} descriptions checked`);
   t.diagnostic(`${checked} descriptions within 25–160 characters`);
 });
+
+test('tool pages open with their title; the 404 page is ad-free, unindexed and trilingual; countdowns use the right Arabic plural', async () => {
+  for (const locale of locales) {
+    for (const tool of ['prayer-times', 'qibla', 'zakat', 'age']) {
+      // <main> is a flex column placed with CSS `order`: an order on the title
+      // alone sends it below every section that has none.
+      assert.match(html(`${locale}${tool}/`), /<main[^>]*>\s*<header class="tool-head"[^>]*>\s*<h1/, locale + tool);
+    }
+  }
+  const missing = read('404.html');
+  assert.match(missing, /<meta name="robots" content="noindex/);
+  assert.ok(!missing.includes('adsbygoogle.js'));
+  for (const lang of ['ar', 'en', 'ur']) assert.ok(missing.includes(`data-lang="${lang}"`));
+  assert.ok(!Object.keys(manifest.pages).some(p => p.includes('404')));
+
+  const dir = mkdtempSync(join(tmpdir(), 'islamicdates-days-'));
+  try {
+    execFileSync(process.execPath, [require.resolve('typescript/bin/tsc'), '--target', 'ES2022',
+      '--module', 'commonjs', '--skipLibCheck', '--strict', '--outDir', dir, 'src/lib/days-left.ts']);
+    writeFileSync(join(dir, 'package.json'), '{"type":"commonjs"}');
+    const { daysLeftAr, DAYS_LEFT_AR_JS } = require(join(dir, 'days-left.js'));
+    const inline = new Function(`return ${DAYS_LEFT_AR_JS}`)();
+    for (const [n, text] of [[1, 'باقٍ يوم واحد'], [2, 'باقٍ يومان'], [3, 'باقٍ 3 أيام'], [10, 'باقٍ 10 أيام'],
+      [11, 'باقٍ 11 يوماً'], [48, 'باقٍ 48 يوماً'], [100, 'باقٍ 100 يوم'], [105, 'باقٍ 105 أيام'], [144, 'باقٍ 144 يوماً']]) {
+      assert.equal(daysLeftAr(n), text);
+    }
+    for (let n = 1; n <= 400; n++) assert.equal(inline(n), daysLeftAr(n));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
