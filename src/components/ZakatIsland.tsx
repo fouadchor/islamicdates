@@ -220,7 +220,7 @@ export default function ZakatIsland({ lang }: Props) {
                 border: '2px solid ' + (basis === b ? 'var(--gold)' : 'var(--border)'),
                 background: 'var(--surface)' }}>
               <span style={{ display: 'block', fontSize: 13, color: 'var(--muted)', fontWeight: 600 }}>{lbl}{basis === b ? ` · ${t.active}` : ''}</span>
-              <span style={{ display: 'block', fontSize: 'clamp(21px,3.6vw,28px)', fontWeight: 800, color: 'var(--gold-deep)', marginTop: 4 }}>{money(val as number)}</span>
+              <span style={{ display: 'block', fontSize: 'clamp(21px,3.6vw,28px)', fontWeight: 800, color: 'var(--gold-deep)', marginTop: 4 }}>{(val as number) > 0 ? money(val as number) : '—'}</span>
             </button>
           ))}
         </div>
@@ -280,7 +280,7 @@ export default function ZakatIsland({ lang }: Props) {
           <span style={{ fontWeight: 700 }}>{t.netW}</span><strong>{money(net)}</strong>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, padding: '6px 0', color: 'var(--muted)' }}>
-          <span>{t.nisab} · {basis === 'gold' ? `${t.gold} ${NISAB_GOLD_G}g` : `${t.silver} ${NISAB_SILVER_G}g`}</span><strong style={{ color: 'var(--text)' }}>{money(nisab)}</strong>
+          <span>{t.nisab} · {basis === 'gold' ? `${t.gold} ${NISAB_GOLD_G}g` : `${t.silver} ${NISAB_SILVER_G}g`}</span><strong style={{ color: 'var(--text)' }}>{nisab > 0 ? money(nisab) : '—'}</strong>
         </div>
 
         <div style={{ marginTop: 14, textAlign: 'center' }}>

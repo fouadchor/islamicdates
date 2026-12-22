@@ -67,7 +67,21 @@ const qadrNote = pick(lang,
 
 // The section headings' subject — see OccLoc.topic.
 const topic = loc.topic ?? loc.name;
-const onTopic = loc.topic ? `in ${topic}` : `on ${topic}`;
+// English headings need an article and a preposition per occasion: "What is done
+// on Ramadan?" and "What is Last Ten Nights of Ramadan?" were on the live pages.
+const EN_SUBJECT: Record<string, ['is' | 'are', string, string]> = {
+  'ramadan': ['is', 'Ramadan', 'during'],
+  'last-ten-nights-of-ramadan': ['are', 'the last ten nights of Ramadan', 'during'],
+  'ten-days-of-dhul-hijjah': ['are', 'the first ten days of Dhul-Hijjah', 'during'],
+  'six-days-of-shawwal': ['are', 'the six days of Shawwal', 'during'],
+  'days-of-tashriq': ['are', 'the Days of Tashriq', 'during'],
+  'day-of-arafah': ['is', 'the Day of Arafah', 'on'],
+  'day-of-tarwiyah': ['is', 'the Day of Tarwiyah', 'on'],
+  'islamic-new-year': ['is', 'the Islamic New Year', 'at'],
+  'start-of-rajab': ['is', 'the start of Rajab', 'at'],
+};
+const [enVerb, enSubject, enPrep] = EN_SUBJECT[slug] ?? ['is', topic, loc.topic ? 'in' : 'on'];
+const onTopic = `${enPrep} ${enSubject}`;
 
 // Hijri-day alias (e.g. "10 محرم" / "10 Muharram") — many people search by this.
 const hijriDay = `${occ.hd} ${hMonArr(lang)[occ.hm - 1]}`;
@@ -101,13 +115,13 @@ const showBy = countryRows.some(r => r.by);
 
 // Country-context FAQ (captures "...in saudi arabia / pakistan / egypt" queries) + FAQ rich result.
 const faqItems = first ? pick<{ q: string; a: string }[]>(lang, [
-  { q: `متى ${loc.name} ${gYear}؟`, a: `${loc.name} ${gYear} يوافق ${fmtG(first.date, lang)}، أي ${fmtH(first.hy, occ.hm, occ.hd, lang)} (${hijriDay}) وفق تقويم أم القرى.` },
+  { q: `متى ${loc.name} ${gYear}؟`, a: `${loc.name} ${gYear} يوافق ${fmtG(first.date, lang)}، أي ${fmtH(first.hy, occ.hm, occ.hd, lang)} وفق تقويم أم القرى.` },
   { q: `هل يختلف تاريخ ${loc.name} ${gYear} بين الدول مثل السعودية ومصر وباكستان؟`, a: `التاريخ المعروض محسوب وفق تقويم أم القرى المعتمد في السعودية. وتعتمد بعض الدول مثل مصر وباكستان والمغرب على رؤية الهلال المباشرة، لذا قد يتقدّم اليوم الفعلي أو يتأخّر بمقدار يوم واحد تقريباً.` },
 ], [
-  { q: `When is ${loc.name} ${gYear}?`, a: `${loc.name} ${gYear} falls on ${fmtG(first.date, lang)}, i.e. ${fmtH(first.hy, occ.hm, occ.hd, lang)} (${hijriDay}) per the Umm al-Qura calendar.` },
+  { q: `When is ${loc.name} ${gYear}?`, a: `${loc.name} ${gYear} falls on ${fmtG(first.date, lang)}, i.e. ${fmtH(first.hy, occ.hm, occ.hd, lang)}, per the Umm al-Qura calendar.` },
   { q: `Does the date of ${shabanStart ? 'the start of Shaban' : loc.name} ${gYear} differ between countries like Saudi Arabia, Pakistan and Egypt?`, a: `The date shown is calculated using the Umm al-Qura calendar used in Saudi Arabia. Some countries such as Pakistan, Egypt and Morocco rely on direct moon sighting, so the actual day may shift by about one day.` },
 ], [
-  { q: `${loc.name} ${gYear} کب ہے؟`, a: `${loc.name} ${gYear} کو ${fmtG(first.date, lang)} ہے، یعنی ${fmtH(first.hy, occ.hm, occ.hd, lang)} (${hijriDay}) اُمّ القریٰ تقویم کے مطابق۔` },
+  { q: `${loc.name} ${gYear} کب ہے؟`, a: `${loc.name} ${gYear} کو ${fmtG(first.date, lang)} ہے، یعنی ${fmtH(first.hy, occ.hm, occ.hd, lang)}، اُمّ القریٰ تقویم کے مطابق۔` },
   { q: `کیا ${loc.name} ${gYear} کی تاریخ سعودی عرب، پاکستان اور مصر جیسے ممالک میں مختلف ہوتی ہے؟`, a: `دکھائی گئی تاریخ سعودی عرب میں رائج اُمّ القریٰ تقویم سے نکالی گئی ہے۔ پاکستان، مصر اور مراکش جیسے بعض ممالک براہِ راست رؤیتِ ہلال پر انحصار کرتے ہیں، اس لیے اصل دن تقریباً ایک دن آگے پیچھے ہو سکتا ہے۔` },
 ]) : [];
 
@@ -279,8 +293,8 @@ const t = {
     `${/^(بداية|ليلة|العشر|الأيام|رأس)/.test(loc.name) && slug !== 'islamic-new-year' ? 'تقع' : 'يقع'} ${loc.name} مرتين في عام ${gYear} الميلادي بسبب قِصَر السنة الهجرية عن الميلادية.`,
     `${shabanStart ? 'Shaban begins' : loc.name + ' occurs'} twice in ${gYear} because the Hijri year is shorter than the Gregorian year.`,
     `سالِ ${gYear} میں ${loc.name} دو بار آتا ہے کیونکہ ہجری سال عیسوی سال سے چھوٹا ہے۔`),
-  whatTitle: pick(lang, loc.topic ? `ما هو ${topic}؟` : loc.name.startsWith("ليلة") ? `ما هي ${loc.name}؟` : `ما المقصود بـ${loc.name}؟`, `What is ${topic}?`, `${topic} کیا ہے؟`),
-  virtuesTitle: pick(lang, `فضل ${topic}`, `The virtue of ${topic}`, `${topic} کی فضیلت`),
+  whatTitle: pick(lang, loc.topic ? `ما هو ${topic}؟` : loc.name.startsWith("ليلة") ? `ما هي ${loc.name}؟` : `ما المقصود ب${loc.name}؟`, `What ${enVerb} ${enSubject}?`, `${topic} کیا ہے؟`),
+  virtuesTitle: pick(lang, `فضل ${topic}`, `The virtue of ${enSubject}`, `${topic} کی فضیلت`),
   practicesTitle: pick(lang, `ماذا يُفعل في ${topic}؟`, `What is done ${onTopic}?`, `${topic} میں کیا کیا جاتا ہے؟`),
   howTitle: pick(lang, 'كيف يُحدَّد التاريخ؟', 'How is the date determined?', 'تاریخ کا تعین کیسے ہوتا ہے؟'),
   howBody: pick(lang,
@@ -374,9 +388,10 @@ const t = {
               <a data-ga="occasion_whatsapp" href={waHref} target="_blank" rel="noopener nofollow" style="padding:9px 16px;border-radius:11px;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none">{t.whatsapp}</a>
               <button data-ga="occasion_copy_link" id="occ-copy" type="button" data-url={canonical} data-done={t.copied} aria-live="polite" style="padding:9px 16px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);color:var(--accent);font-weight:700;font-size:13.5px;font-family:inherit;cursor:pointer">{t.copyLink}</button>
             </div>}
-            {showImsakiyah && <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;font-weight:700">
+            {showImsakiyah && <div class="quicklinks" style="margin-top:16px">
               <a data-ga="occasion_imsakiyah" href={homeHref + 'imsakiyah/'}>{pick(lang, 'اختر مدينتك للإمساكية', 'Find suhoor and iftar by city', 'اپنے شہر کا نقشہ منتخب کریں')}</a>
               {monthLink(first.hy) && <a href={monthLink(first.hy)}>{pick(lang, 'تقويم رمضان كاملاً', 'Full Ramadan calendar', 'رمضان کا مکمل کیلنڈر')}</a>}
+              <a data-ga="occasion_khatma" href={homeHref + 'khatma/'}>{pick(lang, 'ابدأ ختمة جماعية', 'Start a group khatma', 'اجتماعی ختم شروع کریں')}</a>
             </div>}
             {extras?.lead && <p class="section-p" style="margin-top:16px;color:var(--text)">{extras.lead}</p>}
             {extras?.nightNote && <p class="section-p" style="margin-top:16px;color:var(--text)">{extras.nightNote}</p>}
@@ -553,6 +568,7 @@ const t = {
   </footer>
 
   <script define:vars={{ targetIso: calStart ? isoUTC(calStart) : null, lang }}>
+    var daysLeftAr = window.idDaysLeftAr;
     (function () {
       var cp = document.getElementById('occ-copy');
       if (cp) cp.addEventListener('click', function () {
@@ -571,7 +587,7 @@ const t = {
       var now = new Date();
       var today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())); // local calendar day, consistent site-wide
       var diff = Math.round((target - today) / 86400000);
-      if (diff > 0) el.textContent = lang === 'ar' ? ('باقٍ ' + diff + ' يوم') : lang === 'ur' ? (diff + ' دن باقی') : (diff + (diff === 1 ? ' day left' : ' days left'));
+      if (diff > 0) el.textContent = lang === 'ar' ? daysLeftAr(diff) : lang === 'ur' ? (diff + ' دن باقی') : (diff + (diff === 1 ? ' day left' : ' days left'));
       else if (diff === 0) el.textContent = lang === 'ar' ? 'اليوم' : lang === 'ur' ? 'آج' : 'Today';
       else el.textContent = lang === 'ar' ? 'انقضى' : lang === 'ur' ? 'گزر گیا' : 'Passed';
     })();

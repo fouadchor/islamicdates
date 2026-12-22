@@ -1,4 +1,5 @@
 import { occasionStart, occasionDateLabel, reminderName } from '../lib/occasion-time';
+import { daysLeft } from '../lib/days-left';
 import { livePrayer } from '../lib/prayer-clock';
 import { useState, useEffect, useRef } from 'react';
 import { g2h, todayUTC } from '../lib/hijri';
@@ -121,7 +122,7 @@ export default function EmbedIsland() {
     const isToday = !!next && days === 0;
     const daysLabel = isToday
       ? pick(lang, 'اليوم!', 'Today!', 'آج!')
-      : pick(lang, `باقٍ ${days} يوم`, `${days} day${days === 1 ? '' : 's'} left`, `${days} دن باقی`);
+      : daysLeft(days, lang);
     return (
       <div style={wrapStyle(isRTL(lang))}>
         <div style={card}>

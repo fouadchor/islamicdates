@@ -28,6 +28,42 @@ interface Props {
   };
 }
 
+interface MonthRow { d: number; hd: number; hm: number; isToday: boolean; friday: boolean; times: string[] }
+
+/**
+ * The month's timetable, used by both the static HTML and the live island.
+ * On phones (styles in PrayerCityPage.astro) all six times fit the screen: the
+ * AM/PM suffix goes — the column says which prayer it is — and the Hijri month
+ * name shows only where a month begins. Before, Dhuhr to Isha were off-screen.
+ */
+function MonthTable({ lang, rows, live }: { lang: Lang; rows: MonthRow[]; live?: boolean }) {
+  return (
+    <div className="ptm-wrap">
+      <table className="ptm">
+        <thead>
+          <tr>
+            <th scope="col">{pick(lang, 'اليوم', 'Day', 'دن')}</th>
+            <th scope="col">{pick(lang, 'هجري', 'Hijri', 'ہجری')}</th>
+            {PRAYER_KEYS.map(k => <th scope="col" key={k}>{pick(lang, PRAYER_LABELS[k].ar, PRAYER_LABELS[k].en, PRAYER_LABELS[k].ur)}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={r.d} className={r.isToday ? 'is-today' : r.friday ? 'is-friday' : undefined}>
+              <td className="ptm-day">{r.d}{live && r.isToday && <span className="ptm-now"> {pick(lang, '· اليوم', '· today', '· آج')}</span>}</td>
+              <td className="ptm-hijri">{r.hd} <span className={i === 0 || r.hd === 1 ? 'ptm-mon' : 'ptm-mon ptm-mon-rep'}>{hMonArr(lang)[r.hm - 1]}</span></td>
+              {r.times.map((time, j) => {
+                const [clock, suffix] = time.split(' ');
+                return <td key={j}>{clock}{suffix && <span className="ptm-ap"> {suffix}</span>}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 const card: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', boxShadow: 'var(--shadow)' };
 const selStyle: React.CSSProperties = { padding: '8px 11px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13.5 };
 
@@ -88,35 +124,12 @@ export default function CityPrayerIsland({ lang, city, country, lat, lng, zone, 
   if (!mounted) {
     if (!ssr) return <div style={{ ...card, padding: 28, minHeight: 420 }} />;
     const label = `${gMonArr(lang)[ssr.month]} ${ssr.year}`;
-    // Local copies: the shared th/td consts are declared further down, after the
-    // hydrated render path, so they are not in scope here.
-    const th: React.CSSProperties = { padding: '9px 10px', fontSize: 12.5, fontWeight: 700, color: 'var(--muted)', whiteSpace: 'nowrap', textAlign: rtl ? 'right' : 'left' };
-    const td: React.CSSProperties = { padding: '9px 10px', fontSize: 13.5, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' as any };
     return (
       <section style={{ ...card, padding: '22px', marginTop: 18 }}>
         <h2 className="section-h2" style={{ margin: 0, fontSize: 18 }}>
           {pick(lang, `جدول مواقيت الصلاة لشهر ${label}`, `Prayer timetable — ${label}`, `${label} کے اوقاتِ نماز کا جدول`)}
         </h2>
-        <div style={{ overflowX: 'auto', marginTop: 14, borderRadius: 12, border: '1px solid var(--border)' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 620 }}>
-            <thead>
-              <tr style={{ background: 'var(--surface2)', borderBottom: '1px solid var(--border)' }}>
-                <th style={th}>{pick(lang, 'اليوم', 'Day', 'دن')}</th>
-                <th style={th}>{pick(lang, 'هجري', 'Hijri', 'ہجری')}</th>
-                {PRAYER_KEYS.map(k => <th key={k} style={th}>{pick(lang, PRAYER_LABELS[k].ar, PRAYER_LABELS[k].en, PRAYER_LABELS[k].ur)}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {ssr.rows.map(r => (
-                <tr key={r.day} style={{ borderBottom: '1px solid var(--border)', background: r.isToday ? 'var(--accent-soft)' : r.dow === 5 ? 'color-mix(in srgb, var(--accent-soft) 40%, transparent)' : 'transparent' }}>
-                  <td style={{ ...td, fontWeight: r.isToday ? 800 : 600 }}>{r.day}</td>
-                  <td style={{ ...td, color: 'var(--muted)', fontSize: 12.5 }}>{r.hd} {hMonArr(lang)[r.hm - 1]}</td>
-                  {PRAYER_KEYS.map(k => <td key={k} style={td}>{r.t[k]}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <MonthTable lang={lang} rows={ssr.rows.map(r => ({ d: r.day, hd: r.hd, hm: r.hm, isToday: r.isToday, friday: r.dow === 5, times: PRAYER_KEYS.map(k => r.t[k]) }))} />
         <p style={{ margin: '12px 0 0', fontSize: 12, color: 'var(--muted)', lineHeight: 1.65 }}>
           {pick(lang,
             'المواقيت محسوبة فلكياً وقد تختلف بدقائق قليلة عن التقويم الرسمي المحلي. صفوف الجمعة مظلّلة.',
@@ -149,8 +162,6 @@ export default function CityPrayerIsland({ lang, city, country, lat, lng, zone, 
   const cityName = pick(lang, city.ar, city.en, city.ur);
   const countryName = pick(lang, country.ar, country.en, country.ur);
 
-  const th: React.CSSProperties = { padding: '9px 10px', fontSize: 12.5, fontWeight: 700, color: 'var(--muted)', whiteSpace: 'nowrap', textAlign: rtl ? 'right' : 'left' };
-  const td: React.CSSProperties = { padding: '9px 10px', fontSize: 13.5, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' as any };
 
   return (
     <>
@@ -170,11 +181,11 @@ export default function CityPrayerIsland({ lang, city, country, lat, lng, zone, 
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(92px, 1fr))', gap: 8 }}>
           {PRAYER_KEYS.map(k => {
             const active = k === curKey;
             return (
-              <div key={k} style={{ padding: '12px 14px', borderRadius: 12, textAlign: 'center', border: active ? '1px solid var(--accent)' : '1px solid var(--border)', background: active ? 'var(--accent-soft)' : 'var(--surface2)' }}>
+              <div key={k} style={{ padding: '12px 6px', borderRadius: 12, textAlign: 'center', border: active ? '1px solid var(--accent)' : '1px solid var(--border)', background: active ? 'var(--accent-soft)' : 'var(--surface2)' }}>
                 <div style={{ fontWeight: 700, fontSize: 14, color: active ? 'var(--accent)' : 'var(--muted)' }}>{plbl(k)}</div>
                 <div style={{ fontWeight: 800, fontSize: 17, marginTop: 3, color: active ? 'var(--accent)' : 'var(--text)', fontVariantNumeric: 'tabular-nums' as any }}>{fmtTime(times[k], h12, lang)}</div>
               </div>
@@ -221,7 +232,7 @@ export default function CityPrayerIsland({ lang, city, country, lat, lng, zone, 
             <svg viewBox="0 0 120 120" width="130" height="130" role="img" aria-label={pick(lang, `القبلة ${bearingTxt}`, `Qibla ${bearingTxt}`, `قبلہ ${bearingTxt}`)}>
               <circle cx="60" cy="60" r="56" fill="var(--surface2)" stroke="var(--border)" strokeWidth="2" />
               <circle cx="60" cy="60" r="44" fill="none" stroke="var(--border)" strokeWidth="1" strokeDasharray="2 4" />
-              {['N', 'E', 'S', 'W'].map((c, i) => {
+              {pick(lang, ['ش', 'ق', 'ج', 'غ'], ['N', 'E', 'S', 'W'], ['ش', 'مش', 'ج', 'مغ']).map((c, i) => {
                 const a = (i * 90 - 90) * Math.PI / 180;
                 return <text key={c} x={60 + 50 * Math.cos(a)} y={60 + 50 * Math.sin(a) + 4} textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--muted)">{c}</text>;
               })}
@@ -230,7 +241,10 @@ export default function CityPrayerIsland({ lang, city, country, lat, lng, zone, 
                 <line x1="60" y1="46" x2="60" y2="86" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" opacity="0.45" />
               </g>
               <circle cx="60" cy="60" r="4" fill="var(--accent)" />
-              <text x="60" y="106" textAnchor="middle" fontSize="9" fill="var(--muted)">🕋</text>
+              {/* The Kaaba sits where the needle points. It used to be drawn at the
+                  bottom — due south — whatever the bearing. */}
+              <circle cx={60 + 47 * Math.sin(bearing! * Math.PI / 180)} cy={60 - 47 * Math.cos(bearing! * Math.PI / 180)} r="10" fill="var(--accent)" />
+              <text x={60 + 47 * Math.sin(bearing! * Math.PI / 180)} y={60 - 47 * Math.cos(bearing! * Math.PI / 180) + 4} textAnchor="middle" fontSize="11">🕋</text>
             </svg>
             <div style={{ flex: 1, minWidth: 200 }}>
               <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--accent)' }}>{bearingTxt} <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{pick(lang, cp.ar, cp.en, cp.ur)}</span></div>
@@ -255,26 +269,7 @@ export default function CityPrayerIsland({ lang, city, country, lat, lng, zone, 
             <button onClick={() => setMonthShift(s => s + 1)} aria-label={pick(lang, 'الشهر التالي', 'Next month', 'اگلا مہینہ')} style={{ ...selStyle, cursor: 'pointer', fontWeight: 700 }}>{rtl ? '‹' : '›'}</button>
           </div>
         </div>
-        <div style={{ overflowX: 'auto', marginTop: 14, WebkitOverflowScrolling: 'touch' as any, borderRadius: 12, border: '1px solid var(--border)' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 620 }}>
-            <thead>
-              <tr style={{ background: 'var(--surface2)', borderBottom: '1px solid var(--border)' }}>
-                <th style={th}>{pick(lang, 'اليوم', 'Day', 'دن')}</th>
-                <th style={th}>{pick(lang, 'هجري', 'Hijri', 'ہجری')}</th>
-                {PRAYER_KEYS.map(k => <th key={k} style={th}>{plbl(k)}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(r => (
-                <tr key={r.d} style={{ borderBottom: '1px solid var(--border)', background: r.isToday ? 'var(--accent-soft)' : r.dow === 5 ? 'color-mix(in srgb, var(--accent-soft) 40%, transparent)' : 'transparent' }}>
-                  <td style={{ ...td, fontWeight: r.isToday ? 800 : 600 }}>{r.d} {r.isToday && <span style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 800 }}>{pick(lang, '· اليوم', '· today', '· آج')}</span>}</td>
-                  <td style={{ ...td, color: 'var(--muted)', fontSize: 12.5 }}>{r.h.d} {hMonArr(lang)[r.h.m - 1]}</td>
-                  {PRAYER_KEYS.map(k => <td key={k} style={{ ...td, fontWeight: r.isToday ? 700 : 400 }}>{fmtTime(r.t[k], h12, lang)}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <MonthTable lang={lang} live rows={rows.map(r => ({ d: r.d, hd: r.h.d, hm: r.h.m, isToday: r.isToday, friday: r.dow === 5, times: PRAYER_KEYS.map(k => fmtTime(r.t[k], h12, lang)) }))} />
         <p style={{ margin: '12px 0 0', fontSize: 12, color: 'var(--muted)', lineHeight: 1.65 }}>
           {pick(lang,
             'المواقيت محسوبة فلكياً وقد تختلف بدقائق قليلة عن التقويم الرسمي المحلي. صفوف الجمعة مظلّلة.',

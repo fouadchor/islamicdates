@@ -130,6 +130,7 @@ export default function CalendarIsland({ lang }: Props) {
     setSelCopied(true); setTimeout(() => setSelCopied(false), 1600);
   };
 
+  const firstShown = cells.findIndex(c => c.show);
   const btnBase: React.CSSProperties = { width:42, height:42, borderRadius:12, border:'1px solid var(--border)', background:'var(--surface2)', color:'var(--accent)', fontSize:22, display:'flex', alignItems:'center', justifyContent:'center', lineHeight:'1', transition:'all .2s' };
 
   return (
@@ -170,13 +171,16 @@ export default function CalendarIsland({ lang }: Props) {
           ))}
         </div>
 
-        {/* Day grid */}
+        {/* Day grid. On phones a cell is ~40px: `width` keeps minHeight from widening
+            it over its neighbour, and the Gregorian month name shows only on the
+            first cell and on the 1st — «ديسمبر 17» is wider than the cell. */}
+        <style>{`@media (max-width: 520px) { .cal-gm { display: none; } }`}</style>
         <div style={{ display:'grid', gridTemplateColumns:'repeat(7,minmax(0,1fr))', gap:6, opacity:fading?0:1, transform:fading?'translateY(6px)':'none', transition:'opacity .16s ease, transform .16s ease' }}>
           {cells.map((c, i) => (
             <div key={i}
               onClick={() => c.show && c.date && setSelDate(c.date)}
               style={{
-                position:'relative', aspectRatio:'1/1', minHeight:48,
+                position:'relative', width:'100%', minWidth:0, aspectRatio:'1/1', minHeight:48,
                 display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:2,
                 borderRadius:12, cursor: c.show ? 'pointer' : 'default',
                 background: c.isToday ? 'var(--accent)' : (c.isRam ? 'var(--accent-soft)' : 'var(--surface2)'),
@@ -188,8 +192,8 @@ export default function CalendarIsland({ lang }: Props) {
               onMouseEnter={e => { if (c.show) { e.currentTarget.style.transform='translateY(-2px)'; e.currentTarget.style.boxShadow=c.isSel?'0 0 0 3px var(--accent)':'var(--shadow)'; } }}
               onMouseLeave={e => { if (c.show) { e.currentTarget.style.transform=''; e.currentTarget.style.boxShadow=c.isSel?'0 0 0 3px var(--accent)':'none'; } }}>
               {c.show && (<>
-                <span style={{ fontSize:10, fontWeight:600, lineHeight:1, opacity:c.isToday?0.92:0.62, color:c.isToday?'var(--accent-contrast)':'var(--muted)' }}>
-                  {`${c.gmShort} ${c.gd}`}
+                <span style={{ fontSize:10, fontWeight:600, lineHeight:1, textAlign:'center', opacity:c.isToday?0.92:0.62, color:c.isToday?'var(--accent-contrast)':'var(--muted)' }}>
+                  <span className={c.gd === 1 || i === firstShown ? undefined : 'cal-gm'}>{c.gmShort} </span>{c.gd}
                 </span>
                 <span style={{ fontWeight:700, fontSize:'clamp(15px,2.6vw,20px)', lineHeight:1 }}>{c.d}</span>
                 {c.occ && <span style={{ position:'absolute', bottom:6, width:5, height:5, borderRadius:'50%', background:dotColor(c.occ[0]) }} />}

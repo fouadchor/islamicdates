@@ -83,7 +83,7 @@ export default function QiblaIsland({ lang }: Props) {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
           <div style={{ fontSize: 12.5, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--accent)', fontWeight: 700 }}>🕋 {pick(lang, 'بوصلة القبلة', 'Qibla compass', 'قبلہ کمپاس')}</div>
-          <h2 style={{ fontSize: 21, fontWeight: 800, margin: '4px 0 0' }}>{pick(lang, 'اتجاه القبلة من موقعك', 'Qibla direction from your location', 'آپ کے مقام سے قبلہ کا رخ')}</h2>
+          <h2 style={{ fontSize: 21, fontWeight: 800, margin: '4px 0 0' }}>{pick(lang, 'حدّد موقعك وشغّل البوصلة', 'Locate yourself and start the compass', 'اپنا مقام بتائیں اور کمپاس چلائیں')}</h2>
           <p style={{ fontSize: 13.5, color: 'var(--muted)', margin: '6px 0 0', lineHeight: 1.7 }}>
             {pick(lang,
               'حدد موقعك لمعرفة زاوية القبلة بدقة من الشمال الحقيقي والمسافة إلى الكعبة المشرفة، مع بوصلة حية على الجوال.',

@@ -125,19 +125,24 @@ const countriesWithCities = PT_COUNTRIES
 
       <section class="card section-card">
         <h2 class="section-h2">{t.browseT}</h2>
+        {/* Folded: 265 open city chips made this page ten phone screens long. The links stay in the HTML. */}
+        <div class="imd-countries">
         {countriesWithCities.map(({ country, cities }) => (
-          <div class="imd-country-block">
-            <h3 class="imd-country-h">
-              {pick(lang, country.ar, country.en, country.ur)}
-              <span class="imd-count">{t.count(cities.length)}</span>
-            </h3>
+          <details class="imd-country-block">
+            <summary>
+              <h3 class="imd-country-h">
+                {pick(lang, country.ar, country.en, country.ur)}
+                <span class="imd-count">{t.count(cities.length)}</span>
+              </h3>
+            </summary>
             <div class="imd-city-list">
               {cities.map(c => (
                 <a href={imsakCityPath(country.slug, c.slug, lang)}>{pick(lang, c.ar, c.en, c.ur)}</a>
               ))}
             </div>
-          </div>
+          </details>
         ))}
+        </div>
       </section>
     </main>
   </div>
@@ -156,17 +161,24 @@ const countriesWithCities = PT_COUNTRIES
     .imd-city { font-weight: 700; font-size: 15px; color: var(--accent); }
     .imd-country { font-size: 12.5px; color: var(--muted); }
 
-    .imd-country-block { padding: 14px 0; border-bottom: 1px solid var(--border); }
-    .imd-country-block:last-child { border-bottom: none; }
+    .imd-countries { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 8px; margin-top: 12px; align-items: start; }
+    @media (max-width: 560px) { .imd-countries { grid-template-columns: 1fr 1fr; } }
+    .imd-country-block { border: 1px solid var(--border); border-radius: 12px; background: var(--surface2); }
+    .imd-country-block[open] { grid-column: 1 / -1; background: var(--surface); }
+    .imd-country-block > summary { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 8px 14px; cursor: pointer; list-style: none; }
+    .imd-country-block > summary::-webkit-details-marker { display: none; }
+    .imd-country-block > summary::after { content: '+'; color: var(--accent); font-weight: 800; font-size: 18px; line-height: 1; }
+    .imd-country-block[open] > summary::after { content: '−'; }
+    .imd-country-block > .imd-city-list { padding: 2px 14px 14px; }
     .imd-country-h {
-      margin: 0 0 9px; font-size: 15.5px; font-weight: 700;
+      margin: 0; font-size: 15.5px; font-weight: 700;
       display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
     }
     .imd-count { font-size: 12px; font-weight: 600; color: var(--muted); }
     .imd-city-list { display: flex; flex-wrap: wrap; gap: 7px; }
     .imd-city-list a {
       padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface2); color: var(--text); text-decoration: none; font-size: 13.5px;
+      background: var(--surface2); color: var(--text); text-decoration: none; font-size: 13.5px; font-weight: 600;
     }
   </style>
 </Layout>

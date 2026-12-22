@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { daysLeft } from '../lib/days-left';
 import { g2h, h2g, daysInHMonth, todayUTC } from '../lib/hijri';
 import { type Lang, toLang, pick, hMonArr, gMonArr, wdArr, hijriEra, gregEra } from '../lib/data';
 
@@ -30,7 +31,7 @@ export default function AgeIsland({ lang }: Props) {
   useEffect(() => { setMounted(true); }, []);
 
   const t = {
-    title: pick(lang, 'حاسبة العمر بالهجري', 'Hijri Age Calculator', 'ہجری عمر کیلکولیٹر'),
+    title: pick(lang, 'أدخل تاريخ ميلادك', 'Enter your date of birth', 'اپنی تاریخِ پیدائش درج کریں'),
     modeG: pick(lang, 'ميلاد ميلادي', 'Gregorian birth', 'عیسوی پیدائش'),
     modeH: pick(lang, 'ميلاد هجري', 'Hijri birth', 'ہجری پیدائش'),
     pickG: pick(lang, 'اختر تاريخ ميلادك (ميلادي)', 'Pick your birth date (Gregorian)', 'اپنی تاریخِ پیدائش منتخب کریں (عیسوی)'),
@@ -52,7 +53,7 @@ export default function AgeIsland({ lang }: Props) {
     nextHijri: pick(lang, 'عيد ميلادك القادم (هجري)', 'Your next Hijri birthday', 'آپ کی اگلی ہجری سالگرہ'),
     nextGreg: pick(lang, 'عيد ميلادك القادم (ميلادي)', 'Your next Gregorian birthday', 'آپ کی اگلی عیسوی سالگرہ'),
     today: pick(lang, 'اليوم! 🎉', 'Today! 🎉', 'آج! 🎉'),
-    left: (n: number) => pick(lang, `باقٍ ${n} يوم`, `${n} days left`, `${n} دن باقی`),
+    left: (n: number) => daysLeft(n, lang),
     copy: pick(lang, 'نسخ النتيجة', 'Copy result', 'نتیجہ کاپی کریں'),
     copied: pick(lang, 'تم النسخ ✓', 'Copied ✓', 'کاپی ہو گیا ✓'),
   };

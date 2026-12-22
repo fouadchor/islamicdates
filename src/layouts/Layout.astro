@@ -4,6 +4,7 @@ import { type Lang, pick } from '../lib/data';
 import { occasionStart, occasionDateLabel, reminderName } from '../lib/occasion-time';
 import { OCCASIONS, occLoc, occBasePath, occurrencesInGYear, fmtGShort, isoUTC } from '../lib/occasions';
 import { fitDescription } from '../lib/meta-description';
+import { daysLeft, DAYS_LEFT_AR_JS } from '../lib/days-left';
 // Self-hosted fonts (until 2026-10-31 these came from fonts.googleapis.com).
 // The Google stylesheet was the slowest render-blocking request on the page:
 // a separate host, so a DNS + TLS round trip before any text could paint
@@ -191,9 +192,9 @@ const _bn = _bnList[0];
 const _bnToday = Math.floor(_footNow / 86400000) * 86400000;
 const _bnDays = _bn ? Math.max(0, Math.round((Date.parse(_bn.d) - _bnToday) / 86400000)) : 0;
 const _bnCount = _bn ? pick(lang,
-  _bnDays === 0 ? 'اليوم' : `باقٍ ${_bnDays} يوم`,
-  _bnDays === 0 ? 'Today' : `${_bnDays} days left`,
-  _bnDays === 0 ? 'آج' : `${_bnDays} دن باقی`) : '';
+  _bnDays === 0 ? 'اليوم' : daysLeft(_bnDays, 'ar'),
+  _bnDays === 0 ? 'Today' : daysLeft(_bnDays, 'en'),
+  _bnDays === 0 ? 'آج' : daysLeft(_bnDays, 'ur')) : '';
 const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
 ---
 <!DOCTYPE html>
@@ -477,7 +478,8 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
     }
     .lang-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-    .header-start { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    /* Fills the header, so «الرئيسية» sits at the far side as on every other page. */
+    .header-start { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex: 1; flex-wrap: wrap; }
     a.logo { text-decoration: none; color: inherit; border-radius: 12px; transition: opacity .2s; }
     a.logo:hover { opacity: .88; }
     a.logo:hover .logo-icon { transform: scale(1.06) rotate(-6deg); }
@@ -511,7 +513,10 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
        into the narrow centre column between the two rails. */
     .layout.with-hero { grid-template-areas: "hero hero hero" "railstart main railend"; }
     /* Lead with the group khatma, with the date alongside on desktop. */
-    .hero-band.has-door { display: grid; gap: 22px; align-items: stretch; }
+    /* minmax(0,1fr), not the implicit auto track: AdSense inserts fixed-width
+       slots inside this band, and an auto track grows to fit them — which pushed
+       the whole homepage wider than a phone's screen. */
+    .hero-band.has-door { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: stretch; }
     @media (min-width: 1101px) {
       .hero-band.has-door {
         grid-template-columns: minmax(330px, 1fr) minmax(0, 1.7fr);
@@ -522,6 +527,25 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
     @media (max-width: 560px) { .hero-band.has-door { --today-badge: none; } }
     main { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
     aside { display: flex; flex-direction: column; gap: 18px; position: sticky; top: 88px; align-self: start; }
+
+    /* Most pages have one sidebar, not two. Left on the three-column grid they kept
+       an empty 300px column on the far side and sat off-centre. */
+    @media (min-width: 1201px) {
+      .layout:not(.with-hero):not(:has(> .rail-end)):has(> aside) {
+        max-width: 1200px;
+        grid-template-columns: 300px minmax(0, 1fr);
+        grid-template-areas: "railstart main";
+      }
+      .layout:not(.with-hero):not(:has(> .rail-end)) > aside { grid-area: railstart; }
+    }
+    /* No sidebar at all: one readable column, centred at every width. */
+    @media (min-width: 821px) {
+      .layout:not(.with-hero):not(:has(> aside)) {
+        max-width: 960px;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "main";
+      }
+    }
 
     /* Tablet: main + one stacked rail column */
     @media (max-width: 1200px) {
@@ -534,13 +558,20 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
     /* Small tablet / mobile: single column */
     @media (max-width: 820px) {
       .layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-areas: "main" "railstart" "railend";
       }
       .layout.with-hero { grid-template-areas: "hero" "main" "railstart" "railend"; }
       aside { position: static; }
     }
 
+    /* In-text links nobody styled fell back to the browser's blue. :where() keeps
+       this below every component's own link rules. */
+    :where(main a:not([class]):not([style])) { color: var(--accent-strong); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    /* Title of a tool page: a plain page heading, so the tool itself stays near the top. */
+    .tool-head { padding: 4px 6px 0; }
+    .tool-head h1 { margin: 0 0 6px; font-size: 25px; font-weight: 800; line-height: 1.35; }
+    .tool-head p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.75; text-wrap: pretty; }
     .section-card { padding: 24px 28px; }
     .quicklinks { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
     .quicklinks a { display: inline-flex; align-items: center; padding: 9px 15px; border-radius: 11px; background: var(--surface2); border: 1px solid var(--border); color: var(--accent); font-weight: 700; font-size: 14px; text-decoration: none; transition: background .2s, color .2s, border-color .2s; }
@@ -664,7 +695,7 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
     .sm-langs a:hover { border-color: #5eead4; color: #fff; }
     .sm-langs a.on { background: #14b8a6; border-color: #14b8a6; color: #fff; font-weight: 600; }
     .sm-col-title { margin: 0 0 20px; padding-bottom: 12px; font-size: 13px; font-weight: 700; letter-spacing: .3px; color: #fff; position: relative; }
-    .sm-col-title::after { content: ''; position: absolute; bottom: 0; inset-inline-end: 0; width: 28px; height: 2px; background: #14b8a6; border-radius: 2px; }
+    .sm-col-title::after { content: ''; position: absolute; bottom: 0; inset-inline-start: 0; width: 28px; height: 2px; background: #14b8a6; border-radius: 2px; }
     .sm-col ul { list-style: none; margin: 0; padding: 0; }
     .sm-col li { margin: 0 0 13px; }
     .sm-col a { color: #b7d1cc; font-size: 14.5px; display: inline-block; }
@@ -705,7 +736,16 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
     }
     .occ-banner-close:hover { background: rgba(0,0,0,.08); color: var(--text); }
     [data-theme="dark"] .occ-banner-close:hover { background: rgba(255,255,255,.12); }
-    @media (max-width: 700px) { .occ-banner { font-size: 13px; padding: 6px 40px; } }
+    /* Phones: one line. The name and the days left always show; the date follows
+       when it fits, and otherwise wraps out of the fixed-height row. */
+    @media (max-width: 700px) {
+      .occ-banner { font-size: 13px; min-height: 36px; padding: 5px 40px 5px 12px; }
+      [dir="rtl"] .occ-banner { padding: 5px 12px 5px 40px; }
+      .occ-banner > a { height: 26px; overflow: hidden; gap: 0 8px; align-items: center; }
+      .occ-banner > a > * { line-height: 26px; }
+      .occ-banner > a > .occ-banner-count { order: 1; line-height: 20px; padding: 3px 10px; font-size: 12px; }
+      .occ-banner > a > #occ-bn-date { order: 2; }
+    }
 
     .back-top {
       position: fixed; bottom: 22px; inset-inline-end: 22px; z-index: 50;
@@ -830,9 +870,11 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
       .sm-brand { grid-column: 1 / -1; max-width: none; }
     }
     @media (max-width: 700px) {
-      .site-header { padding: 12px 14px; }
+      .site-header { padding: 9px 14px; }
       .site-header .brand { font-size: 17px; }
-      .site-header .logo-icon { width: 40px; height: 40px; font-size: 21px; }
+      .site-header .logo-icon { width: 36px; height: 36px; font-size: 19px; border-radius: 11px; }
+      /* «الرئيسية» is already the first item of the bar right above, and the logo goes there too. */
+      .site-header .home-btn { display: none; }
       .layout { padding: 14px 12px 44px; gap: 16px; }
       main { gap: 16px; }
       .section-card { padding: 20px 16px; }
@@ -854,7 +896,10 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
     }
     @media (max-width: 520px) {
       .sm-inner { padding: 36px 18px 76px; }
-      .sm-grid { grid-template-columns: 1fr; gap: 28px; }
+      /* Two columns of links: in one, the footer alone ran to two and a half screens. */
+      .sm-grid { grid-template-columns: 1fr 1fr; gap: 26px 18px; }
+      /* The long tools list takes one column; the two short lists share the other. */
+      .sm-grid > .sm-col:nth-child(3) { grid-area: 2 / 2 / span 2 / auto; }
       .sm-bottom { justify-content: flex-start; }
     }
     @media print {
@@ -901,6 +946,7 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
       </div>
     </div>
   </nav>
+  <script is:inline set:html={`window.idDaysLeftAr=${DAYS_LEFT_AR_JS};`}></script>
   {_bn && !quiet && (
     <div class="occ-banner" id="occ-banner">
       <a href={_bn.href} id="occ-bn-link">
@@ -931,7 +977,7 @@ const _bnClose = pick(lang, 'إخفاء', 'Dismiss', 'چھپائیں');
           document.getElementById('occ-bn-date').textContent = item.dt;
           document.getElementById('occ-bn-count').textContent =
             days === 0 ? (bnLang === 'ar' ? 'اليوم' : bnLang === 'ur' ? 'آج' : 'Today')
-            : (bnLang === 'ar' ? 'باقٍ ' + days + ' يوم' : bnLang === 'ur' ? days + ' دن باقی' : days + (days === 1 ? ' day left' : ' days left'));
+            : (bnLang === 'ar' ? idDaysLeftAr(days) : bnLang === 'ur' ? days + ' دن باقی' : days + (days === 1 ? ' day left' : ' days left'));
           document.getElementById('occ-bn-close').addEventListener('click', function () {
             try { localStorage.setItem('occBannerHide', item.s + item.d); } catch (e) {}
             el.style.display = 'none';

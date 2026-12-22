@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { daysLeft } from '../lib/days-left';
 import { g2h, h2g, daysInHMonth, todayUTC, fromWestern, toWestern, isJulianEra, westernDaysInMonth, isTabularYear } from '../lib/hijri';
 import { type Lang, toLang, pick, hMonArr, gMonArr, wdArr, hijriEra, gregEra } from '../lib/data';
 
@@ -92,7 +93,7 @@ export default function ConverterIsland({ lang, start, converterOnly = false, hi
     nextHijri: pick(lang, 'عيد ميلادك القادم (هجري)', 'Your next Hijri birthday', 'آپ کی اگلی ہجری سالگرہ'),
     nextGreg: pick(lang, 'عيد ميلادك القادم (ميلادي)', 'Your next Gregorian birthday', 'آپ کی اگلی عیسوی سالگرہ'),
     todayWord: pick(lang, 'اليوم! 🎉', 'Today! 🎉', 'آج! 🎉'),
-    left: (n: number) => pick(lang, `باقٍ ${n} يوم`, `${n} days left`, `${n} دن باقی`),
+    left: (n: number) => daysLeft(n, lang),
     fullAge: pick(lang, 'الصفحة الكاملة لحاسبة العمر', 'Open the full age calculator', 'مکمل عمر کیلکولیٹر کھولیں'),
     range: pick(lang,
       'يعمل من 1 هـ (622م) إلى اليوم وما بعده، ويصلح للتواريخ التاريخية والمخطوطات.',
@@ -257,7 +258,7 @@ export default function ConverterIsland({ lang, start, converterOnly = false, hi
 
       {tab === 'conv' ? (
         <div>
-          <div style={{ display: 'inline-flex', gap: 3, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 999, padding: 4, marginBottom: 16 }}>
+          <div style={{ display: 'inline-flex', flexWrap: 'wrap', maxWidth: '100%', gap: 3, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 999, padding: 4, marginBottom: 16 }}>
             <button style={pillS(mode === 'g2h')} onClick={() => setMode('g2h')}>{t.g2h}</button>
             <button style={pillS(mode === 'h2g')} onClick={() => setMode('h2g')}>{t.h2g}</button>
           </div>

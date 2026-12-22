@@ -209,4 +209,30 @@ const t = {
     <span style="margin:0 8px;opacity:.4">·</span>
     <a href={pick(lang, '/privacy/', '/en/privacy/', '/ur/privacy/')} style="color:var(--muted);text-decoration:none;font-size:13px">{t.privacy}</a>
   </footer>
+
+  {/* Global: the table is rendered by a React island (MonthTable in CityPrayerIsland). */}
+  <style is:global>
+    .ptm-wrap { overflow-x: auto; margin-top: 14px; border-radius: 12px; border: 1px solid var(--border); }
+    .ptm { width: 100%; border-collapse: collapse; }
+    .ptm th, .ptm td { padding: 9px 10px; text-align: start; white-space: nowrap; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+    .ptm thead tr { background: var(--surface2); }
+    .ptm th { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .ptm tr { border-bottom: 1px solid var(--border); }
+    .ptm tbody tr:last-child { border-bottom: none; }
+    .ptm .ptm-day { font-weight: 600; }
+    .ptm .ptm-hijri { color: var(--muted); font-size: 12.5px; }
+    .ptm .is-friday { background: color-mix(in srgb, var(--accent-soft) 40%, transparent); }
+    .ptm .is-today { background: var(--accent-soft); }
+    .ptm .is-today td { font-weight: 700; }
+    .ptm .is-today .ptm-day { font-weight: 800; }
+    .ptm-now { font-size: 11px; color: var(--accent); font-weight: 800; }
+    @media (max-width: 640px) {
+      .ptm-wrap { margin-inline: -12px; }
+      .ptm th, .ptm td { padding: 9px 3px; font-size: 13px; text-align: center; }
+      .ptm th { font-size: 11px; }
+      .ptm .ptm-hijri { font-size: 11.5px; white-space: normal; line-height: 1.3; }
+      .ptm-mon { display: block; font-size: 10px; }
+      .ptm-mon-rep, .ptm-ap, .ptm-now { display: none; }
+    }
+  </style>
 </Layout>
