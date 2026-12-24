@@ -141,11 +141,11 @@ const yearMonths = Array.from({ length: 12 }, (_, i) => ({
           ))}
           {Array.from({ length: grid[0].col }).map(() => <div></div>)}
           {grid.map(d => {
-            const gLabel = `${d.date.getUTCDate()} ${gShort[d.date.getUTCMonth()]}`;
+            const gd = d.date.getUTCDate();
             return (
               <div style={`border:1px solid var(--border);border-radius:10px;padding:7px 4px;text-align:center;min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:2px;${d.occ ? 'background:var(--accent-soft);border-color:var(--accent)' : 'background:var(--surface2)'}`}>
                 <div style="font-size:16px;font-weight:800;line-height:1">{d.hd}</div>
-                <div style="font-size:10.5px;color:var(--muted);line-height:1.1">{gLabel}</div>
+                <div style="font-size:12px;color:var(--muted);line-height:1.1">{gd} <span class={gd === 1 || d.hd === 1 ? undefined : 'mo-gm'}>{gShort[d.date.getUTCMonth()]}</span></div>
                 {d.occ && <div style={`width:7px;height:7px;border-radius:50%;margin:1px auto 0;background:${dotFor(d.occ.cat)}`}></div>}
               </div>
             );
@@ -198,7 +198,7 @@ const yearMonths = Array.from({ length: 12 }, (_, i) => ({
           ) : <span></span>}
         </div>
       </section>
-      {showImsakiyah && <RamadanImsakiyahCities lang={lang} />}
+      {showImsakiyah && <RamadanImsakiyahCities lang={lang} order={3} />}
 
     </main>
 
@@ -213,6 +213,12 @@ const yearMonths = Array.from({ length: 12 }, (_, i) => ({
       </div>
     </aside>
   </div>
+
+  <style>
+    /* Phones: «10 ديسمبر» is wider than a cell. The month name shows on the first
+       cell and on the 1st, as in the home page calendar. */
+    @media (max-width: 520px) { .mo-gm { display: none; } }
+  </style>
 
   <footer class="site-footer">
     {t.footer}

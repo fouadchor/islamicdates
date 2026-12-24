@@ -126,7 +126,7 @@ export default function TodayIsland({ lang, todayIso }: Props) {
             <span style={{ display:'block', fontSize:'clamp(14px,2.1vw,18px)', fontWeight:600, color:'var(--muted)', marginBottom:8, lineHeight:1.3 }}>
               {pick(lang, 'التاريخ الهجري اليوم', "Today's Hijri Date", 'آج کی ہجری تاریخ')}
             </span>
-            {todayHijri}
+            {todayHijri.replace(/ (?=\S+$)/, '\u00a0')}
           </h1>
           <div style={{ marginTop:12, fontSize:'clamp(15px,2.6vw,21px)', color:'var(--muted)' }}>{todayGreg}</div>
 
@@ -162,7 +162,7 @@ export default function TodayIsland({ lang, todayIso }: Props) {
 
         {/* --today-badge: the home hero hides this on phones so the tools panel
             fits on the first screen; the badge repeats the date shown just above. */}
-        <div aria-hidden="true" style={{ flex:'0 0 auto', width:186, height:186, borderRadius:'50%', background:'linear-gradient(140deg, var(--accent) 0%, var(--accent-strong) 100%)', color:'var(--accent-contrast)', display:'var(--today-badge, flex)', flexDirection:'column', alignItems:'center', justifyContent:'center', textAlign:'center', boxShadow:'0 14px 34px rgba(13,148,136,.30)', border:'6px solid var(--accent-soft)' }}>
+        <div aria-hidden="true" style={{ flex:'0 0 auto', width:186, height:186, borderRadius:'50%', background:'linear-gradient(140deg, var(--accent) 0%, var(--accent-strong) 100%)', color:'#fff', display:'var(--today-badge, flex)', flexDirection:'column', alignItems:'center', justifyContent:'center', textAlign:'center', boxShadow:'0 14px 34px rgba(13,148,136,.30)', border:'6px solid var(--accent-soft)' }}>
           {/* The badge's crescent, drawn at tonight's actual phase from the Hijri
               day. Inline SVG, computed during render — no image, no request, no
               extra client work beyond the island that was already hydrating. */}

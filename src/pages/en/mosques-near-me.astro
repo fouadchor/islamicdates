@@ -52,14 +52,14 @@ const jsonLd = JSON.stringify([
 
   <div class="layout">
     <main>
-      <section class="card section-card" style="order:1">
-        <h1 class="section-h2" style="font-size:25px">Mosques Near Me</h1>
-        <p class="section-p" style="margin-top:8px">Looking for the closest mosque? One tap locates you and lists the nearby mosques sorted by distance, each with a directions link for walking or driving. Free, and it works in any city worldwide.</p>
-      </section>
+      <div class="tool-head">
+        <h1>Mosques Near Me</h1>
+        <p>Looking for the closest mosque? One tap locates you and lists the nearby mosques sorted by distance, each with a directions link for walking or driving. Free, and it works in any city worldwide.</p>
+      </div>
 
-      <NearbyMosquesIsland lang="en" client:load />
+      <NearbyMosquesIsland titled={false} lang="en" client:load />
 
-      <section class="card section-card" style="order:2">
+      <section class="card section-card">
         <h2 class="section-h2">Mosque Directory</h2>
         <p class="section-p" style="margin-top:8px">Don't want to share your location? Search for your city or pick it from the list to see its notable mosques with directions.</p>
         <div style="margin-top:14px;max-width:440px">
@@ -97,7 +97,7 @@ const jsonLd = JSON.stringify([
         })();
       </script>
 
-      <section class="card section-card" style="order:3">
+      <section class="card section-card">
         <h2 class="section-h2">How to find the closest mosque</h2>
         <p class="section-p">It takes just seconds: <strong>first</strong>, tap "Show mosques near me" above and allow location access. <strong>Second</strong>, a list of the nearest mosques appears, sorted from closest to farthest with distances in meters or kilometers. <strong>Third</strong>, tap "Directions" next to any mosque to open the route in Google Maps. If you are in an area with few mosques, widen the search radius from 1 km up to 10 km.</p>
         <h2 class="section-h2" style="margin-top:22px">Where the mosque data comes from</h2>
@@ -106,7 +106,7 @@ const jsonLd = JSON.stringify([
         <p class="section-p">Whether you are on a business trip, on vacation, or have just moved to a new neighborhood, this tool helps you find mosques near your hotel, home or workplace so you can pray on time. Once you know the nearest mosque, check the <a href="/en/prayer-times/" style="color:var(--accent)">prayer times for your location</a> to arrive before iqamah.</p>
       </section>
 
-      <section class="card section-card" style="order:4">
+      <section class="card section-card">
         <h2 class="section-h2">Frequently asked questions</h2>
         {faq.map((f, i) => (
           <div class="faq-item" style={i === faq.length - 1 ? 'border-bottom:none' : ''}>

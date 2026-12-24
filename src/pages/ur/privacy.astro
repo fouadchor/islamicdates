@@ -11,7 +11,17 @@ import Layout from '../../layouts/Layout.astro';
   enPath="/en/privacy/"
   urPath="/ur/privacy/"
 >
-  <div style="max-width:780px;margin:40px auto;padding:0 20px;font-family:inherit;line-height:1.8;color:var(--text)">
+  <header class="site-header">
+    <a href="/ur/" class="logo" aria-label="ہوم پیج پر واپس">
+      <div class="logo-icon">☾</div>
+      <div>
+        <div class="brand">ہجری کیلنڈر</div>
+        <div class="tagline">رازداری پالیسی</div>
+      </div>
+    </a>
+  </header>
+
+  <div class="layout"><main><div class="card section-card" style="line-height:1.8">
     <h1 style="font-size:28px;font-weight:800;margin-bottom:8px">رازداری پالیسی</h1>
     <p style="color:var(--muted);margin-bottom:32px">آخری تازہ کاری: 6 دسمبر 2026</p>
 
@@ -45,6 +55,6 @@ import Layout from '../../layouts/Layout.astro';
     <h2 style="font-size:18px;font-weight:700;margin:28px 0 10px">رابطہ</h2>
     <p>اپنے بنائے ہوئے ختمے یا دعا کے صفحے کو حذف کرانے، یا رازداری سے متعلق کسی سوال کے لیے رابطہ کریں: <a href="mailto:contact@islamicdates.org" style="color:var(--accent)">contact@islamicdates.org</a> یا <a href="/ur/contact/" style="color:var(--accent)">رابطہ صفحہ</a>۔ <a href="/ur/terms/" style="color:var(--accent)">استعمال کی شرائط</a> بھی دیکھیں۔</p>
 
-    <p style="margin-top:40px"><a href="/ur/" style="color:var(--accent)">← ہوم پیج پر واپس</a> · <a href="/privacy/" style="color:var(--muted);margin-inline-start:12px">العربية</a> · <a href="/en/privacy/" style="color:var(--muted);margin-inline-start:12px">English</a></p>
-  </div>
+    <p style="margin-top:40px"><a href="/ur/" style="color:var(--accent)">→ ہوم پیج پر واپس</a> · <a href="/privacy/" style="color:var(--muted);margin-inline-start:12px">العربية</a> · <a href="/en/privacy/" style="color:var(--muted);margin-inline-start:12px">English</a></p>
+  </div></main></div>
 </Layout>

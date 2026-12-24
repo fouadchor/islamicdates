@@ -172,7 +172,7 @@ export default function CityPrayerIsland({ lang, city, country, lat, lng, zone, 
             <div style={{ fontSize: 12.5, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--accent)', fontWeight: 700 }}>{pick(lang, 'مواقيت الصلاة اليوم', "Today's Prayer Times", 'آج کے اوقاتِ نماز')}</div>
             <h2 style={{ fontSize: 22, fontWeight: 800, margin: '4px 0 0' }}>{cityName}<span style={{ fontWeight: 600, color: 'var(--muted)', fontSize: 15 }}> · {countryName}</span></h2>
             <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>{wd}، {gdate}</div>
-            <div style={{ fontSize: 13.5, color: 'var(--gold, var(--accent))', fontWeight: 700, marginTop: 2 }}>{hijriStr}</div>
+            <div style={{ fontSize: 13.5, color: 'var(--gold-deep)', fontWeight: 700, marginTop: 2 }}>{hijriStr}</div>
           </div>
           <div style={{ background: 'var(--accent-soft)', borderRadius: 14, padding: '12px 18px', textAlign: 'center', minWidth: 170 }}>
             <div style={{ fontSize: 12.5, color: 'var(--accent)', fontWeight: 700 }}>{pick(lang, 'الصلاة القادمة', 'Next prayer', 'اگلی نماز')}{tomorrow ? pick(lang, ' (غداً)', ' (tomorrow)', ' (کل)') : ''}</div>

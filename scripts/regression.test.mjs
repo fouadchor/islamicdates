@@ -293,3 +293,27 @@ test('Ramadan khatma: every juz has its day, keeps its reader until then, and or
     assert.ok(routes.exclude.includes(`${locale}khatma/ramadan`) && routes.exclude.includes(`${locale}khatma/ramadan/`));
   }
 });
+
+// <main> is a flex column placed with CSS order. A section without one, or with a
+// fraction (invalid, so ignored), counts as 0 and jumps above the page's title:
+// that is how the city list came to open the Ramadan month page and the «what
+// marks this day» box came before the answer on every converter page.
+test('every section order is a whole number and the title opens the page', () => {
+  const pages = ['1448/ramadan/', '1448/rajab/', '1448/', 'convert/1448-7-15/', 'convert/1448-1-10/', 'mosques-near-me/', 'ramadan-2027/', 'eid-al-adha-2027/', 'fasting/'];
+  for (const locale of locales) for (const page of pages) {
+    const main = html(locale + page).match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+    const orders = [...main.matchAll(/<section\b([^>]*)>/g)].map(([, attrs]) => attrs.match(/["; ]order:\s*([^;"]+)/)?.[1] ?? '0');
+    assert.ok(orders.every(o => /^\d+$/.test(o)), `${locale}${page}: ${orders}`);
+    const lead = main.slice(0, main.indexOf('<h1'));
+    assert.ok(!/<h2|<section[\s\S]*<section/.test(lead), `${locale}${page} opens with something else`);
+    if (orders[0] !== '0') assert.ok(orders.slice(1).every(o => +o >= +orders[0]), `${locale}${page}: ${orders}`);
+  }
+});
+
+test('links are never nested, and inline display cannot reveal a hidden badge', () => {
+  for (const page of ['articles/umm-al-qura-calendar/', 'mosques/', 'convert/1448-7-15/']) {
+    assert.doesNotMatch(html(`/${page}`), /<a\b[^>]*>(?:(?!<\/a>)[\s\S])*<a\b/, page);
+  }
+  const css = readdirSync('dist/_astro').filter(f => f.endsWith('.css')).map(f => read(join('_astro', f))).join('\n') + html('mosques/');
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+});

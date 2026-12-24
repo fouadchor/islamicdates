@@ -29,7 +29,8 @@ export default function PrintCalendarIsland({ lang, initial }: Props) {
   const [scaledH, setScaledH] = useState<number | undefined>(undefined);
 
   // Design width of the printable sheet (keeps PDF/PNG output crisp & A4-friendly).
-  const sheetW = view === 'year' ? 1040 : 560;
+  // The month sheet is narrow so that its digits stay readable when a phone shrinks it.
+  const sheetW = view === 'year' ? 1040 : 460;
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
@@ -42,6 +43,8 @@ export default function PrintCalendarIsland({ lang, initial }: Props) {
       const current = g2h(todayUTC());
       setHy(current.y);
       setHm(current.m);
+      // Twelve months across a phone are 8px digits. The full year is one tap away.
+      if (window.innerWidth < 640) setView('month');
     }
     setMounted(true);
     const t = todayUTC();
@@ -98,13 +101,13 @@ export default function PrintCalendarIsland({ lang, initial }: Props) {
     return { lead, cells };
   };
 
-  const MonthBlock = ({ m, big }: { m: number; big: boolean }) => {
+  const MonthBlock = ({ m, big, title = true }: { m: number; big: boolean; title?: boolean }) => {
     const { lead, cells } = buildMonth(hy, m);
     const cellMin = big ? 46 : 26;
     const numSize = big ? 17 : 12.5;
     return (
       <div style={{ breakInside: 'avoid' }}>
-        <div style={{ textAlign: 'center', fontWeight: 800, fontSize: big ? 20 : 14, color: 'var(--accent)', marginBottom: 6 }}>{hMon[m - 1]} {hy}</div>
+        {title && <div style={{ textAlign: 'center', fontWeight: 800, fontSize: big ? 20 : 14, color: 'var(--accent)', marginBottom: 6 }}>{hMon[m - 1]} {hy}</div>}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: big ? 5 : 2 }}>
           {wdHead.map((w, i) => (
             <div key={'h' + i} style={{ textAlign: 'center', fontSize: big ? 12 : 8.5, fontWeight: 700, color: i === 6 ? 'var(--accent)' : 'var(--muted)', padding: '2px 0' }}>{w}</div>
@@ -118,9 +121,9 @@ export default function PrintCalendarIsland({ lang, initial }: Props) {
               color: c.isToday ? 'var(--accent-contrast)' : 'var(--text)',
               display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, padding: big ? '4px 0' : '2px 0',
             }}>
-              {big && <span style={{ fontSize: 9, lineHeight: 1, opacity: c.isToday ? 0.9 : 0.6, color: c.isToday ? 'var(--accent-contrast)' : 'var(--muted)' }}>{gShort[c.greg.getUTCMonth()]} {c.greg.getUTCDate()}</span>}
+              {big && <span style={{ fontSize: 11, lineHeight: 1, opacity: c.isToday ? 0.95 : 0.85, color: c.isToday ? 'var(--accent-contrast)' : 'var(--muted)' }}>{gShort[c.greg.getUTCMonth()]} {c.greg.getUTCDate()}</span>}
               <span style={{ fontWeight: 700, fontSize: numSize, lineHeight: 1 }}>{c.hd}</span>
-              {c.occCat && <span style={{ position: 'absolute', bottom: big ? 4 : 2, width: big ? 5 : 4, height: big ? 5 : 4, borderRadius: '50%', background: c.isToday ? 'var(--accent-contrast)' : dotColor(c.occCat as any) }} />}
+              {c.occCat && <span style={{ position: 'absolute', bottom: 2, width: big ? 5 : 4, height: big ? 5 : 4, borderRadius: '50%', background: c.isToday ? 'var(--accent-contrast)' : dotColor(c.occCat as any) }} />}
             </div>
           ))}
         </div>
@@ -146,7 +149,7 @@ export default function PrintCalendarIsland({ lang, initial }: Props) {
     const prev = scaler ? scaler.style.transform : '';
     if (scaler) scaler.style.transform = 'none';
     try {
-      return await window.html2canvas(node, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+      return await window.html2canvas(node, { scale: view === 'year' ? 2 : 3, backgroundColor: '#ffffff', useCORS: true, logging: false });
     } finally {
       if (scaler) scaler.style.transform = prev;
     }
@@ -165,7 +168,7 @@ export default function PrintCalendarIsland({ lang, initial }: Props) {
       {
         const { jsPDF } = window.jspdf;
         const orientation = view === 'year' ? 'landscape' : 'portrait';
-        const pdf = new jsPDF({ orientation, unit: 'pt', format: 'a4' });
+        const pdf = new jsPDF({ orientation, unit: 'pt', format: 'a4', compress: true });
         const pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight();
         const margin = 18;
         const r = Math.min((pw - margin * 2) / c.width, (ph - margin * 2) / c.height);
@@ -179,7 +182,7 @@ export default function PrintCalendarIsland({ lang, initial }: Props) {
   const btn: React.CSSProperties = { padding: '10px 16px', borderRadius: 11, border: 'none', background: 'var(--accent)', color: 'var(--accent-contrast)', fontWeight: 700, fontSize: 14, cursor: 'pointer' };
   const btn2: React.CSSProperties = { ...btn, background: 'var(--surface2)', color: 'var(--accent)', border: '1px solid var(--border)' };
   const ctrl: React.CSSProperties = { padding: '9px 12px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 14, fontWeight: 600 };
-  const pillS = (a: boolean): React.CSSProperties => ({ padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: 13.5, background: a ? 'var(--accent)' : 'transparent', color: a ? 'var(--accent-contrast)' : 'var(--muted)' });
+  const pillS = (a: boolean): React.CSSProperties => ({ minHeight: 40, padding: '8px 14px', borderRadius: 999, border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: 13.5, background: a ? 'var(--accent)' : 'transparent', color: a ? 'var(--accent-contrast)' : 'var(--muted)' });
 
   // A real, printable month even without JS. The build date is passed as a
   // prop, so a new month in the visitor’s timezone cannot break hydration.
@@ -258,7 +261,7 @@ export default function PrintCalendarIsland({ lang, initial }: Props) {
                   {Array.from({ length: 12 }, (_, i) => <MonthBlock key={i} m={i + 1} big={false} />)}
                 </div>
               ) : (
-                <MonthBlock m={hm} big={true} />
+                <MonthBlock m={hm} big={true} title={false} />
               )}
 
               <Legend />

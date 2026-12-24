@@ -11,7 +11,17 @@ import Layout from '../../layouts/Layout.astro';
   enPath="/en/privacy/"
   urPath="/ur/privacy/"
 >
-  <div style="max-width:780px;margin:40px auto;padding:0 20px;font-family:inherit;line-height:1.8;color:var(--text)">
+  <header class="site-header">
+    <a href="/en/" class="logo" aria-label="Back to home">
+      <div class="logo-icon">☾</div>
+      <div>
+        <div class="brand">Hijri Calendar</div>
+        <div class="tagline">Privacy Policy</div>
+      </div>
+    </a>
+  </header>
+
+  <div class="layout"><main><div class="card section-card" style="line-height:1.8">
     <h1 style="font-size:28px;font-weight:800;margin-bottom:8px">Privacy Policy</h1>
     <p style="color:var(--muted);margin-bottom:32px">Last updated: 6 December 2026</p>
 
@@ -46,5 +56,5 @@ import Layout from '../../layouts/Layout.astro';
     <p>To delete a khatma or prayer page you created, or for any privacy question, contact us at <a href="mailto:contact@islamicdates.org" style="color:var(--accent)">contact@islamicdates.org</a> or through the <a href="/en/contact/" style="color:var(--accent)">contact page</a>. See also our <a href="/en/terms/" style="color:var(--accent)">terms of use</a>.</p>
 
     <p style="margin-top:40px"><a href="/en/" style="color:var(--accent)">← Back to Home</a> · <a href="/privacy/" style="color:var(--muted);margin-left:12px">عربي</a></p>
-  </div>
+  </div></main></div>
 </Layout>

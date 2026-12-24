@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { type Lang, pick, isRTL } from '../lib/data';
+import { type Lang, pick } from '../lib/data';
 
-interface Props { lang: Lang }
+// titled={false}: the page's own <h1> right above already says what this is.
+interface Props { lang: Lang; titled?: boolean }
 
 interface Mosque { id: string; name: string; lat: number; lng: number; dist: number }
 
@@ -59,8 +60,7 @@ async function queryOverpass(lat: number, lng: number, radius: number): Promise<
 
 type Status = 'idle' | 'locating' | 'searching' | 'done' | 'denied' | 'error';
 
-export default function NearbyMosquesIsland({ lang }: Props) {
-  const rtl = isRTL(lang);
+export default function NearbyMosquesIsland({ lang, titled = true }: Props) {
   const [status, setStatus] = useState<Status>('idle');
   const [mosques, setMosques] = useState<Mosque[]>([]);
   const [radius, setRadius] = useState(3000);
@@ -105,6 +105,7 @@ export default function NearbyMosquesIsland({ lang }: Props) {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
           <div style={{ fontSize: 12.5, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--accent)', fontWeight: 700 }}>🕌 {pick(lang, 'دليل المساجد', 'Mosque finder', 'مساجد فائنڈر')}</div>
+          {titled && <>
           <h2 style={{ fontSize: 21, fontWeight: 800, margin: '4px 0 0' }}>{pick(lang, 'الجوامع القريبة من مكاني', 'Mosques near me', 'میرے قریب مساجد')}</h2>
           <p style={{ fontSize: 13.5, color: 'var(--muted)', margin: '6px 0 0', lineHeight: 1.7 }}>
             {pick(lang,
@@ -112,8 +113,9 @@ export default function NearbyMosquesIsland({ lang }: Props) {
               'Find the closest mosques to you, sorted by distance, with directions for each one.',
               'اپنے قریب ترین مساجد فاصلے کے حساب سے ترتیب شدہ دیکھیں، ہر مسجد کے لیے راستے کے لنک کے ساتھ۔')}
           </p>
+          </>}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: rtl ? 'flex-start' : 'flex-end' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'stretch' }}>
           <button onClick={locate} disabled={busy}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '10px 16px', borderRadius: 11, border: '1px solid var(--accent)', background: 'var(--accent)', color: 'var(--accent-contrast)', fontWeight: 700, fontSize: 13.5, cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.75 : 1 }}>
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="10" r="3" /><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11Z" /></svg>
@@ -138,7 +140,7 @@ export default function NearbyMosquesIsland({ lang }: Props) {
       </div>
 
       {status === 'denied' && (
-        <div style={{ marginTop: 14, fontSize: 13.5, color: 'var(--gold)', lineHeight: 1.7 }}>
+        <div style={{ marginTop: 14, fontSize: 13.5, color: 'var(--gold-deep)', lineHeight: 1.7 }}>
           {pick(lang,
             'تعذّر الوصول إلى موقعك. فعِّل إذن الموقع من إعدادات المتصفح، أو ابحث مباشرة في ',
             'Location access was denied. Enable location permission in your browser settings, or search directly on ',
@@ -147,7 +149,7 @@ export default function NearbyMosquesIsland({ lang }: Props) {
         </div>
       )}
       {status === 'error' && (
-        <div style={{ marginTop: 14, fontSize: 13.5, color: 'var(--gold)', lineHeight: 1.7 }}>
+        <div style={{ marginTop: 14, fontSize: 13.5, color: 'var(--gold-deep)', lineHeight: 1.7 }}>
           {pick(lang,
             'حدث خطأ أثناء البحث. حاول مرة أخرى بعد قليل، أو ابحث مباشرة في ',
             'Something went wrong while searching. Try again shortly, or search directly on ',
@@ -202,7 +204,7 @@ export default function NearbyMosquesIsland({ lang }: Props) {
         </>
       )}
 
-      <p style={{ margin: '16px 0 0', fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.65 }}>
+      <p style={{ margin: '16px 0 0', fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.65 }}>
         {pick(lang,
           'يُستخدم موقعك داخل متصفحك فقط للبحث في قاعدة بيانات الخرائط ولا يُخزَّن لدينا. بيانات المساجد من خرائط OpenStreetMap وقد لا تشمل كل المساجد في منطقتك.',
           'Your location is used only in your browser to query the map database and is never stored by us. Mosque data comes from OpenStreetMap and may not include every mosque in your area.',

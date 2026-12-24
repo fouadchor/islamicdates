@@ -115,7 +115,7 @@
   .kp-mfront .num{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     font-weight:700;color:#fff;font-size:15px}
   .kp-mfront .nm{font-weight:700;font-size:16.5px}
-  .kp-mfront .tap{font-size:12px;color:#8aa4ad}
+  .kp-mfront .tap{font-size:12px;color:#55707a}
   .kp-mback{transform:rotateY(180deg);color:#fff;font-size:13.5px;line-height:1.8;text-align:center;font-weight:500}
   .kp-mback .emj{font-size:26px}
 
@@ -178,7 +178,7 @@
     border:2px solid #e2eeea;box-shadow:0 10px 30px rgba(13,148,136,.07)}
   .kp-order-slots{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:24px}
   .kp-slot{height:54px;border-radius:12px;border:2px dashed #cfe2dd;display:flex;
-    align-items:center;justify-content:center;font-weight:700;color:#b3c8c2;
+    align-items:center;justify-content:center;font-weight:700;color:#55736b;
     font-size:13.5px;background:#f7fbfa;padding:4px;text-align:center;transition:all .25s}
   .kp-slot.done{border-style:solid;border-color:transparent;color:#fff;animation:kpPop .35s ease}
   .kp-order-pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -796,18 +796,18 @@
 
   /* ── 2 · Months train ───────────────────────────── */
   var MONTHS = [
-    ['محرم','🌙','أول شهور السنة الهجرية! وفيه يوم عاشوراء الذي نصومه.','#0d9488'],
-    ['صفر','🐪','قديماً كان العرب يسافرون فيه فتخلو («تَصفَر») بيوتهم.','#fb7185'],
-    ['ربيع الأول','💚','الشهر الذي وُلد فيه النبي محمد ﷺ.','#38bdf8'],
-    ['ربيع الآخر','🌸','سُمّي على فصل الربيع الجميل عند العرب.','#a78bfa'],
-    ['جمادى الأولى','❄️','سُمّي كذلك لأن الماء كان يتجمّد فيه من البرد.','#0d9488'],
-    ['جمادى الآخرة','🧊','آخر شهور البرد عند العرب قديماً.','#fb7185'],
-    ['رجب','✨','فيه كانت رحلة الإسراء والمعراج العجيبة!','#38bdf8'],
-    ['شعبان','🌤️','نستعدّ فيه لاستقبال شهر رمضان المبارك.','#a78bfa'],
-    ['رمضان','🌙','شهر الصيام! وفيه نزل القرآن الكريم وفيه ليلة القدر.','#0d9488'],
-    ['شوال','🎉','يبدأ بعيد الفطر السعيد… والعيدية طبعاً!','#fb7185'],
-    ['ذو القعدة','🕋','يستعدّ فيه الحجاج لرحلة الحج إلى مكة.','#38bdf8'],
-    ['ذو الحجة','🐑','شهر الحج وعيد الأضحى، وأيامه العشر الأولى مباركة.','#a78bfa']
+    ['محرم','🌙','أول شهور السنة الهجرية! وفيه يوم عاشوراء الذي نصومه.','#0f766e'],
+    ['صفر','🐪','قديماً كان العرب يسافرون فيه فتخلو («تَصفَر») بيوتهم.','#be123c'],
+    ['ربيع الأول','💚','الشهر الذي وُلد فيه النبي محمد ﷺ.','#0369a1'],
+    ['ربيع الآخر','🌸','سُمّي على فصل الربيع الجميل عند العرب.','#7c3aed'],
+    ['جمادى الأولى','❄️','سُمّي كذلك لأن الماء كان يتجمّد فيه من البرد.','#0f766e'],
+    ['جمادى الآخرة','🧊','آخر شهور البرد عند العرب قديماً.','#be123c'],
+    ['رجب','✨','فيه كانت رحلة الإسراء والمعراج العجيبة!','#0369a1'],
+    ['شعبان','🌤️','نستعدّ فيه لاستقبال شهر رمضان المبارك.','#7c3aed'],
+    ['رمضان','🌙','شهر الصيام! وفيه نزل القرآن الكريم وفيه ليلة القدر.','#0f766e'],
+    ['شوال','🎉','يبدأ بعيد الفطر السعيد… والعيدية طبعاً!','#be123c'],
+    ['ذو القعدة','🕋','يستعدّ فيه الحجاج لرحلة الحج إلى مكة.','#0369a1'],
+    ['ذو الحجة','🐑','شهر الحج وعيد الأضحى، وأيامه العشر الأولى مباركة.','#7c3aed']
   ];
   var grid = $('kpMonthsGrid'), flipped = 0;
   MONTHS.forEach(function(m, i){

@@ -10,6 +10,9 @@
 // neither hidden nor moved. The ARIA roles restore what display:grid removes.
 ---
 <style is:global>
+  .occ-when { white-space:nowrap; }
+  @media (max-width: 480px) { .occ-when { white-space:normal; } }
+  @media (max-width: 360px) { .occ-table th, .occ-table td { padding-inline:4px !important; font-size:13px; } }
   @supports (grid-template-columns: subgrid) {
     .occ-table { display:grid; grid-template-columns:repeat(3, auto); }
     .occ-table > thead, .occ-table > tbody { display:contents; }

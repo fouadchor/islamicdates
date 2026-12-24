@@ -52,14 +52,14 @@ const jsonLd = JSON.stringify([
 
   <div class="layout">
     <main>
-      <section class="card section-card" style="order:1">
-        <h1 class="section-h2" style="font-size:25px">میرے قریب مساجد</h1>
-        <p class="section-p" style="margin-top:8px">قریب ترین مسجد تلاش کر رہے ہیں؟ ایک بٹن دبائیں: آپ کا مقام معلوم ہوتے ہی قریبی مساجد فاصلے کے حساب سے ترتیب میں نظر آئیں گی، ہر مسجد کے لیے پیدل یا گاڑی کے راستے کے لنک کے ساتھ۔ سروس مفت ہے اور دنیا کے کسی بھی شہر میں کام کرتی ہے۔</p>
-      </section>
+      <div class="tool-head">
+        <h1>میرے قریب مساجد</h1>
+        <p>قریب ترین مسجد تلاش کر رہے ہیں؟ ایک بٹن دبائیں: آپ کا مقام معلوم ہوتے ہی قریبی مساجد فاصلے کے حساب سے ترتیب میں نظر آئیں گی، ہر مسجد کے لیے پیدل یا گاڑی کے راستے کے لنک کے ساتھ۔ سروس مفت ہے اور دنیا کے کسی بھی شہر میں کام کرتی ہے۔</p>
+      </div>
 
-      <NearbyMosquesIsland lang="ur" client:load />
+      <NearbyMosquesIsland titled={false} lang="ur" client:load />
 
-      <section class="card section-card" style="order:2">
+      <section class="card section-card">
         <h2 class="section-h2">مساجد کی فہرست</h2>
         <p class="section-p" style="margin-top:8px">مقام نہیں بتانا چاہتے؟ اپنا شہر تلاش کریں یا فہرست سے منتخب کریں تاکہ نمایاں مساجد اور راستے دیکھ سکیں۔</p>
         <div style="margin-top:14px;max-width:440px">
@@ -97,7 +97,7 @@ const jsonLd = JSON.stringify([
         })();
       </script>
 
-      <section class="card section-card" style="order:3">
+      <section class="card section-card">
         <h2 class="section-h2">قریب ترین مسجد کیسے تلاش کریں؟</h2>
         <p class="section-p">صرف چند سیکنڈ لگتے ہیں: <strong>پہلے</strong> اوپر «قریبی مساجد دکھائیں» کا بٹن دبائیں اور مقام کی اجازت دیں۔ <strong>دوسرے</strong>، قریب ترین مساجد کی فہرست قریب سے دور کی ترتیب میں میٹر یا کلومیٹر کے فاصلے کے ساتھ ظاہر ہوگی۔ <strong>تیسرے</strong>، جس مسجد جانا ہو اس کے ساتھ «راستہ» کا بٹن دبائیں تاکہ گوگل میپس میں راستہ کھل جائے۔ اگر آپ کے علاقے میں مساجد کم ہیں تو تلاش کا دائرہ 1 سے 10 کلومیٹر تک بڑھا سکتے ہیں۔</p>
         <h2 class="section-h2" style="margin-top:22px">مساجد کا ڈیٹا کہاں سے آتا ہے؟</h2>
@@ -106,7 +106,7 @@ const jsonLd = JSON.stringify([
         <p class="section-p">کاروباری سفر ہو، سیاحت ہو یا نئے محلے میں منتقلی — یہ ٹول ہوٹل، گھر یا دفتر کے قریب مساجد تلاش کرنے میں مدد دیتا ہے تاکہ نماز وقت پر ادا ہو۔ قریب ترین مسجد معلوم ہونے کے بعد <a href="/ur/prayer-times/" style="color:var(--accent)">اپنے مقام کے اوقاتِ نماز</a> بھی دیکھ لیں تاکہ اقامت سے پہلے پہنچ جائیں۔</p>
       </section>
 
-      <section class="card section-card" style="order:4">
+      <section class="card section-card">
         <h2 class="section-h2">اکثر پوچھے گئے سوالات</h2>
         {faq.map((f, i) => (
           <div class="faq-item" style={i === faq.length - 1 ? 'border-bottom:none' : ''}>

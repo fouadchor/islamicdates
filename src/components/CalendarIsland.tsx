@@ -174,7 +174,7 @@ export default function CalendarIsland({ lang }: Props) {
         {/* Day grid. On phones a cell is ~40px: `width` keeps minHeight from widening
             it over its neighbour, and the Gregorian month name shows only on the
             first cell and on the 1st — «ديسمبر 17» is wider than the cell. */}
-        <style>{`@media (max-width: 520px) { .cal-gm { display: none; } }`}</style>
+        <style>{`@media (max-width: 520px) { .cal-gm { display: none; } .cal-gmon { font-size: 10.5px; letter-spacing: -.02em; } }`}</style>
         <div style={{ display:'grid', gridTemplateColumns:'repeat(7,minmax(0,1fr))', gap:6, opacity:fading?0:1, transform:fading?'translateY(6px)':'none', transition:'opacity .16s ease, transform .16s ease' }}>
           {cells.map((c, i) => (
             <div key={i}
@@ -192,11 +192,11 @@ export default function CalendarIsland({ lang }: Props) {
               onMouseEnter={e => { if (c.show) { e.currentTarget.style.transform='translateY(-2px)'; e.currentTarget.style.boxShadow=c.isSel?'0 0 0 3px var(--accent)':'var(--shadow)'; } }}
               onMouseLeave={e => { if (c.show) { e.currentTarget.style.transform=''; e.currentTarget.style.boxShadow=c.isSel?'0 0 0 3px var(--accent)':'none'; } }}>
               {c.show && (<>
-                <span style={{ fontSize:10, fontWeight:600, lineHeight:1, textAlign:'center', opacity:c.isToday?0.92:0.62, color:c.isToday?'var(--accent-contrast)':'var(--muted)' }}>
-                  <span className={c.gd === 1 || i === firstShown ? undefined : 'cal-gm'}>{c.gmShort} </span>{c.gd}
+                <span style={{ fontSize:12, fontWeight:600, lineHeight:1, textAlign:'center', opacity:c.isToday?0.95:0.9, color:c.isToday?'var(--accent-contrast)':'var(--muted)' }}>
+                  <span className={c.gd === 1 || i === firstShown ? 'cal-gmon' : 'cal-gm'}>{c.gmShort} </span>{c.gd}
                 </span>
                 <span style={{ fontWeight:700, fontSize:'clamp(15px,2.6vw,20px)', lineHeight:1 }}>{c.d}</span>
-                {c.occ && <span style={{ position:'absolute', bottom:6, width:5, height:5, borderRadius:'50%', background:dotColor(c.occ[0]) }} />}
+                {c.occ && <span style={{ position:'absolute', bottom:3, width:5, height:5, borderRadius:'50%', background:dotColor(c.occ[0]) }} />}
               </>)}
             </div>
           ))}

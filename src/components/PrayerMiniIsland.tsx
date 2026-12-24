@@ -184,26 +184,26 @@ export default function PrayerMiniIsland({ lang }: Props) {
     <section style={{ ...card, padding: '20px 22px', animation: 'fadeUp .5s ease' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 11.5, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--accent)', fontWeight: 700 }}>{pick(lang, 'مواقيت الصلاة', 'Prayer Times', 'مواقیتِ نماز')}</div>
+          <div style={{ fontSize: 12.5, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--accent)', fontWeight: 700 }}>{pick(lang, 'مواقيت الصلاة', 'Prayer Times', 'مواقیتِ نماز')}</div>
           <div style={{ fontSize: 17, fontWeight: 800, marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{locLabel}</div>
         </div>
         <button onClick={useMyLocation} aria-label={pick(lang, 'موقعي', 'My location', 'میرا مقام')} title={pick(lang, 'موقعي', 'My location', 'میرا مقام')}
-          style={{ flex: '0 0 auto', width: 36, height: 36, borderRadius: 10, border: '1px solid var(--accent)', background: 'var(--accent)', color: 'var(--accent-contrast)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+          style={{ flex: '0 0 auto', width: 44, height: 44, borderRadius: 10, border: '1px solid var(--accent)', background: 'var(--accent)', color: 'var(--accent-contrast)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="10" r="3" /><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11Z" /></svg>
         </button>
       </div>
 
-      <select value={loc.key || ''} onChange={e => pickCity(e.target.value)}
+      <select aria-label={pick(lang, 'اختر مدينة', 'Choose a city', 'شہر منتخب کریں')} value={loc.key || ''} onChange={e => pickCity(e.target.value)}
         style={{ width: '100%', padding: '8px 11px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13.5, marginBottom: 12 }}>
         <option value="">{pick(lang, 'اختر مدينة', 'Choose a city', 'شہر منتخب کریں')}</option>
         {CITIES.map(c => <option key={c.key} value={c.key}>{pick(lang, c.ar, c.en, c.ur)}</option>)}
       </select>
 
-      {geo === 'denied' && <div style={{ fontSize: 12.5, color: 'var(--gold)', marginBottom: 10 }}>{pick(lang, 'تعذّر تحديد موقعك. اختر مدينة.', 'Location denied. Pick a city.', 'مقام نہیں ملا۔ شہر منتخب کریں۔')}</div>}
+      {geo === 'denied' && <div style={{ fontSize: 12.5, color: 'var(--gold-deep)', marginBottom: 10 }}>{pick(lang, 'تعذّر تحديد موقعك. اختر مدينة.', 'Location denied. Pick a city.', 'مقام نہیں ملا۔ شہر منتخب کریں۔')}</div>}
 
       <div style={{ background: 'var(--accent-soft)', borderRadius: 12, padding: '12px 15px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
         <div>
-          <div style={{ fontSize: 11.5, color: 'var(--accent)', fontWeight: 700 }}>{pick(lang, 'الصلاة القادمة', 'Next prayer', 'اگلی نماز')}{tomorrow ? pick(lang, ' (غداً)', ' (tom.)', ' (کل)') : ''}</div>
+          <div style={{ fontSize: 12.5, color: 'var(--accent)', fontWeight: 700 }}>{pick(lang, 'الصلاة القادمة', 'Next prayer', 'اگلی نماز')}{tomorrow ? pick(lang, ' (غداً)', ' (tom.)', ' (کل)') : ''}</div>
           <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--accent)', marginTop: 2 }}>{nextLabel} · {fmtTime(nextH, h12, lang)}</div>
         </div>
         <div style={{ fontSize: 19, fontWeight: 800, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' as any }}>{countdown}</div>

@@ -190,13 +190,13 @@ const ashuraLink = (d: Date) => occBasePath('ashura', d.getUTCFullYear(), lang);
             <div style="overflow-x:auto">
               <table class="wd-table">
                 <thead>
-                  <tr><th>{t.colMonth}</th><th>{t.colHijri}</th><th>{t.colFrom}</th><th>{t.colTo}</th></tr>
+                  <tr><th>{t.colMonth}</th><th class="wd-hij">{t.colHijri}</th><th>{t.colFrom}</th><th>{t.colTo}</th></tr>
                 </thead>
                 <tbody>
                   {rows.map(r => (
                     <tr data-wd-end={isoDate(r.g15)}>
                       <td><span class="wd-num">{r.hm}</span> {r.monthName}</td>
-                      <td>{t.hijriDaysCell}</td>
+                      <td class="wd-hij">{t.hijriDaysCell}</td>
                       <td>{fmtGDay(r.g13, lang)}</td>
                       <td>{fmtGDay(r.g15, lang)}</td>
                     </tr>
@@ -307,7 +307,10 @@ const ashuraLink = (d: Date) => occBasePath('ashura', d.getUTCFullYear(), lang);
     .fast-name { font-weight: 800; font-size: 16px; color: var(--accent); }
     .fast-date { display: inline-block; margin-top: 2px; padding: 7px 13px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-weight: 600; font-size: 13px; text-decoration: none; transition: border-color .2s, color .2s; }
     a.fast-date:hover { border-color: var(--accent); color: var(--accent); }
-    @media (max-width: 700px) { .wd-table { font-size: 13px; } .wd-table th, .wd-table td { padding: 8px 9px; } }
+    @media (max-width: 700px) { .wd-table { font-size: 13px; } .wd-table th, .wd-table td { padding: 9px 7px; white-space: normal; line-height: 1.5; } }
+    /* The Hijri column says the same thing on every row (and the heading says it
+       too); on a phone it pushed the end date off the screen. */
+    @media (max-width: 560px) { .wd-table .wd-hij { display: none; } .wd-table th { letter-spacing: 0; } .wd-num { width: 20px; height: 20px; margin-inline-end: 2px; } .wd-table th, .wd-table td { padding-inline: 5px; } }
   </style>
   <script is:inline>
     // Highlight the nearest upcoming (or current) white-days row.
