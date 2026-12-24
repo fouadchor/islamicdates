@@ -135,6 +135,13 @@ const jsonLd = JSON.stringify([
         <h3 class="au-sub">{t.companyH}</h3>
         <p class="section-p">{t.company}</p>
         <p class="section-p au-p"><a href={COMPANY.url} target="_blank" rel="noopener">{t.companyLink}: <bdi dir="ltr">ictsps.com</bdi></a></p>
+        {/* The owner's other site, on the Arabic about page only (owner, 24 Dec 2026). Do not repeat it site-wide. */}
+        {lang === 'ar' && (
+          <>
+            <h3 class="au-sub">مواقعنا الأخرى</h3>
+            <p class="section-p au-p"><a data-ga="about_thawabak" href="https://thawabak.com/" target="_blank" rel="noopener">ثوابك</a>: موقع وتطبيق مجاني فيه القرآن الكريم مع التفسير، ومواقيت الصلاة والأذان، وصفحات دعاء لمن تحب.</p>
+          </>
+        )}
       </section>
 
       <section class="card section-card" id="calendar">
