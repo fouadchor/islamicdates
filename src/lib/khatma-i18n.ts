@@ -14,6 +14,7 @@ export type ErrCode =
   | 'bad_part' | 'no_token' | 'bad_action'
   | 'not_found' | 'bad_link' | 'unavailable'
   | 'forbidden' | 'rate' | 'empty_title'
+  | 'too_early'
   | 'network' | 'generic';
 
 export interface GridT {
@@ -112,7 +113,7 @@ const AR: KhatmaT = {
   metaTitle: 'ختمة قرآن جماعية · وزّعوا الأجزاء الثلاثين بينكم برابط واحد',
   metaDesc: 'أنشئ ختمة قرآن جماعية مجاناً وبلا تسجيل: رابط واحد تشاركه، وكل مشارك يأخذ جزءاً ويقرأه، والجزء غير المقروء يعود للمجموعة تلقائياً فلا تتوقّف الختمة.',
   h1: 'ختمة قرآن جماعية بتوزيع الأجزاء',
-  intro: 'ثلاثون جزءاً وأنتم جماعة: كل واحد يأخذ جزءاً ويقرأه، فتكتمل الأجزاء الثلاثون بينكم في أيام. أنشئ الختمة من هنا، وشارك رابطها في مجموعتكم — بلا تسجيل ولا تطبيق ولا إعلان داخل الصفحة.',
+  intro: 'ثلاثون جزءاً وأنتم جماعة: كل واحد يأخذ جزءاً ويقرأه، فتكتمل الأجزاء الثلاثون بينكم في أيام. أنشئ الختمة من هنا، وشارك رابطها في مجموعتكم — بلا تسجيل ولا تطبيق.',
   formH: 'أنشئ ختمة الآن',
   titleLabel: 'عنوان الختمة',
   titlePh: 'مثال: ختمة العائلة',
@@ -231,6 +232,7 @@ const AR: KhatmaT = {
       rate: 'أنشأتَ ختمات كثيرة خلال ساعة. حاول بعد قليل.',
       empty_title: 'اكتب عنواناً للختمة.',
       network: 'تعذّر الاتصال. تحقّق من الشبكة وأعد المحاولة.',
+      too_early: 'يُفتح تأكيد القراءة ليلة رمضان. جزؤك محفوظ لك إلى يومه.',
       generic: 'تعذّر إتمام الطلب.',
     },
   },
@@ -254,7 +256,7 @@ const EN: KhatmaT = {
   metaTitle: "Group Quran Khatma · Share the thirty juz' over one link",
   metaDesc: "Start a group Qur'an khatma, free and with no sign-up: one link to share, each reader takes a juz, and an unread juz returns to the group automatically.",
   h1: "A group Qur'an khatma, juz by juz",
-  intro: "Thirty juz' and a group of you: each person takes one and reads it, and the thirty are finished between you within days. Create the khatma here and share its link with your group — no sign-up, no app, no ads on the page.",
+  intro: "Thirty juz' and a group of you: each person takes one and reads it, and the thirty are finished between you within days. Create the khatma here and share its link with your group — no sign-up and no app.",
   formH: 'Start a khatma',
   titleLabel: 'Khatma name',
   titlePh: 'e.g. Family khatma',
@@ -370,6 +372,7 @@ const EN: KhatmaT = {
       rate: 'You have created a lot of khatmas in the past hour. Try again shortly.',
       empty_title: 'Give the khatma a name.',
       network: 'Could not connect. Check your network and try again.',
+      too_early: 'Confirming opens on the eve of Ramadan. Your juz is kept for you until its day.',
       generic: 'The request could not be completed.',
     },
   },
@@ -393,7 +396,7 @@ const UR: KhatmaT = {
   metaTitle: 'اجتماعی ختمِ قرآن · تیس پارے ایک لنک پر آپس میں بانٹیں',
   metaDesc: 'مفت اور بغیر رجسٹریشن اجتماعی ختمِ قرآن شروع کریں: ایک لنک شیئر کریں، ہر شریک ایک پارہ لے کر پڑھے، اور اَن پڑھا پارہ خود بخود گروپ کو واپس مل جاتا ہے۔',
   h1: 'اجتماعی ختمِ قرآن، پارہ بہ پارہ',
-  intro: 'تیس پارے اور آپ ایک جماعت: ہر فرد ایک پارہ لے کر پڑھتا ہے، اور تیسوں پارے چند دنوں میں آپس میں مکمل ہو جاتے ہیں۔ یہاں سے ختم بنائیں اور اس کا لنک اپنے گروپ میں بھیجیں — نہ رجسٹریشن، نہ ایپ، نہ صفحے کے اندر اشتہار۔',
+  intro: 'تیس پارے اور آپ ایک جماعت: ہر فرد ایک پارہ لے کر پڑھتا ہے، اور تیسوں پارے چند دنوں میں آپس میں مکمل ہو جاتے ہیں۔ یہاں سے ختم بنائیں اور اس کا لنک اپنے گروپ میں بھیجیں — نہ رجسٹریشن، نہ ایپ۔',
   formH: 'ابھی ختم شروع کریں',
   titleLabel: 'ختم کا عنوان',
   titlePh: 'مثلاً: گھر والوں کا ختم',
@@ -509,6 +512,7 @@ const UR: KhatmaT = {
       rate: 'آپ نے ایک گھنٹے میں بہت سے ختم بنائے ہیں۔ تھوڑی دیر بعد کوشش کریں۔',
       empty_title: 'ختم کا عنوان لکھیں۔',
       network: 'رابطہ نہ ہو سکا۔ اپنا نیٹ ورک دیکھ کر دوبارہ کوشش کریں۔',
+      too_early: 'تصدیق رمضان کی پہلی رات سے کھلے گی۔ آپ کا پارہ اپنے دن تک آپ ہی کے لیے محفوظ ہے۔',
       generic: 'درخواست مکمل نہ ہو سکی۔',
     },
   },

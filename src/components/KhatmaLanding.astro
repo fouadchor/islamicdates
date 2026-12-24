@@ -2,12 +2,15 @@
 // صفحة الهبوط للختمة الجماعية — نسخة واحدة تخدم اللغات الثلاث.
 import Layout from '../layouts/Layout.astro';
 import { pick, type Lang } from '../lib/data';
-import { HOLD_HOURS, HOLD_DEFAULT, TITLE_MAX } from '../lib/khatma';
+import KhatmaForm from './KhatmaForm.astro';
+import { ramadanPlan, ramadanSeason, ramadanYear } from '../lib/khatma-ramadan';
+import { ramadanT } from '../lib/khatma-ramadan-i18n';
 import { khatmaT, FATWA_LINKS } from '../lib/khatma-i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = khatmaT(lang);
+const ram = ramadanSeason() ? ramadanT(lang, ramadanPlan(ramadanYear())) : null;
 
 const canonical = `https://islamicdates.org${t.base}`;
 const home = pick(lang, '/', '/en/', '/ur/');
@@ -47,27 +50,17 @@ const jsonLd = JSON.stringify([
       <section class="card section-card" style="order:1">
         <h1 class="section-h2" style="font-size:25px">{t.h1}</h1>
         <p class="section-p" style="margin-top:8px">{t.intro}</p>
+        {ram && (
+          <a class="kh-ram-link" href={ram.base} data-ga="khatma_landing_ramadan">
+            <strong>{ram.linkLong}</strong>
+            <span>{ram.afterPrayer}</span>
+          </a>
+        )}
       </section>
 
       <section class="card section-card" id="new" style="order:2">
         <h2 class="section-h2">{t.formH}</h2>
-        <form id="kh-new" class="kh-form" novalidate data-base={t.base}>
-          <label for="kh-title">{t.titleLabel}</label>
-          <input id="kh-title" name="title" type="text" maxlength={TITLE_MAX} required
-                 placeholder={t.titlePh} autocomplete="off" />
-
-          <label for="kh-hold">{t.holdLabel}</label>
-          <select id="kh-hold" name="holdHours">
-            {HOLD_HOURS.map(h => (
-              <option value={h} selected={h === HOLD_DEFAULT}>{t.holdText(h)}</option>
-            ))}
-          </select>
-          <p class="kh-form-hint">{t.holdHint}</p>
-
-          <button type="submit" class="kh-submit" data-idle={t.submit} data-busy={t.submitting}>{t.submit}</button>
-          <p class="kh-form-err" id="kh-err" role="alert" hidden data-empty={t.grid.err.empty_title}
-             data-generic={t.grid.err.generic} data-network={t.grid.err.network} data-rate={t.grid.err.rate}></p>
-        </form>
+        <KhatmaForm lang={lang} />
       </section>
 
       <section class="card section-card" style="order:3">
@@ -127,21 +120,11 @@ const jsonLd = JSON.stringify([
   </footer>
 
   <style is:global>
-    .kh-form { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
-    .kh-form label { font-size:14px; font-weight:600; color:var(--text); margin-top:6px; }
-    .kh-form input, .kh-form select {
-      font:inherit; padding:11px 13px; border:1px solid var(--border); border-radius:12px;
-      background:var(--surface); color:var(--text); width:100%;
-    }
-    .kh-form input:focus-visible, .kh-form select:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
-    .kh-form-hint { font-size:13.5px; color:var(--muted); line-height:1.75; margin:2px 0 0; }
-    .kh-form-err { font-size:14px; color:#b42318; margin:4px 0 0; }
-    .kh-submit {
-      font:inherit; font-weight:700; margin-top:12px; padding:12px 18px; border:0; border-radius:12px;
-      background:var(--accent); color:var(--accent-contrast); cursor:pointer; align-self:flex-start;
-    }
-    .kh-submit:hover { background:var(--accent-strong); }
-    .kh-submit[disabled] { opacity:.6; cursor:progress; }
+    .kh-ram-link { display:block; margin-top:14px; padding:13px 16px; border-radius:14px; border:1px solid var(--gold); background:var(--gold-soft); color:var(--gold-deep); text-decoration:none; }
+    .kh-ram-link strong { display:block; font-size:15.5px; }
+    .kh-ram-link span { font-size:14px; line-height:1.7; }
+    .kh-ram-link:hover strong { text-decoration:underline; }
+    .kh-ram-link:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
     .kh-steps { list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:14px; }
     .kh-steps li { display:flex; gap:12px; align-items:flex-start; }
     .kh-step-n {
@@ -154,61 +137,4 @@ const jsonLd = JSON.stringify([
     .kh-rules li { font-size:14.5px; line-height:1.85; color:var(--muted); }
     .kh-rules strong { color:var(--text); }
   </style>
-
-  <script>
-    const form = document.getElementById('kh-new');
-    const err = document.getElementById('kh-err');
-    form?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = form.querySelector('button[type=submit]');
-      const title = (document.getElementById('kh-title')).value.trim();
-      const holdHours = Number((document.getElementById('kh-hold')).value);
-      err.hidden = true;
-      if (!title) {
-        err.textContent = err.dataset.empty;
-        err.hidden = false;
-        return;
-      }
-      btn.disabled = true;
-      btn.textContent = btn.dataset.busy;
-      try {
-        const r = await fetch('/api/khatma/create', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ title, holdHours, lang: document.documentElement.lang }),
-        });
-        const j = await r.json();
-        if (j && j.ok) {
-          // The admin key is the creator's only proof of ownership, and it is
-          // deliberately never mailed anywhere — it rides in the URL once and is
-          // kept in this browser.
-          try { localStorage.setItem('idk.khatma.admin.' + j.slug, j.adminKey); } catch (_) {}
-          // The page navigates away immediately, which can cut off an event
-          // still sitting in gtag's queue. Wait for GA to confirm the hit (or
-          // 700 ms, whichever comes first — an ad blocker means no confirmation
-          // ever arrives) before leaving.
-          var dest = form.dataset.base + j.slug + '/?new=1';
-          var gone = false;
-          var go = function () { if (!gone) { gone = true; location.href = dest; } };
-          if (typeof window.gtag === 'function') {
-            window.gtag('event', 'khatma_create', {
-              hold_hours: holdHours, lang: document.documentElement.lang,
-              transport_type: 'beacon', event_callback: go, event_timeout: 700,
-            });
-          }
-          setTimeout(go, 750);
-          return;
-        }
-        // Say why when we know: the hourly creation limit is the one a real
-        // visitor can hit (several groups, one evening), and "try shortly" helps.
-        err.textContent = (j && j.code === 'rate' && err.dataset.rate) || err.dataset.generic;
-        err.hidden = false;
-      } catch (_) {
-        err.textContent = err.dataset.network;
-        err.hidden = false;
-      }
-      btn.disabled = false;
-      btn.textContent = btn.dataset.idle;
-    });
-  </script>
 </Layout>

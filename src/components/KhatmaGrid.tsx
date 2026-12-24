@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Lang } from '../lib/data';
 import { juzInfo, juzReadHref, num } from '../lib/khatma-juz';
 import { fill, type ErrCode, type GridT } from '../lib/khatma-i18n';
+import { confirmOpensAt, type RamadanPlan } from '../lib/khatma-ramadan';
+import type { RamGridT } from '../lib/khatma-ramadan-i18n';
+import { calendarFile } from '../lib/calendar-file';
 import { track } from '../lib/track';
 
 type PartStatus = 'free' | 'held' | 'done';
@@ -23,6 +26,7 @@ interface KhatmaView {
   done: number;
   held: number;
   free: number;
+  ramadan: RamadanPlan | null;
 }
 
 // Inline icons — no icon font, no request. `currentColor`, so each takes its
@@ -94,9 +98,11 @@ export interface KhatmaGridProps {
    * parameters (fbclid) to everyone the link is sent to.
    */
   shareUrl: string;
+  /** Ramadan khatma only: the day of each juz, and the wording that goes with it. */
+  ram?: RamGridT;
 }
 
-export default function KhatmaGrid({ initial, lang, t, holdLabel, base, shareUrl }: KhatmaGridProps) {
+export default function KhatmaGrid({ initial, lang, t, holdLabel, base, shareUrl, ram }: KhatmaGridProps) {
   const [k, setK] = useState<KhatmaView>(initial);
   const [busy, setBusy] = useState<number | null>(null);
   const [err, setErr] = useState<string>('');
@@ -115,6 +121,9 @@ export default function KhatmaGrid({ initial, lang, t, holdLabel, base, shareUrl
   // server render and the first client render agree.
   const [canShare, setCanShare] = useState(false);
   const [justDone, setJustDone] = useState(false);
+  // The visitor's own clock, read after mount: the server cannot know their day,
+  // and guessing would make the first client render disagree with the HTML.
+  const [now, setNow] = useState<number | null>(null);
   const token = useRef<string>('');
   const nameInput = useRef<HTMLInputElement>(null);
   const sheetActions = useRef<HTMLDivElement>(null);
@@ -137,6 +146,7 @@ export default function KhatmaGrid({ initial, lang, t, holdLabel, base, shareUrl
   }, [initial.slug]);
 
   useEffect(() => {
+    setNow(Date.now());
     setCanShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function');
     token.current = readerToken();
     setName(recall(NAME_KEY));
@@ -150,7 +160,9 @@ export default function KhatmaGrid({ initial, lang, t, holdLabel, base, shareUrl
   useEffect(() => {
     let id: number | undefined;
     const tick = () => {
-      if (document.visibilityState === 'visible') void refresh();
+      if (document.visibilityState !== 'visible') return;
+      setNow(Date.now());
+      void refresh();
     };
     id = window.setInterval(tick, 30_000);
     document.addEventListener('visibilitychange', tick);
@@ -234,8 +246,8 @@ export default function KhatmaGrid({ initial, lang, t, holdLabel, base, shareUrl
     left === 0
       ? fill(t.shareTextDone, { title: k.title })
       : k.done === 0
-        ? fill(t.shareTextFresh, { title: k.title })
-        : fill(t.shareText, { title: k.title, left: N(left) });
+        ? fill(ram?.shareTextFresh ?? t.shareTextFresh, { title: k.title })
+        : fill(ram?.shareText ?? t.shareText, { title: k.title, left: N(left) });
 
   const copy = async () => {
     try {
@@ -300,6 +312,39 @@ export default function KhatmaGrid({ initial, lang, t, holdLabel, base, shareUrl
   const mineOpen = k.parts.filter((p) => p.mine && p.status === 'held');
   const complete = k.done === total;
 
+  // ── Ramadan ──────────────────────────────────────────────────────────────
+  const plan = ram ? k.ramadan : null;
+  const canConfirm = !plan || (now !== null && now >= confirmOpensAt(plan));
+  const localIso = (ms: number) => {
+    const d = new Date(ms);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const today = now === null ? '' : localIso(now);
+  const todays = ram ? k.parts.filter((p) => ram.iso[p.n - 1] === today) : [];
+  const daysUntil = ram && today ? Math.round((Date.parse(ram.iso[0]) - Date.parse(today)) / 86400000) : 0;
+  const untilStart = ram && daysUntil > 0
+    ? fill(daysUntil === 1 ? ram.untilOne : daysUntil === 2 ? ram.untilTwo : daysUntil % 100 >= 3 && daysUntil % 100 <= 10 ? ram.untilFew : ram.untilMany, { n: N(daysUntil) })
+    : '';
+  const event = (n: number) => {
+    const j = juzInfo(n, lang);
+    const iso = ram!.iso[n - 1];
+    return {
+      uid: `${k.slug}-${n}`,
+      title: fill(ram!.eventTitle, { juz: label(n), title: k.title }),
+      description: fill(ram!.eventBody, { from: j.from, to: j.to, url: shareUrl }),
+      start: iso.replace(/-/g, ''),
+      end: new Date(Date.parse(iso) + 86400000).toISOString().slice(0, 10).replace(/-/g, ''),
+    };
+  };
+  const googleHref = (n: number) => {
+    const e = event(n);
+    return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+      action: 'TEMPLATE', text: e.title, dates: `${e.start}/${e.end}`, details: e.description,
+    });
+  };
+  // One file for all of this reader's days; phones open it in their own calendar.
+  const fileHref = () => 'data:text/calendar;charset=utf-8,' + encodeURIComponent(calendarFile(mineOpen.map((p) => event(p.n))));
+
   return (
     <div className="kh">
       <div className="kh-progress" role="group" aria-label={t.progressAria}>
@@ -313,7 +358,7 @@ export default function KhatmaGrid({ initial, lang, t, holdLabel, base, shareUrl
           <span className="kh-sub">
             {' '}
             <span className="kh-sep" aria-hidden="true" />{' '}
-            {fill(t.reading, { n: N(k.held) })}{' '}
+            {fill(ram?.heldCount ?? t.reading, { n: N(k.held) })}{' '}
             <span className="kh-sep" aria-hidden="true" />{' '}
             {fill(t.free, { n: N(k.free) })}
           </span>
@@ -326,9 +371,28 @@ export default function KhatmaGrid({ initial, lang, t, holdLabel, base, shareUrl
         </p>
       )}
 
+      {ram && !complete && untilStart && <p className="kh-ram-now">{untilStart}</p>}
+      {ram && !complete && todays.map((p) => (
+        <p className="kh-ram-now" key={p.n}>
+          <strong>{fill(ram.todayH, { juz: label(p.n) })}</strong>{lang === 'en' ? ', ' : '، '}
+          {p.status === 'done' ? ram.todayDone : p.status === 'free' ? ram.todayFree
+            : p.reader ? fill(ram.heldBy, { name: p.reader }) : ram.held}
+        </p>
+      ))}
+
       {mineOpen.length > 0 && (
         <p className="kh-mine-note">
-          {fill(t.mineNote, { list: mineOpen.map((p) => N(p.n)).join('، ') })}
+          {fill(ram?.mineNote ?? t.mineNote, { list: mineOpen.map((p) => N(p.n)).join(lang === 'en' ? ', ' : '، ') })}
+          {ram && !canConfirm && <> {ram.confirmLater}</>}
+          {ram && now !== null && (
+            <>
+              <br />
+              <a className="kh-remind" href={fileHref()} download="ramadan-khatma.ics"
+                onClick={() => track('khatma_remind', { method: 'file', lang })}>
+                {ram.remindFile}
+              </a>
+            </>
+          )}
         </p>
       )}
 
@@ -344,7 +408,7 @@ export default function KhatmaGrid({ initial, lang, t, holdLabel, base, shareUrl
         {justDone && left > 0 ? (
           <p className="kh-thanks">{fill(t.thanksDone, { left: N(left) })}</p>
         ) : (
-          !complete && <p>{t.sharePrompt}</p>
+          !complete && <p>{ram?.sharePrompt ?? t.sharePrompt}</p>
         )}
         <div className="kh-share-row">
           <a
@@ -375,9 +439,9 @@ export default function KhatmaGrid({ initial, lang, t, holdLabel, base, shareUrl
           const j = juzInfo(p.n, lang);
           const cls = p.mine && p.status === 'held' ? 'mine' : p.status;
           const statusWord =
-            p.status === 'done' ? t.statusDone : p.status === 'held' ? t.statusHeld : t.statusFree;
+            p.status === 'done' ? t.statusDone : p.status === 'held' ? (ram?.held ?? t.statusHeld) : t.statusFree;
           return (
-            <li key={p.n} className={`kh-cell kh-${cls}`}>
+            <li key={p.n} className={`kh-cell kh-${cls}${ram && ram.iso[p.n - 1] === today ? ' kh-today' : ''}`}>
               <button
                 type="button"
                 className="kh-face"
@@ -390,19 +454,20 @@ export default function KhatmaGrid({ initial, lang, t, holdLabel, base, shareUrl
                     window.setTimeout(() => nameInput.current?.focus(), 30);
                   }
                 }}
-                aria-label={fill(t.juzAria, { n: N(p.n), name: j.name, status: statusWord })}
+                aria-label={fill(t.juzAria, { n: N(p.n), name: ram ? `${j.name} — ${ram.days[p.n - 1]}` : j.name, status: statusWord })}
               >
                 <span className="kh-n">{label(p.n)}</span>
+                {ram && <span className="kh-date">{ram.days[p.n - 1]}</span>}
                 <span className="kh-name">{j.name}</span>
                 <span className="kh-range">
                   {j.from} — {j.to}
                 </span>
                 {p.status === 'done' && <span className="kh-tag">{t.tagDone}</span>}
                 {p.status === 'held' && !p.mine && (
-                  <span className="kh-tag">{p.reader ? fill(t.tagHeldBy, { name: p.reader }) : t.tagHeld}</span>
+                  <span className="kh-tag">{p.reader ? fill(ram?.heldBy ?? t.tagHeldBy, { name: p.reader }) : ram?.held ?? t.tagHeld}</span>
                 )}
                 {p.status === 'held' && p.mine && (
-                  <span className="kh-tag">{fill(t.tagMine, { time: untilText((p.expiresAt ?? 0) - Date.now()) })}</span>
+                  <span className="kh-tag">{ram?.tagMine ?? fill(t.tagMine, { time: untilText((p.expiresAt ?? 0) - Date.now()) })}</span>
                 )}
                 {p.status === 'free' && <span className="kh-tag kh-take">{t.tagTake}</span>}
               </button>
@@ -419,10 +484,18 @@ export default function KhatmaGrid({ initial, lang, t, holdLabel, base, shareUrl
                     {ico(I_BOOK, 15)}
                     {t.actRead}
                   </a>
-                  <button type="button" className="kh-done-btn" onClick={() => void act(p.n, 'complete')} disabled={busy === p.n}>
-                    {ico(I_CHECK)}
-                    {t.actDone}
-                  </button>
+                  {canConfirm && (
+                    <button type="button" className="kh-done-btn" onClick={() => void act(p.n, 'complete')} disabled={busy === p.n}>
+                      {ico(I_CHECK)}
+                      {t.actDone}
+                    </button>
+                  )}
+                  {ram && !canConfirm && (
+                    <a className="kh-remind" href={googleHref(p.n)} target="_blank" rel="noopener noreferrer"
+                      onClick={() => track('khatma_remind', { method: 'google', lang })}>
+                      {ram.remindGoogle}
+                    </a>
+                  )}
                   <button
                     type="button"
                     className="kh-ghost"
@@ -458,7 +531,7 @@ export default function KhatmaGrid({ initial, lang, t, holdLabel, base, shareUrl
             </p>
             {/* The note comes before the name field, so that with the keyboard up
                 the field and the "take" button sit together on screen. */}
-            <p className="kh-note">{fill(t.modalNote, { hold: holdLabel })}</p>
+            <p className="kh-note">{ram ? fill(ram.modalNote, { day: ram.days[picking - 1] }) : fill(t.modalNote, { hold: holdLabel })}</p>
             <label htmlFor="kh-name">{t.nameLabel}</label>
             <input
               id="kh-name"

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import RamadanImsakiyahCities from './RamadanImsakiyahCities.astro';
+import AdSafeTable from './AdSafeTable.astro';
 import { OCCASIONS, occLoc, occurrencesInGYear, gYears, fmtG, fmtGShort, fmtH, isoUTC, occBasePath, occIsIndexable } from '../lib/occasions';
 import { type Lang, pick, hMonArr, wdArr, gMonArr } from '../lib/data';
 import { h2g, todayUTC } from '../lib/hijri';
@@ -8,6 +9,8 @@ import { occasionStart, startsAtSunset, occasionDateLabel, reminderName } from '
 import { calendarFile } from '../lib/calendar-file';
 import { monthBasePath, H_YEAR_START, H_YEAR_END } from '../lib/months';
 import { occExtras } from '../lib/occasion-extras';
+import { ramadanPlan, ramadanSeason, ramadanYear } from '../lib/khatma-ramadan';
+import { ramadanT } from '../lib/khatma-ramadan-i18n';
 
 interface Props { lang: Lang; slug: string; gYear: number; }
 const { lang, slug, gYear } = Astro.props;
@@ -49,6 +52,9 @@ const when = (date: Date, short = false) => occasionDateLabel(occ.hm, occ.hd,
 const today = todayUTC();
 // A Gregorian year may contain two starts of the same Hijri month.
 const first = occs.find(o => startOf(o.date) >= today) ?? occs[occs.length - 1];
+// The Ramadan khatma, on the pages of the Ramadan it is for.
+const ramPlan = ramadanPlan(ramadanYear());
+const ramKhatma = showImsakiyah && first?.hy === ramPlan.hy && ramadanSeason() ? ramadanT(lang, ramPlan) : null;
 const shabanStart = slug === 'start-of-shaban';
 // English readers search the two nights by their South Asian names ("shab e barat
 // 2027 date": 518 Bing impressions in three months, "shaban 2027" almost none).
@@ -391,7 +397,9 @@ const t = {
             {showImsakiyah && <div class="quicklinks" style="margin-top:16px">
               <a data-ga="occasion_imsakiyah" href={homeHref + 'imsakiyah/'}>{pick(lang, 'اختر مدينتك للإمساكية', 'Find suhoor and iftar by city', 'اپنے شہر کا نقشہ منتخب کریں')}</a>
               {monthLink(first.hy) && <a href={monthLink(first.hy)}>{pick(lang, 'تقويم رمضان كاملاً', 'Full Ramadan calendar', 'رمضان کا مکمل کیلنڈر')}</a>}
-              <a data-ga="occasion_khatma" href={homeHref + 'khatma/'}>{pick(lang, 'ابدأ ختمة جماعية', 'Start a group khatma', 'اجتماعی ختم شروع کریں')}</a>
+              {ramKhatma
+                ? <a data-ga="occasion_khatma" href={ramKhatma.base}>{ramKhatma.linkLong}</a>
+                : <a data-ga="occasion_khatma" href={homeHref + 'khatma/'}>{pick(lang, 'ابدأ ختمة جماعية', 'Start a group khatma', 'اجتماعی ختم شروع کریں')}</a>}
             </div>}
             {extras?.lead && <p class="section-p" style="margin-top:16px;color:var(--text)">{extras.lead}</p>}
             {extras?.nightNote && <p class="section-p" style="margin-top:16px;color:var(--text)">{extras.nightNote}</p>}
@@ -561,23 +569,7 @@ const t = {
     </aside>
   </div>
 
-  {/* Google's Auto ads place slots between the cells of a table row (seen live on
-      /ramadan-2027/ and /en/eid-al-adha-2027/, 24 Dec 2026: up to 600px tall). In
-      a normal table that slot becomes an extra column, so every later cell of the
-      row sits under the wrong heading. Here the rows are grids sharing the table's
-      columns: the cells keep the first line in source order, and whatever else
-      lands in a row takes a full-width line of its own beneath them. The ads are
-      neither hidden nor moved. The ARIA roles restore what display:grid removes. */}
-  <style is:global>
-    @supports (grid-template-columns: subgrid) {
-      .occ-table { display:grid; grid-template-columns:repeat(3, auto); }
-      .occ-table > thead, .occ-table > tbody { display:contents; }
-      .occ-table tr { display:grid; grid-column:1 / -1; grid-template-columns:subgrid; }
-      .occ-table tr > th, .occ-table tr > td { grid-row:1; align-content:center; }
-      .occ-table tr > :not(th, td) { grid-row:2; grid-column:1 / -1; contain:inline-size; }
-      .occ-table > tbody > :not(tr) { grid-column:1 / -1; contain:inline-size; }
-    }
-  </style>
+  <AdSafeTable />
 
   <footer class="site-footer">
     {t.footer}

@@ -27,6 +27,9 @@ const routes = {
   // where the [slug] route would otherwise catch it. `exclude` wins over `include`.
   exclude: [
     '/khatma/', '/en/khatma/', '/ur/khatma/',
+    // Both forms, as for "deceased" below: "ramadan" is a page, not a khatma's slug.
+    '/khatma/ramadan', '/en/khatma/ramadan', '/ur/khatma/ramadan',
+    '/khatma/ramadan/', '/en/khatma/ramadan/', '/ur/khatma/ramadan/',
     '/pray-for/', '/en/pray-for/', '/ur/pray-for/',
     // Both forms: without the slash the Worker would read "deceased" as a slug.
     '/pray-for/deceased', '/en/pray-for/deceased', '/ur/pray-for/deceased',

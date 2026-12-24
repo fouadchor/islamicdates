@@ -244,3 +244,52 @@ test('occasion tables keep their columns when an ad lands inside a row', () => {
   const css = readdirSync('dist/_astro').filter(f => f.endsWith('.css')).map(f => read(join('_astro', f))).join('\n') + html('ramadan-2027/');
   assert.match(css, /\.occ-table tr\s*>\s*:not\(th,\s*td\)\s*\{[^}]*grid-row:\s*2/);
 });
+
+test('Ramadan khatma: every juz has its day, keeps its reader until then, and ordinary khatmas are untouched', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'islamicdates-khatma-'));
+  try {
+    execFileSync(process.execPath, [require.resolve('typescript/bin/tsc'), '--target', 'ES2022', '--module', 'commonjs',
+      '--skipLibCheck', '--lib', 'ES2022,DOM', '--outDir', dir, 'src/lib/khatma.ts', 'src/lib/khatma-ramadan-i18n.ts']);
+    writeFileSync(join(dir, 'package.json'), '{"type":"commonjs"}');
+    const { effective } = require(join(dir, 'khatma.js'));
+    const R = require(join(dir, 'khatma-ramadan.js'));
+    const { ramadanT } = require(join(dir, 'khatma-ramadan-i18n.js'));
+    const at = s => Date.parse(s);
+    const plan = R.ramadanPlan(1448);
+    assert.deepEqual([plan.days, new Date(plan.start).toISOString().slice(0, 10)], [29, '2027-02-08']);
+    // Thirty juz' in twenty-nine days: the last two share the last day.
+    assert.deepEqual([1, 28, 29, 30].map(n => R.juzDay(n, plan)), [1, 28, 29, 29]);
+    assert.equal(R.juzDate(30, plan).toISOString().slice(0, 10), '2027-03-08');
+    // Taken in January, kept until its day and two more have passed.
+    const juz17 = { part_no: 17, status: 'held', claimed_at: at('2027-01-02T10:00Z') };
+    assert.equal(effective(juz17, 48, at('2027-02-26T23:59Z'), plan), 'held');
+    assert.equal(effective(juz17, 48, at('2027-02-27T00:00Z'), plan), 'free');
+    // Picked up late: the ordinary hold applies.
+    const late = { part_no: 1, status: 'held', claimed_at: at('2027-02-20T10:00Z') };
+    assert.equal(effective(late, 48, at('2027-02-22T09:00Z'), plan), 'held');
+    assert.equal(effective(late, 48, at('2027-02-22T10:00Z'), plan), 'free');
+    // Without a plan nothing changed.
+    assert.equal(effective(late, 24, at('2027-02-21T09:59Z')), 'held');
+    assert.equal(effective(late, 24, at('2027-02-21T10:00Z')), 'free');
+    assert.equal(R.ramadanYear(new Date('2027-03-08')), 1448);
+    assert.equal(R.ramadanYear(new Date('2027-03-09')), 1449);
+    assert.ok(R.ramadanSeason(new Date('2026-12-25')) && !R.ramadanSeason(new Date('2027-04-01')));
+    for (const lang of ['ar', 'en', 'ur']) {
+      const t = ramadanT(lang, plan);
+      assert.equal(t.grid.days.length, 30);
+      assert.doesNotMatch(JSON.stringify(t), /undefined|NaN/);
+      assert.ok([...t.metaTitle].length <= 65, t.metaTitle);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+  const routes = JSON.parse(read('_routes.json'));
+  const sitemap = read('sitemap-0.xml');
+  for (const locale of locales) {
+    const page = html(`${locale}khatma/ramadan/`);
+    assert.ok(page.includes('data-plan="ramadan"'));
+    assert.equal([...page.matchAll(/<tr\b/g)].length, 31);
+    assert.ok(!html(`${locale}khatma/`).includes('data-plan='));
+    assert.ok(sitemap.includes(`https://islamicdates.org${locale}khatma/ramadan/<`));
+    // Without these the Worker would read "ramadan" as a khatma's slug.
+    assert.ok(routes.exclude.includes(`${locale}khatma/ramadan`) && routes.exclude.includes(`${locale}khatma/ramadan/`));
+  }
+});

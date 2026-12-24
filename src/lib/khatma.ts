@@ -15,6 +15,7 @@ export type PartStatus = 'free' | 'held' | 'done';
 
 export { PARTS } from './khatma-juz';
 import { PARTS } from './khatma-juz';
+import { juzDeadline, ramadanPlan, type RamadanPlan } from './khatma-ramadan';
 
 /** المهل المتاحة لحجز الجزء (بالساعات): من نصف يوم إلى شهر — الافتراضي أسبوع (كان يومين حتى ١٠ أكتوبر ٢٠٢٦). */
 export const HOLD_HOURS = [12, 24, 48, 72, 168, 720] as const;
@@ -84,7 +85,12 @@ export interface KhatmaRow {
   hold_hours: number;
   created_at: number;
   completed_at: number | null;
+  /** Hijri year of a Ramadan khatma; absent or null on an ordinary one. */
+  ramadan_year?: number | null;
 }
+
+export const planOf = (k: KhatmaRow): RamadanPlan | null =>
+  k.ramadan_year ? ramadanPlan(k.ramadan_year) : null;
 
 export interface PartRow {
   part_no: number;
@@ -113,20 +119,28 @@ export const nowMs = () => Date.now();
  *
  * Expiry is applied on read rather than by a scheduled job, so a khatma with no
  * visitors costs nothing and a visiting reader always sees the truthful state.
+ *
+ * In a Ramadan khatma the juz is safe until its own day and the grace days are
+ * over, however early it was taken; one picked up after that gets the ordinary
+ * hold (see khatma-ramadan.ts).
  */
-export function effective(p: PartRow, holdHours: number, now = nowMs()): PartStatus {
-  if (p.status !== 'held') return p.status;
-  const claimed = p.claimed_at ?? 0;
-  return now - claimed >= holdHours * 3600_000 ? 'free' : 'held';
+export function holdEnds(p: Pick<PartRow, 'part_no' | 'claimed_at'>, holdHours: number, plan: RamadanPlan | null): number {
+  const byClaim = (p.claimed_at ?? 0) + holdHours * 3600_000;
+  return plan ? Math.max(byClaim, juzDeadline(p.part_no, plan)) : byClaim;
 }
 
-export function toView(p: PartRow, holdHours: number, token: string | null, now = nowMs()): PartView {
-  const st = effective(p, holdHours, now);
+export function effective(p: PartRow, holdHours: number, now = nowMs(), plan: RamadanPlan | null = null): PartStatus {
+  if (p.status !== 'held') return p.status;
+  return now >= holdEnds(p, holdHours, plan) ? 'free' : 'held';
+}
+
+export function toView(p: PartRow, holdHours: number, token: string | null, now = nowMs(), plan: RamadanPlan | null = null): PartView {
+  const st = effective(p, holdHours, now, plan);
   return {
     n: p.part_no,
     status: st,
     reader: st === 'free' ? null : p.reader_name,
-    expiresAt: st === 'held' ? (p.claimed_at ?? 0) + holdHours * 3600_000 : null,
+    expiresAt: st === 'held' ? holdEnds(p, holdHours, plan) : null,
     mine: st !== 'free' && !!token && p.reader_token === token,
   };
 }
@@ -141,13 +155,16 @@ export interface KhatmaView {
   done: number;
   held: number;
   free: number;
+  /** Set on a Ramadan khatma: which day each juz falls on. */
+  ramadan: RamadanPlan | null;
 }
 
 export function summarise(k: KhatmaRow, rows: PartRow[], token: string | null, now = nowMs()): KhatmaView {
+  const ramadan = planOf(k);
   const parts = rows
     .slice()
     .sort((a, b) => a.part_no - b.part_no)
-    .map((p) => toView(p, k.hold_hours, token, now));
+    .map((p) => toView(p, k.hold_hours, token, now, ramadan));
   return {
     slug: k.slug,
     title: k.title,
@@ -158,6 +175,7 @@ export function summarise(k: KhatmaRow, rows: PartRow[], token: string | null, n
     done: parts.filter((p) => p.status === 'done').length,
     held: parts.filter((p) => p.status === 'held').length,
     free: parts.filter((p) => p.status === 'free').length,
+    ramadan,
   };
 }
 
@@ -175,9 +193,25 @@ export async function getParts(db: D1, slug: string): Promise<PartRow[]> {
   return r.results ?? [];
 }
 
+/** Hold for a Ramadan juz picked up after its own day has gone. */
+const RAMADAN_HOLD = 48;
+
+/**
+ * The one column a Ramadan khatma adds. Applied when the first one is created
+ * rather than as a manual migration; "duplicate column" is the normal answer
+ * from then on. Ordinary khatmas never touch it, so they cannot be affected.
+ */
+async function ensureRamadanColumn(db: D1): Promise<void> {
+  try {
+    await db.prepare('ALTER TABLE khatma ADD COLUMN ramadan_year INTEGER').run();
+  } catch (e) {
+    if (!/duplicate column/i.test(String((e as Error)?.message ?? e))) throw e;
+  }
+}
+
 export async function createKhatma(
   db: D1,
-  opts: { title: string; lang?: string; holdHours?: number },
+  opts: { title: string; lang?: string; holdHours?: number; ramadanYear?: number },
 ): Promise<{ slug: string; adminKey: string }> {
   const slug = newSlug();
   const adminKey = newAdminKey();
@@ -185,10 +219,15 @@ export async function createKhatma(
     ? (opts.holdHours ?? HOLD_DEFAULT)
     : HOLD_DEFAULT;
 
+  if (opts.ramadanYear) await ensureRamadanColumn(db);
   const stmts: D1Stmt[] = [
-    db
-      .prepare('INSERT INTO khatma (slug, title, admin_key, lang, parts, hold_hours, created_at) VALUES (?,?,?,?,?,?,?)')
-      .bind(slug, opts.title, adminKey, opts.lang ?? 'ar', PARTS, holdHours, nowMs()),
+    opts.ramadanYear
+      ? db
+          .prepare('INSERT INTO khatma (slug, title, admin_key, lang, parts, hold_hours, created_at, ramadan_year) VALUES (?,?,?,?,?,?,?,?)')
+          .bind(slug, opts.title, adminKey, opts.lang ?? 'ar', PARTS, RAMADAN_HOLD, nowMs(), opts.ramadanYear)
+      : db
+          .prepare('INSERT INTO khatma (slug, title, admin_key, lang, parts, hold_hours, created_at) VALUES (?,?,?,?,?,?,?)')
+          .bind(slug, opts.title, adminKey, opts.lang ?? 'ar', PARTS, holdHours, nowMs()),
   ];
   for (let n = 1; n <= PARTS; n++) {
     stmts.push(db.prepare("INSERT INTO khatma_part (slug, part_no, status) VALUES (?,?,'free')").bind(slug, n));
@@ -209,7 +248,10 @@ export async function claimPart(
   token: string,
 ): Promise<boolean> {
   const now = nowMs();
-  const cutoff = now - k.hold_hours * 3600_000;
+  const plan = planOf(k);
+  // A held juz can change hands only once its hold is over. Before its day has
+  // passed a Ramadan juz never does, hence a cutoff no claim can be older than.
+  const cutoff = plan && now < juzDeadline(partNo, plan) ? -1 : now - k.hold_hours * 3600_000;
   const r = await db
     .prepare(
       `UPDATE khatma_part
