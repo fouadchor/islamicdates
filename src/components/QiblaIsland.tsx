@@ -101,7 +101,7 @@ export default function QiblaIsland({ lang }: Props) {
       </div>
 
       {(status === 'denied' || status === 'error') && (
-        <div style={{ marginTop: 14, fontSize: 13.5, color: 'var(--gold)', lineHeight: 1.7 }}>
+        <div style={{ marginTop: 14, fontSize: 13.5, color: 'var(--gold-deep)', lineHeight: 1.7 }}>
           {status === 'denied'
             ? pick(lang, 'تعذّر الوصول إلى موقعك. فعِّل إذن الموقع من إعدادات المتصفح ثم أعد المحاولة، أو استخدم صفحات المدن لمعرفة اتجاه القبلة في مدينتك.', 'Location access was denied. Enable location permission in your browser and try again, or use our city pages to find the Qibla for your city.', 'مقام تک رسائی نہیں ملی۔ براؤزر میں اجازت دے کر دوبارہ کوشش کریں، یا اپنے شہر کا قبلہ شہر کی صفحات سے دیکھیں۔')
             : pick(lang, 'حدث خطأ أثناء تحديد الموقع. حاول مرة أخرى.', 'Something went wrong while locating you. Please try again.', 'مقام معلوم کرنے میں خرابی ہوئی۔ دوبارہ کوشش کریں۔')}
@@ -178,7 +178,7 @@ export default function QiblaIsland({ lang }: Props) {
                       'اس ڈیوائس میں کمپاس سینسر نہیں۔ اوپر دیا گیا زاویہ کسی بھی کمپاس یا میپس ایپ کے ساتھ استعمال کریں: شمال سے اتنے درجے رخ کریں۔')}
                   </p>
                 ) : sensor === 'denied' ? (
-                  <p style={{ margin: 0, fontSize: 13, color: 'var(--gold)' }}>
+                  <p style={{ margin: 0, fontSize: 13, color: 'var(--gold-deep)' }}>
                     {pick(lang, 'تم رفض إذن البوصلة. فعّله من إعدادات المتصفح ثم أعد المحاولة.', 'Compass permission denied. Enable it in browser settings and try again.', 'کمپاس کی اجازت نہیں ملی۔ براؤزر کی ترتیبات سے فعال کر کے دوبارہ کوشش کریں۔')}
                   </p>
                 ) : (
@@ -193,7 +193,7 @@ export default function QiblaIsland({ lang }: Props) {
         </>
       )}
 
-      <p style={{ margin: '18px 0 0', fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.65 }}>
+      <p style={{ margin: '18px 0 0', fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.65 }}>
         {pick(lang,
           'تُحسب الزاوية بدقة فلكية على أقصر مسار (الدائرة العظمى) نحو الكعبة المشرفة (21.4225°، 39.8262°) من الشمال الحقيقي. بوصلة الجهاز تشير إلى الشمال المغناطيسي وقد تنحرف بضع درجات حسب منطقتك — للمعايرة حرّك جوالك على شكل الرقم 8 وابتعد عن المعادن والمغناطيس، ويُستحسن التأكيد بموقع الشمس أو المساجد المجاورة.',
           'The angle is computed astronomically along the great-circle (shortest) path to the Kaaba (21.4225°, 39.8262°) from true north. Device compasses point to magnetic north and may deviate by a few degrees depending on your region — calibrate by moving your phone in a figure-8, keep away from metal and magnets, and confirm with the sun or nearby mosques when possible.',

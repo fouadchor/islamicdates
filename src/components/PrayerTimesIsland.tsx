@@ -4,7 +4,7 @@ import {
   fmtTime, METHODS, PRAYER_KEYS, PRAYER_LABELS,
   type MethodId, type AsrId, type PrayerKey,
 } from '../lib/prayer';
-import { type Lang, toLang, pick, isRTL } from '../lib/data';
+import { type Lang, toLang, pick } from '../lib/data';
 import { nearestCity, samePlace, geoAlreadyGranted } from '../lib/prayer-geo';
 
 interface Props { lang: Lang }
@@ -58,7 +58,6 @@ interface Loc { lat: number; lng: number; zone: string; key?: string; isGeo?: bo
 
 export default function PrayerTimesIsland({ lang }: Props) {
   const ll = toLang(lang);
-  const rtl = isRTL(lang);
   const dateLoc = pick(lang, 'ar', 'en-US', 'ur');
   const gregLoc = pick(lang, 'ar-u-ca-gregory', 'en-US', 'ur-u-ca-gregory');
   const [mounted, setMounted] = useState(false);
@@ -177,13 +176,13 @@ export default function PrayerTimesIsland({ lang }: Props) {
           <div style={{ fontSize: 22, fontWeight: 800, marginTop: 4 }}>{locLabel}</div>
           <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 2 }}>{wd}، {gdate}</div>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: rtl ? 'flex-start' : 'flex-end' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'stretch' }}>
           <button onClick={useMyLocation}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '9px 14px', borderRadius: 11, border: '1px solid var(--accent)', background: 'var(--accent)', color: 'var(--accent-contrast)', fontWeight: 700, fontSize: 13.5 }}>
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 42, padding: '9px 14px', borderRadius: 11, border: '1px solid var(--accent)', background: 'var(--accent)', color: 'var(--accent-contrast)', fontWeight: 700, fontSize: 13.5 }}>
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="10" r="3" /><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11Z" /></svg>
             {geo === 'loading' ? pick(lang, 'جارٍ التحديد…', 'Locating…', 'تعین ہو رہا ہے…') : pick(lang, 'موقعي', 'My location', 'میرا مقام')}
           </button>
-          <select value={loc.key || ''} onChange={e => pickCity(e.target.value)}
+          <select aria-label={pick(lang, 'اختر مدينة', 'Choose a city', 'شہر منتخب کریں')} value={loc.key || ''} onChange={e => pickCity(e.target.value)}
             style={{ padding: '8px 11px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13.5, minWidth: 150 }}>
             <option value="">{pick(lang, 'اختر مدينة', 'Choose a city', 'شہر منتخب کریں')}</option>
             {CITIES.map(c => <option key={c.key} value={c.key}>{pick(lang, c.ar, c.en, c.ur)}</option>)}
@@ -191,14 +190,14 @@ export default function PrayerTimesIsland({ lang }: Props) {
         </div>
       </div>
 
-      {geo === 'denied' && <div style={{ fontSize: 13, color: 'var(--gold)', marginBottom: 14 }}>{pick(lang, 'تعذّر الوصول إلى موقعك. يمكنك اختيار مدينة يدوياً.', 'Location access denied. You can pick a city manually.', 'مقام تک رسائی نہیں ملی۔ آپ دستی طور پر شہر منتخب کر سکتے ہیں۔')}</div>}
+      {geo === 'denied' && <div style={{ fontSize: 13, color: 'var(--gold-deep)', marginBottom: 14 }}>{pick(lang, 'تعذّر الوصول إلى موقعك. يمكنك اختيار مدينة يدوياً.', 'Location access denied. You can pick a city manually.', 'مقام تک رسائی نہیں ملی۔ آپ دستی طور پر شہر منتخب کر سکتے ہیں۔')}</div>}
 
       <div style={{ background: 'var(--accent-soft)', borderRadius: 14, padding: '16px 20px', display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
         <div>
           <div style={{ fontSize: 12.5, color: 'var(--accent)', fontWeight: 700, letterSpacing: '.03em' }}>{pick(lang, 'الصلاة القادمة', 'Next prayer', 'اگلی نماز')}{tomorrow ? pick(lang, ' (غداً)', ' (tomorrow)', ' (کل)') : ''}</div>
           <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--accent)', marginTop: 3 }}>{nextLabel} · {fmtTime(nextH, h12, lang)}</div>
         </div>
-        <div style={{ textAlign: 'center' }}>
+        <div>
           <div style={{ fontSize: 12.5, color: 'var(--accent)', fontWeight: 700 }}>{pick(lang, 'الوقت المتبقي', 'Time remaining', 'باقی وقت')}</div>
           <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--accent)', marginTop: 3, fontVariantNumeric: 'tabular-nums' as any, letterSpacing: '.02em' }}>{countdown}</div>
         </div>
@@ -220,22 +219,22 @@ export default function PrayerTimesIsland({ lang }: Props) {
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginTop: 18, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12, color: 'var(--muted)' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 0, maxWidth: '100%', fontSize: 12.5, color: 'var(--muted)' }}>
           {pick(lang, 'طريقة الحساب', 'Calculation method', 'حساب کا طریقہ')}
-          <select value={method} onChange={e => setMethod(e.target.value as MethodId)} style={{ padding: '8px 11px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13.5 }}>
+          <select value={method} onChange={e => setMethod(e.target.value as MethodId)} style={{ maxWidth: '100%', padding: '8px 11px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13.5 }}>
             {(Object.keys(METHODS) as MethodId[]).map(m => <option key={m} value={m}>{pick(lang, METHODS[m].ar, METHODS[m].en, METHODS[m].ur)}</option>)}
           </select>
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12, color: 'var(--muted)' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 0, maxWidth: '100%', fontSize: 12.5, color: 'var(--muted)' }}>
           {pick(lang, 'مذهب العصر', 'Asr method', 'عصر کا مذہب')}
-          <select value={asr} onChange={e => setAsr(e.target.value as AsrId)} style={{ padding: '8px 11px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13.5 }}>
+          <select value={asr} onChange={e => setAsr(e.target.value as AsrId)} style={{ maxWidth: '100%', padding: '8px 11px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13.5 }}>
             <option value="Standard">{pick(lang, 'الجمهور (شافعي/مالكي/حنبلي)', 'Standard (Shafiʿi/Maliki/Hanbali)', 'جمہور (شافعی/مالکی/حنبلی)')}</option>
             <option value="Hanafi">{pick(lang, 'حنفي', 'Hanafi', 'حنفی')}</option>
           </select>
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12, color: 'var(--muted)' }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 0, maxWidth: '100%', fontSize: 12.5, color: 'var(--muted)' }}>
           {pick(lang, 'صيغة الوقت', 'Time format', 'وقت کی صورت')}
-          <select value={h12 ? '12' : '24'} onChange={e => setH12(e.target.value === '12')} style={{ padding: '8px 11px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13.5 }}>
+          <select value={h12 ? '12' : '24'} onChange={e => setH12(e.target.value === '12')} style={{ maxWidth: '100%', padding: '8px 11px', borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 13.5 }}>
             <option value="12">{pick(lang, '12 ساعة', '12-hour', '12 گھنٹے')}</option>
             <option value="24">{pick(lang, '24 ساعة', '24-hour', '24 گھنٹے')}</option>
           </select>

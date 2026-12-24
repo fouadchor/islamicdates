@@ -60,7 +60,7 @@ export default function AgeIsland({ lang }: Props) {
 
   const card: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', boxShadow: 'var(--shadow)' };
   const inputStyle: React.CSSProperties = { padding: '11px 13px', borderRadius: 11, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 15 };
-  const pillS = (active: boolean): React.CSSProperties => ({ padding: '7px 15px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 13.5, fontWeight: 700, whiteSpace: 'nowrap', background: active ? 'var(--accent)' : 'transparent', color: active ? 'var(--accent-contrast)' : 'var(--muted)', transition: 'all .2s' });
+  const pillS = (active: boolean): React.CSSProperties => ({ minHeight: 40, padding: '7px 15px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 13.5, fontWeight: 700, whiteSpace: 'nowrap', background: active ? 'var(--accent)' : 'transparent', color: active ? 'var(--accent-contrast)' : 'var(--muted)', transition: 'all .2s' });
 
   if (!mounted) return <section style={{ ...card, padding: '24px 26px', minHeight: 300 }} />;
 

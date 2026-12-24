@@ -11,7 +11,17 @@ import Layout from '../layouts/Layout.astro';
   enPath="/en/privacy/"
   urPath="/ur/privacy/"
 >
-  <div style="max-width:780px;margin:40px auto;padding:0 20px;font-family:inherit;line-height:1.8;color:var(--text)">
+  <header class="site-header">
+    <a href="/" class="logo" aria-label="العودة إلى الصفحة الرئيسية">
+      <div class="logo-icon">☾</div>
+      <div>
+        <div class="brand">التقويم الهجري</div>
+        <div class="tagline">سياسة الخصوصية</div>
+      </div>
+    </a>
+  </header>
+
+  <div class="layout"><main><div class="card section-card" style="line-height:1.8">
     <h1 style="font-size:28px;font-weight:800;margin-bottom:8px">سياسة الخصوصية</h1>
     <p style="color:var(--muted);margin-bottom:32px">آخر تحديث: 6 ديسمبر 2026</p>
 
@@ -45,6 +55,6 @@ import Layout from '../layouts/Layout.astro';
     <h2 style="font-size:18px;font-weight:700;margin:28px 0 10px">التواصل</h2>
     <p>لطلب حذف ختمة أو صفحة دعاء أنشأتها، أو لأي استفسار بشأن الخصوصية، تواصل معنا عبر: <a href="mailto:contact@islamicdates.org" style="color:var(--accent)">contact@islamicdates.org</a> أو <a href="/contact/" style="color:var(--accent)">صفحة الاتصال</a>. راجع أيضاً <a href="/terms/" style="color:var(--accent)">شروط الاستخدام</a>.</p>
 
-    <p style="margin-top:40px"><a href="/" style="color:var(--accent)">← العودة للرئيسية</a> · <a href="/en/privacy/" style="color:var(--muted);margin-right:12px">English</a></p>
-  </div>
+    <p style="margin-top:40px"><a href="/" style="color:var(--accent)">→ العودة للرئيسية</a> · <a href="/en/privacy/" style="color:var(--muted);margin-right:12px">English</a></p>
+  </div></main></div>
 </Layout>

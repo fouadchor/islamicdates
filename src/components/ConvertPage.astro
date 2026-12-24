@@ -243,7 +243,7 @@ const t = {
         </div>
       </section>
 
-      <section class="card section-card" style="order:1.5">
+      <section class="card section-card" style="order:2">
         <h2 class="section-h2">{t.ctxTitle}</h2>
 
         <div class="ctx-grid">
@@ -262,7 +262,7 @@ const t = {
             <span class="ctx-label">{t.ctxOcc}</span>
             <p class="ctx-head">{occInfo.name}</p>
             <p class="section-p" style="margin:6px 0 0">{occInfo.what}</p>
-            {occInfo.href && <a href={occInfo.href} class="ctx-link">{t.ctxOccMore} ←</a>}
+            {occInfo.href && <a href={occInfo.href} class="ctx-link">{t.ctxOccMore} <span class="arr">←</span></a>}
           </div>
         )}
 
@@ -271,7 +271,7 @@ const t = {
             <span class="ctx-label">{t.ctxOtd}</span>
             <p class="ctx-head">{otdInfo.title} <span style="font-weight:600;color:var(--muted);font-size:14px">· {otdInfo.year}</span></p>
             <p class="section-p" style="margin:6px 0 0">{otdInfo.summary}</p>
-            <a href={otdInfo.href} class="ctx-link">{t.ctxOtdMore} ←</a>
+            <a href={otdInfo.href} class="ctx-link">{t.ctxOtdMore} <span class="arr">←</span></a>
           </div>
         )}
 
@@ -285,12 +285,12 @@ const t = {
         <div class="ctx-block">
           <span class="ctx-label">{t.ctxMonth}</span>
           <p class="section-p" style="margin:6px 0 0">{monthNote}</p>
-          <a href={monthHref} class="ctx-link">{t.monthLink} ←</a>
+          <a href={monthHref} class="ctx-link">{t.monthLink} <span class="arr">←</span></a>
         </div>
       </section>
 
       {crossYears.length > 1 && (
-        <section class="card section-card" style="order:2">
+        <section class="card section-card" style="order:3">
           <h2 class="section-h2">{t.crossTitle}</h2>
           <div style="margin-top:12px;overflow-x:auto">
             <table style="width:100%;border-collapse:collapse;font-size:14.5px">
@@ -319,7 +319,7 @@ const t = {
         </section>
       )}
 
-      <section class="card section-card" style="order:3">
+      <section class="card section-card" style="order:4">
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px">
           {prevDay ? (
             <a href={convBasePath(hy, hm, prevDay, lang)} style="color:var(--accent);text-decoration:none;font-weight:700;font-size:14px">
@@ -359,7 +359,7 @@ const t = {
     .ctx-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
     .ctx-block.ctx-occ { border-top: none; padding: 14px 16px; margin-top: 16px; border-radius: 12px; background: var(--accent-soft); }
     .ctx-label {
-      display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .05em;
+      display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .05em;
       text-transform: uppercase; color: var(--muted); margin-bottom: 5px;
     }
     .ctx-value { display: block; font-size: 16px; font-weight: 700; }

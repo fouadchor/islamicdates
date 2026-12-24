@@ -130,7 +130,7 @@
   .kp-mfront .num{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     font-weight:700;color:#fff;font-size:15px}
   .kp-mfront .nm{font-weight:700;font-size:16.5px}
-  .kp-mfront .tap{font-size:12px;color:#8aa4ad}
+  .kp-mfront .tap{font-size:12px;color:#55707a}
   .kp-mback{transform:rotateY(180deg);color:#fff;font-size:13.5px;line-height:1.8;text-align:center;font-weight:500}
   .kp-mback .emj{font-size:26px}
 
@@ -195,7 +195,7 @@
     border:2px solid #e2eeea;box-shadow:0 10px 30px rgba(13,148,136,.07)}
   .kp-order-slots{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:24px}
   .kp-slot{height:54px;border-radius:12px;border:2px dashed #cfe2dd;display:flex;
-    align-items:center;justify-content:center;font-weight:700;color:#b3c8c2;
+    align-items:center;justify-content:center;font-weight:700;color:#55736b;
     font-size:13.5px;background:#f7fbfa;padding:4px;text-align:center;transition:all .25s}
   .kp-slot.done{border-style:solid;border-color:transparent;color:#fff;animation:kpPop .35s ease}
   .kp-slot.over{border-color:var(--kp-teal);background:#e6f7f2;transform:scale(1.05)}
@@ -583,18 +583,18 @@
 
   /* ── 2 · Months train ───────────────────────────── */
   var MONTHS = [
-    ['Muharram','🌙','The first month of the Hijri year! It has the day of Ashura, which we fast.','#0d9488'],
-    ['Safar','🐪','Long ago the Arabs travelled in it, so their houses became empty (“tasfar”).','#fb7185'],
-    ['Rabi al-Awwal','💚','The month in which Prophet Muhammad ﷺ was born.','#38bdf8'],
-    ['Rabi al-Thani','🌸','Named after the beautiful spring season of the Arabs.','#a78bfa'],
-    ['Jumada al-Awwal','❄️','Named this way because water used to freeze in it from the cold.','#0d9488'],
-    ['Jumada al-Thani','🧊','The last of the cold months for the Arabs long ago.','#fb7185'],
-    ['Rajab','✨','It held the wondrous journey of Isra and Mi’raj!','#38bdf8'],
-    ['Shaban','🌤️','In it we prepare to welcome the blessed month of Ramadan.','#a78bfa'],
-    ['Ramadan','🌙','The month of fasting! In it the Holy Qur’an was revealed and it holds the Night of Decree.','#0d9488'],
-    ['Shawwal','🎉','It starts with the happy Eid al-Fitr… and the Eid money, of course!','#fb7185'],
-    ['Dhul-Qadah','🕋','In it the pilgrims prepare for the Hajj journey to Mecca.','#38bdf8'],
-    ['Dhul-Hijjah','🐑','The month of Hajj and Eid al-Adha, and its first ten days are blessed.','#a78bfa']
+    ['Muharram','🌙','The first month of the Hijri year! It has the day of Ashura, which we fast.','#0f766e'],
+    ['Safar','🐪','Long ago the Arabs travelled in it, so their houses became empty (“tasfar”).','#be123c'],
+    ['Rabi al-Awwal','💚','The month in which Prophet Muhammad ﷺ was born.','#0369a1'],
+    ['Rabi al-Thani','🌸','Named after the beautiful spring season of the Arabs.','#7c3aed'],
+    ['Jumada al-Awwal','❄️','Named this way because water used to freeze in it from the cold.','#0f766e'],
+    ['Jumada al-Thani','🧊','The last of the cold months for the Arabs long ago.','#be123c'],
+    ['Rajab','✨','It held the wondrous journey of Isra and Mi’raj!','#0369a1'],
+    ['Shaban','🌤️','In it we prepare to welcome the blessed month of Ramadan.','#7c3aed'],
+    ['Ramadan','🌙','The month of fasting! In it the Holy Qur’an was revealed and it holds the Night of Decree.','#0f766e'],
+    ['Shawwal','🎉','It starts with the happy Eid al-Fitr… and the Eid money, of course!','#be123c'],
+    ['Dhul-Qadah','🕋','In it the pilgrims prepare for the Hajj journey to Mecca.','#0369a1'],
+    ['Dhul-Hijjah','🐑','The month of Hajj and Eid al-Adha, and its first ten days are blessed.','#7c3aed']
   ];
   var grid = $('kpMonthsGrid'), flipped = 0;
   MONTHS.forEach(function(m, i){

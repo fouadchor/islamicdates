@@ -64,11 +64,11 @@ const inputStyle: React.CSSProperties = { width: '100%', boxSizing: 'border-box'
 
 function Field({ lbl, val, set, suffix, ph }: { lbl: string; val: string; set: (s: string) => void; suffix?: string; ph?: string }) {
   return (
-    <div style={{ marginBottom: 14 }}>
-      <label style={labelStyle}>{lbl}{suffix ? <span style={{ opacity: .7, fontWeight: 500 }}> · {suffix}</span> : null}</label>
+    <label style={{ display: 'block', marginBottom: 14 }}>
+      <span style={labelStyle}>{lbl}{suffix ? <span style={{ fontWeight: 500 }}> · {suffix}</span> : null}</span>
       <input type="number" inputMode="decimal" min="0" value={val} placeholder={ph ?? '0'}
         onChange={e => set(e.target.value)} style={inputStyle} />
-    </div>
+    </label>
   );
 }
 
@@ -231,9 +231,9 @@ export default function ZakatIsland({ lang }: Props) {
         <h2 style={{ margin: '0 0 4px', fontSize: 17, fontWeight: 700 }}>{t.settings}</h2>
         {priceNote && <p style={{ margin: '0 0 16px', fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.6 }}>{priceNote}</p>}
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
-          <div style={{ marginBottom: 14 }}>
-            <label style={labelStyle}>{t.currency}</label>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 12 }}>
+          <label style={{ display: 'block', marginBottom: 14 }}>
+            <span style={labelStyle}>{t.currency}</span>
             <select value={currency} onChange={e => onCurrency(e.target.value)} style={inputStyle}>
               {(() => {
                 const MAIN = ['USD', 'EUR', 'GBP', 'SAR', 'AED', 'QAR', 'KWD', 'BHD', 'OMR'];
@@ -247,7 +247,7 @@ export default function ZakatIsland({ lang }: Props) {
                 </>);
               })()}
             </select>
-          </div>
+          </label>
           <Field lbl={t.goldG} val={goldPrice} set={setGoldPrice} suffix={currency} />
           <Field lbl={t.silverG} val={silverPrice} set={setSilverPrice} suffix={currency} />
         </div>

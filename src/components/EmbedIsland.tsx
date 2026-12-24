@@ -40,7 +40,7 @@ function palette(dark: boolean) {
     muted: dark ? '#9bb0b8' : '#556e79', // matches --muted in Layout.astro (AA on #e6f4f1)
     border: dark ? 'rgba(255,255,255,.12)' : '#e3eaef',
     soft: dark ? 'rgba(20,184,166,.14)' : '#e6f4f1',
-    accent: '#0d9488',
+    accent: '#0f766e',
   };
 }
 type Pal = ReturnType<typeof palette>;

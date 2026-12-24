@@ -201,7 +201,7 @@ export default function ConverterIsland({ lang, start, converterOnly = false, hi
 
   // ---- Styles ----
   const pillS = (active: boolean): React.CSSProperties => ({
-    padding: '7px 13px', borderRadius: 999, border: 'none', cursor: 'pointer',
+    minHeight: 40, padding: '7px 13px', flex: '1 1 auto', borderRadius: 999, border: 'none', cursor: 'pointer',
     fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap',
     background: active ? 'var(--accent)' : 'transparent',
     color: active ? 'var(--accent-contrast)' : 'var(--muted)',
@@ -250,7 +250,7 @@ export default function ConverterIsland({ lang, start, converterOnly = false, hi
     <section className="card" style={{ padding: '22px 26px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
         <h2 style={{ margin: 0, fontWeight: 700, fontSize: 18 }}>{tab === 'conv' ? t.convTitle : t.ageTitle}</h2>
-        {!converterOnly && <div role="tablist" style={{ display: 'flex', flexWrap: 'wrap', maxWidth: '100%', gap: 3, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 999, padding: 4 }}>
+        {!converterOnly && <div role="tablist" style={{ display: 'flex', flexWrap: 'wrap', maxWidth: '100%', gap: 3, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 22, padding: 4 }}>
           <button role="tab" aria-selected={tab === 'conv'} style={pillS(tab === 'conv')} onClick={() => setTab('conv')}>{t.convTitle}</button>
           <button role="tab" aria-selected={tab === 'age'} style={pillS(tab === 'age')} onClick={() => setTab('age')}>{t.ageTitle}</button>
         </div>}
@@ -258,7 +258,7 @@ export default function ConverterIsland({ lang, start, converterOnly = false, hi
 
       {tab === 'conv' ? (
         <div>
-          <div style={{ display: 'inline-flex', flexWrap: 'wrap', maxWidth: '100%', gap: 3, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 999, padding: 4, marginBottom: 16 }}>
+          <div style={{ display: 'inline-flex', flexWrap: 'wrap', maxWidth: '100%', gap: 3, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 22, padding: 4, marginBottom: 16 }}>
             <button style={pillS(mode === 'g2h')} onClick={() => setMode('g2h')}>{t.g2h}</button>
             <button style={pillS(mode === 'h2g')} onClick={() => setMode('h2g')}>{t.h2g}</button>
           </div>

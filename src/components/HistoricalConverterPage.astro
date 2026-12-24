@@ -131,9 +131,10 @@ const jsonLd = JSON.stringify([
     .hc-table { width:100%; border-collapse:collapse; font-size:14px; }
     .hc-table th, .hc-table td { padding:9px 10px; border-bottom:1px solid var(--border); text-align:start; vertical-align:top; }
     .hc-table thead th { font-size:13px; color:var(--muted); font-weight:600; white-space:nowrap; }
+    @media (max-width: 560px) { .hc-table thead th { white-space:normal; } }
     .hc-table tbody th { font-weight:600; }
     .hc-table td { font-variant-numeric:tabular-nums; }
-    @media (max-width:520px) { .hc-table { font-size:13px; } .hc-table th, .hc-table td { padding:8px 6px; } }
+    @media (max-width:520px) { .hc-table { font-size:13px; } .hc-table th, .hc-table td { padding:8px 4px; } .hc-table thead th { font-size:12px; } }
     .hc-formulas { margin:10px 0; padding-inline-start:20px; font-size:15.5px; font-weight:600; line-height:2; }
     #converter { scroll-margin-top: var(--anchor-offset, 80px); }
   </style>
