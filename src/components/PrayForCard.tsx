@@ -119,9 +119,11 @@ export interface PrayForCardProps {
   newHref: string;
   /** The creator's first visit, straight after creating the page. */
   isNew: boolean;
+  /** The family Ramadan khatma, offered once someone has prayed; null out of season. */
+  ramadan?: { text: string; cta: string; href: string } | null;
 }
 
-export default function PrayForCard({ initial, lang, t, duas, shareUrl, newHref, isNew }: PrayForCardProps) {
+export default function PrayForCard({ initial, lang, t, duas, shareUrl, newHref, isNew, ramadan }: PrayForCardProps) {
   const [p, setP] = useState<PrayView>(initial);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -509,6 +511,13 @@ export default function PrayForCard({ initial, lang, t, duas, shareUrl, newHref,
           </div>
         )}
       </div>
+
+      {ramadan && (mode === 'done' || mode === 'today') && !showCreator && (
+        <p className="pf-ramadan">
+          {ramadan.text}{' '}
+          <a href={ramadan.href} onClick={() => track('prayfor_ramadan', { kind, lang })}>{ramadan.cta}</a>
+        </p>
+      )}
 
       {mode !== 'done' && !showCreator && (
         <div className="pf-share">

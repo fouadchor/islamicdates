@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { allowCreate, cleanTitle, createKhatma, HOLD_DEFAULT } from '../../../lib/khatma';
+import { ramadanYear } from '../../../lib/khatma-ramadan';
 import { body, clientIp, db, fail, json, sameOrigin } from './_shared';
 
 export const prerender = false;
@@ -24,7 +25,13 @@ export const POST: APIRoute = async (ctx) => {
   // per locale; every khatma page renders in the language of whoever opens it.
   const lang = ['ar', 'en', 'ur'].includes(String(b.lang)) ? String(b.lang) : 'ar';
 
-  const { slug, adminKey } = await createKhatma(database, { title, lang, holdHours });
+  const { slug, adminKey } = await createKhatma(database, {
+    title,
+    lang,
+    holdHours,
+    // The year is the server's to decide, not the form's.
+    ramadanYear: b.plan === 'ramadan' ? ramadanYear() : undefined,
+  });
   const base = lang === 'en' ? '/en/khatma/' : lang === 'ur' ? '/ur/khatma/' : '/khatma/';
   return json({ ok: true, slug, adminKey, url: `${base}${slug}/` }, 201);
 };

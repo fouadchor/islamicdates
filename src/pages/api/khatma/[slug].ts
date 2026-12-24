@@ -6,10 +6,12 @@ import {
   getKhatma,
   getParts,
   PARTS,
+  planOf,
   releasePart,
   summarise,
   validSlug,
 } from '../../../lib/khatma';
+import { confirmOpensAt } from '../../../lib/khatma-ramadan';
 import { body, db, fail, json, sameOrigin } from './_shared';
 
 export const prerender = false;
@@ -62,10 +64,13 @@ export const POST: APIRoute = async (ctx) => {
       ok = await claimPart(database, k, n, cleanName(b.name), t);
       if (!ok) return fail('taken', 409);
       break;
-    case 'complete':
+    case 'complete': {
+      const plan = planOf(k);
+      if (plan && Date.now() < confirmOpensAt(plan)) return fail('too_early', 409);
       ok = await completePart(database, k, n, t);
       if (!ok) return fail('cannot_confirm', 409);
       break;
+    }
     case 'release':
       ok = await releasePart(database, k, n, t);
       if (!ok) return fail('cannot_release', 409);

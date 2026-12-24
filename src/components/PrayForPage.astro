@@ -11,6 +11,8 @@ import { pick, type Lang } from '../lib/data';
 import { newPageHref, prayT } from '../lib/pray-for-i18n';
 import { isLiving } from '../lib/pray-for';
 import { renderDuas } from '../lib/pray-for-duas';
+import { ramadanPlan, ramadanSeason, ramadanYear } from '../lib/khatma-ramadan';
+import { ramadanT } from '../lib/khatma-ramadan-i18n';
 import type { PrayLoaded } from '../lib/pray-for-load';
 
 // Loaded — and the status set — by the route file, because Astro streams.
@@ -28,6 +30,11 @@ const duas = view ? renderDuas(view.kind, view.gender, lang, view.name) : [];
 const hope = view ? isLiving(view.kind) : false;
 // «Create another» stays behind the same door: a page for someone ill never
 // leads to the page for the deceased, and the reverse.
+// After praying, and only in the run-up to Ramadan and during it: a family khatma.
+// The wording is the same on every page and never mentions the person — this is a
+// reading for the readers themselves, not one dedicated to anyone.
+const ramT = ramadanSeason() ? ramadanT(lang, ramadanPlan(ramadanYear())) : null;
+const ramadan = ramT ? { text: ramT.afterPrayer, cta: ramT.afterPrayerCta, href: ramT.base } : null;
 const newHref = view ? newPageHref(lang, view.kind) : T.base;
 
 // One pre-rendered preview card per language and kind (scripts/gen-pray-for-og.mjs);
@@ -68,7 +75,7 @@ const ogImage = view ? `https://islamicdates.org/og/pray-for/${lang}-${view.kind
 
           <section class="card pf-body">
             <PrayForCard initial={view} lang={lang} t={copy.card} duas={duas}
-                         shareUrl={canonical} newHref={newHref} isNew={isNew} client:load />
+                         shareUrl={canonical} newHref={newHref} isNew={isNew} ramadan={ramadan} client:load />
           </section>
 
           <section class="card pf-reminder">
@@ -112,6 +119,8 @@ const ogImage = view ? `https://islamicdates.org/og/pray-for/${lang}-${view.kind
   <style is:global>
     .pf-wrap { max-width: 700px; margin: 0 auto; padding: 22px 16px 120px; }
     .pf-wrap > main { gap: 18px; }
+    .pf-ramadan { margin: 18px 0 0; padding: 13px 15px; border-radius: 14px; border: 1px solid var(--border); font-size: 14.5px; line-height: 1.9; color: var(--muted); text-align: center; }
+    .pf-ramadan a { color: var(--accent-strong); font-weight: 700; }
 
     /* ── Hero: the person, before anything else ─────────────────────────── */
     .pf-hero {

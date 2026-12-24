@@ -12,6 +12,9 @@ import {
   imsakCityIsIndexable,
 } from '../lib/imsakiyah';
 
+import { ramadanPlan } from '../lib/khatma-ramadan';
+import { ramadanKhatmaPath, ramadanT } from '../lib/khatma-ramadan-i18n';
+
 interface Props { lang: Lang; country: PtCountry; city: PtCity }
 const { lang, country, city } = Astro.props;
 
@@ -31,6 +34,7 @@ const rangeText = `${fmtG(ims.start)} – ${fmtG(ims.end)} ${ims.end.getUTCFullY
 const canonical = `https://islamicdates.org${imsakCityPath(country.slug, city.slug, lang)}`;
 const nearby = citiesOfCountry(country.code).filter(c => c.slug !== city.slug).slice(0, 12);
 
+const khatmaLink = ramadanT(lang, ramadanPlan(hy)).linkLong;
 const t = {
   h1: pick(lang,
     `إمساكية رمضان ${hy} هـ في ${cityName}`,
@@ -262,6 +266,7 @@ const shareText = pick(lang,
         <h3 style="margin:0 0 12px;font-size:15.5px;font-weight:700">{t.toolsT}</h3>
         <div style="display:flex;flex-direction:column;gap:10px;font-size:14.5px">
           <a href={cityPath(country.slug, city.slug, lang)} style="color:var(--accent);text-decoration:none">{t.prayerLink}</a>
+          <a href={ramadanKhatmaPath(lang)} data-ga="imsakiyah_khatma" style="color:var(--accent);text-decoration:none">{khatmaLink}</a>
           <a href={pick(lang, '/fasting/', '/en/fasting/', '/ur/fasting/')} style="color:var(--accent);text-decoration:none">{t.fastingLink}</a>
           <a href={pick(lang, '/zakat/', '/en/zakat/', '/ur/zakat/')} style="color:var(--accent);text-decoration:none">{t.zakatLink}</a>
           <a href={imsakBase(lang)} style="color:var(--accent);text-decoration:none">{t.allCities}</a>

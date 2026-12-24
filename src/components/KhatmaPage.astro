@@ -4,6 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import KhatmaGrid from './KhatmaGrid';
 import { pick, type Lang } from '../lib/data';
 import { khatmaT } from '../lib/khatma-i18n';
+import { ramadanT } from '../lib/khatma-ramadan-i18n';
 import type { Loaded } from '../lib/khatma-load';
 
 // The data is loaded — and the response status set — by the page that renders
@@ -13,6 +14,7 @@ interface Props { lang: Lang; loaded: Loaded }
 const { lang, loaded } = Astro.props;
 const { slug, view, problem } = loaded;
 const t = khatmaT(lang);
+const ram = view?.ramadan ? ramadanT(lang, view.ramadan) : null;
 
 const isNew = Astro.url.searchParams.get('new') === '1';
 const canonical = `https://islamicdates.org${t.base}${slug}/`;
@@ -36,7 +38,7 @@ const ogImageAlt = view ? t.ogAlt(view.title, view.done) : undefined;
         <div class="logo-icon">☾</div>
         <div>
           <div class="brand">{pick(lang, 'التقويم الهجري', 'Hijri Calendar', 'ہجری کیلنڈر')}</div>
-          <div class="tagline">{t.tagline}</div>
+          <div class="tagline">{ram?.tagline ?? t.tagline}</div>
         </div>
       </a>
       <a href={t.base} class="home-btn">
@@ -52,17 +54,17 @@ const ogImageAlt = view ? t.ogAlt(view.title, view.done) : undefined;
         <>
           {isNew && (
             <section class="card section-card kh-new-note" style="order:0;display:none" data-kh-new={slug}>
-              <p><strong>{t.newNoteLead}</strong> {t.newNote}</p>
+              <p><strong>{t.newNoteLead}</strong> {ram?.newNote ?? t.newNote}</p>
             </section>
           )}
 
           <section class="card section-card" style="order:1">
             <h1 class="section-h2" style="font-size:24px">{view.title}</h1>
-            <p class="section-p" style="margin-top:8px">{t.pageIntro}</p>
+            <p class="section-p" style="margin-top:8px">{ram?.pageIntro ?? t.pageIntro}</p>
           </section>
 
           <section class="card section-card" style="order:2">
-            <KhatmaGrid initial={view} lang={lang} t={t.grid} holdLabel={t.holdText(view.holdHours)} base={t.base}
+            <KhatmaGrid initial={view} lang={lang} t={t.grid} holdLabel={t.holdText(view.holdHours)} base={ram?.base ?? t.base} ram={ram?.grid}
                         shareUrl={canonical} client:load />
           </section>
 
@@ -180,6 +182,18 @@ const ogImageAlt = view ? t.ogAlt(view.title, view.done) : undefined;
     .kh-mine { border-color:var(--gold); background:var(--gold-soft); }
     .kh-mine .kh-n, .kh-mine .kh-tag { color:var(--gold-deep); }
 
+    /* Ramadan khatma: each juz carries its day, and today's stands out. */
+    .kh-date { font-size:13px; font-weight:700; color:var(--gold-deep); }
+    .kh-ram-now { margin:0 0 14px; padding:12px 14px; border-radius:12px; background:var(--gold-soft); color:var(--gold-deep); font-size:14.5px; line-height:1.8; }
+    .kh-today { box-shadow:0 0 0 2px var(--gold); }
+    .kh-mine-note .kh-remind { margin-top:8px; }
+    .kh-remind {
+      font:inherit; font-size:13px; font-weight:700; line-height:1.35; padding:8px 12px; border-radius:10px;
+      display:inline-flex; align-items:center; justify-content:center; text-align:center;
+      background:var(--surface); color:var(--gold-deep); border:1px solid var(--gold); text-decoration:none;
+    }
+    .kh-actions .kh-later { margin:0; font-size:12.5px; line-height:1.6; color:var(--gold-deep); text-align:center; }
+
     .kh-actions { display:flex; flex-direction:column; gap:6px; padding:0 10px 10px; }
     .kh-actions button, .kh-read {
       font:inherit; font-size:13px; font-weight:700; line-height:1.35; padding:8px 10px; border-radius:10px; border:0;
@@ -224,7 +238,7 @@ const ogImageAlt = view ? t.ogAlt(view.title, view.done) : undefined;
     .kh-share-row svg { flex:0 0 auto; }
     /* Phones and tablets: every button a finger can hit comfortably (44px). */
     @media (pointer:coarse) {
-      .kh-actions button, .kh-read, .kh-wa, .kh-share-row button, .kh-sheet-actions button { min-height:44px; }
+      .kh-actions button, .kh-read, .kh-remind, .kh-wa, .kh-share-row button, .kh-sheet-actions button { min-height:44px; }
     }
     @media (max-width:480px) {
       .kh-grid { grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); }

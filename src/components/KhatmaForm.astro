@@ -1,0 +1,113 @@
+---
+// نموذج إنشاء الختمة — للختمة العادية ولختمة رمضان.
+import type { Lang } from '../lib/data';
+import { HOLD_HOURS, HOLD_DEFAULT, TITLE_MAX } from '../lib/khatma';
+import { khatmaT } from '../lib/khatma-i18n';
+import type { RamadanT } from '../lib/khatma-ramadan-i18n';
+
+interface Props { lang: Lang; ramadan?: RamadanT }
+const { lang, ramadan } = Astro.props;
+const t = khatmaT(lang);
+const submit = ramadan?.submit ?? t.submit;
+---
+<form id="kh-new" class="kh-form" novalidate data-base={t.base} data-plan={ramadan ? 'ramadan' : undefined}>
+  <label for="kh-title">{t.titleLabel}</label>
+  <input id="kh-title" name="title" type="text" maxlength={TITLE_MAX} required
+         placeholder={t.titlePh} value={ramadan?.defaultTitle} autocomplete="off" />
+
+  {ramadan ? (
+    <p class="kh-form-hint">{ramadan.formHint}</p>
+  ) : (
+    <>
+      <label for="kh-hold">{t.holdLabel}</label>
+      <select id="kh-hold" name="holdHours">
+        {HOLD_HOURS.map(h => (
+          <option value={h} selected={h === HOLD_DEFAULT}>{t.holdText(h)}</option>
+        ))}
+      </select>
+      <p class="kh-form-hint">{t.holdHint}</p>
+    </>
+  )}
+
+  <button type="submit" class="kh-submit" data-idle={submit} data-busy={t.submitting}>{submit}</button>
+  <p class="kh-form-err" id="kh-err" role="alert" hidden data-empty={t.grid.err.empty_title}
+     data-generic={t.grid.err.generic} data-network={t.grid.err.network} data-rate={t.grid.err.rate}></p>
+</form>
+
+<style is:global>
+  .kh-form { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+  .kh-form label { font-size:14px; font-weight:600; color:var(--text); margin-top:6px; }
+  .kh-form input, .kh-form select {
+    font:inherit; padding:11px 13px; border:1px solid var(--border); border-radius:12px;
+    background:var(--surface); color:var(--text); width:100%;
+  }
+  .kh-form input:focus-visible, .kh-form select:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .kh-form-hint { font-size:13.5px; color:var(--muted); line-height:1.75; margin:2px 0 0; }
+  .kh-form-err { font-size:14px; color:#b42318; margin:4px 0 0; }
+  .kh-submit {
+    font:inherit; font-weight:700; margin-top:12px; padding:12px 18px; border:0; border-radius:12px;
+    background:var(--accent); color:var(--accent-contrast); cursor:pointer; align-self:flex-start;
+  }
+  .kh-submit:hover { background:var(--accent-strong); }
+  .kh-submit[disabled] { opacity:.6; cursor:progress; }
+</style>
+
+<script>
+  const form = document.getElementById('kh-new');
+  const err = document.getElementById('kh-err');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button[type=submit]');
+    const title = (document.getElementById('kh-title')).value.trim();
+    // The Ramadan form has no hold to choose: each juz has its own day.
+    const hold = document.getElementById('kh-hold');
+    const holdHours = hold ? Number(hold.value) : undefined;
+    const plan = form.dataset.plan || 'open';
+    err.hidden = true;
+    if (!title) {
+      err.textContent = err.dataset.empty;
+      err.hidden = false;
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = btn.dataset.busy;
+    try {
+      const r = await fetch('/api/khatma/create', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ title, holdHours, plan, lang: document.documentElement.lang }),
+      });
+      const j = await r.json();
+      if (j && j.ok) {
+        // The admin key is the creator's only proof of ownership, and it is
+        // deliberately never mailed anywhere — it rides in the URL once and is
+        // kept in this browser.
+        try { localStorage.setItem('idk.khatma.admin.' + j.slug, j.adminKey); } catch (_) {}
+        // The page navigates away immediately, which can cut off an event
+        // still sitting in gtag's queue. Wait for GA to confirm the hit (or
+        // 700 ms, whichever comes first — an ad blocker means no confirmation
+        // ever arrives) before leaving.
+        var dest = form.dataset.base + j.slug + '/?new=1';
+        var gone = false;
+        var go = function () { if (!gone) { gone = true; location.href = dest; } };
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'khatma_create', {
+            hold_hours: holdHours, plan: plan, lang: document.documentElement.lang,
+            transport_type: 'beacon', event_callback: go, event_timeout: 700,
+          });
+        }
+        setTimeout(go, 750);
+        return;
+      }
+      // Say why when we know: the hourly creation limit is the one a real
+      // visitor can hit (several groups, one evening), and "try shortly" helps.
+      err.textContent = (j && j.code === 'rate' && err.dataset.rate) || err.dataset.generic;
+      err.hidden = false;
+    } catch (_) {
+      err.textContent = err.dataset.network;
+      err.hidden = false;
+    }
+    btn.disabled = false;
+    btn.textContent = btn.dataset.idle;
+  });
+</script>
