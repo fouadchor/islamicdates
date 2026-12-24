@@ -225,3 +225,22 @@ test('tool pages open with their title; the 404 page is ad-free, unindexed and t
     for (let n = 1; n <= 400; n++) assert.equal(inline(n), daysLeftAr(n));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('occasion tables keep their columns when an ad lands inside a row', () => {
+  // Google's Auto ads insert slots between table cells. The rows must be grids
+  // that keep cells on the first line and push anything else below them.
+  for (const locale of locales) {
+    const text = html(`${locale}ramadan-2027/`);
+    const tables = [...text.matchAll(/<table\b[^>]*>[\s\S]*?<\/table>/g)].map(m => m[0]);
+    assert.equal(tables.length, 3, locale);
+    for (const table of tables) {
+      assert.match(table, /^<table class="occ-table" role="table"/);
+      for (const [, row] of table.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)) {
+        assert.equal([...row.matchAll(/<t[hd]\b/g)].length, 3); // the grid declares three columns
+        assert.equal([...row.matchAll(/<t[hd]\b[^>]*\brole="/g)].length, 3);
+      }
+    }
+  }
+  const css = readdirSync('dist/_astro').filter(f => f.endsWith('.css')).map(f => read(join('_astro', f))).join('\n') + html('ramadan-2027/');
+  assert.match(css, /\.occ-table tr\s*>\s*:not\(th,\s*td\)\s*\{[^}]*grid-row:\s*2/);
+});

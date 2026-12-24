@@ -412,22 +412,22 @@ const t = {
         <section class="card section-card" style="order:1">
           <h2 class="section-h2">{extras.keyDatesTitle}</h2>
           <div style="overflow-x:auto;margin-top:12px">
-            <table style="width:100%;border-collapse:collapse;font-size:14.5px">
-              <thead>
-                <tr style="text-align:start;color:var(--muted)">
-                  <th scope="col" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_milestone}</th>
-                  <th scope="col" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_greg}</th>
-                  <th scope="col" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_hijri}</th>
+            <table class="occ-table" role="table" style="width:100%;border-collapse:collapse;font-size:14.5px">
+              <thead role="rowgroup">
+                <tr role="row" style="text-align:start;color:var(--muted)">
+                  <th scope="col" role="columnheader" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_milestone}</th>
+                  <th scope="col" role="columnheader" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_greg}</th>
+                  <th scope="col" role="columnheader" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_hijri}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {extras.keyDates.map(k => (
-                  <tr>
-                    <th scope="row" style="text-align:start;padding:9px 10px;border-bottom:1px solid var(--border);font-weight:700">
+                  <tr role="row">
+                    <th scope="row" role="rowheader" style="text-align:start;padding:9px 10px;border-bottom:1px solid var(--border);font-weight:700">
                       {k.href ? <a href={k.href} style="color:var(--accent);text-decoration:none">{k.label}</a> : k.label}
                     </th>
-                    <td style="padding:9px 10px;border-bottom:1px solid var(--border)">{k.when}</td>
-                    <td style="padding:9px 10px;border-bottom:1px solid var(--border);color:var(--muted)">{k.hijri}</td>
+                    <td role="cell" style="padding:9px 10px;border-bottom:1px solid var(--border)">{k.when}</td>
+                    <td role="cell" style="padding:9px 10px;border-bottom:1px solid var(--border);color:var(--muted)">{k.hijri}</td>
                   </tr>
                 ))}
               </tbody>
@@ -467,20 +467,20 @@ const t = {
         <section class="card section-card" style="order:3">
           <h2 id="dates-by-country" class="section-h2" style="scroll-margin-top:var(--anchor-offset)">{t.countriesTitle}</h2>
           <div style="overflow-x:auto;margin-top:12px">
-            <table style="width:100%;border-collapse:collapse;font-size:14.5px">
-              <thead>
-                <tr style="text-align:start;color:var(--muted)">
-                  <th style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_country}</th>
-                  <th style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_expected}</th>
-                  <th style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{showBy ? t.th_by : t.th_holiday}</th>
+            <table class="occ-table" role="table" style="width:100%;border-collapse:collapse;font-size:14.5px">
+              <thead role="rowgroup">
+                <tr role="row" style="text-align:start;color:var(--muted)">
+                  <th scope="col" role="columnheader" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_country}</th>
+                  <th scope="col" role="columnheader" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_expected}</th>
+                  <th scope="col" role="columnheader" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{showBy ? t.th_by : t.th_holiday}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {countryRows.map(r => (
-                  <tr>
-                    <td style="padding:8px 10px;border-bottom:1px solid var(--border);font-weight:700">{r.name}</td>
-                    <td style="padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap">{r.when}{r.sighting ? ' *' : ''}</td>
-                    <td style="padding:8px 10px;border-bottom:1px solid var(--border);color:var(--muted)">{showBy ? r.by : (r.holiday ? t.yesTxt : t.noTxt)}</td>
+                  <tr role="row">
+                    <th scope="row" role="rowheader" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:700">{r.name}</th>
+                    <td role="cell" style="padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap">{r.when}{r.sighting ? ' *' : ''}</td>
+                    <td role="cell" style="padding:8px 10px;border-bottom:1px solid var(--border);color:var(--muted)">{showBy ? r.by : (r.holiday ? t.yesTxt : t.noTxt)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -505,22 +505,22 @@ const t = {
       <section class="card section-card" style="order:4">
         <h2 class="section-h2">{t.yearsTitle}</h2>
         <div style="overflow-x:auto;margin-top:12px">
-          <table style="width:100%;border-collapse:collapse;font-size:14.5px">
-            <thead>
-              <tr style="text-align:start;color:var(--muted)">
-                <th style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_year}</th>
-                <th style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_greg}</th>
-                <th style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_hijri}</th>
+          <table class="occ-table" role="table" style="width:100%;border-collapse:collapse;font-size:14.5px">
+            <thead role="rowgroup">
+              <tr role="row" style="text-align:start;color:var(--muted)">
+                <th scope="col" role="columnheader" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_year}</th>
+                <th scope="col" role="columnheader" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_greg}</th>
+                <th scope="col" role="columnheader" style="text-align:start;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600">{t.th_hijri}</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {yearRows.map(r => (
-                <tr style={r.current ? 'background:var(--accent-soft)' : ''}>
-                  <td style="padding:8px 10px;border-bottom:1px solid var(--border);font-weight:700">
+                <tr role="row" style={r.current ? 'background:var(--accent-soft)' : ''}>
+                  <td role="cell" style="padding:8px 10px;border-bottom:1px solid var(--border);font-weight:700">
                     {r.current ? <span>{r.year}</span> : <a href={r.href} style="color:var(--accent);text-decoration:none">{r.year}</a>}
                   </td>
-                  <td style="padding:8px 10px;border-bottom:1px solid var(--border)">{when(r.date, true)}</td>
-                  <td style="padding:8px 10px;border-bottom:1px solid var(--border);color:var(--muted)">{slug === 'ramadan' && monthLink(r.hy)
+                  <td role="cell" style="padding:8px 10px;border-bottom:1px solid var(--border)">{when(r.date, true)}</td>
+                  <td role="cell" style="padding:8px 10px;border-bottom:1px solid var(--border);color:var(--muted)">{slug === 'ramadan' && monthLink(r.hy)
                     ? <a href={monthLink(r.hy)}>{fmtH(r.hy, occ.hm, occ.hd, lang)}</a>
                     : fmtH(r.hy, occ.hm, occ.hd, lang)}</td>
                 </tr>
@@ -560,6 +560,24 @@ const t = {
       )}
     </aside>
   </div>
+
+  {/* Google's Auto ads place slots between the cells of a table row (seen live on
+      /ramadan-2027/ and /en/eid-al-adha-2027/, 24 Dec 2026: up to 600px tall). In
+      a normal table that slot becomes an extra column, so every later cell of the
+      row sits under the wrong heading. Here the rows are grids sharing the table's
+      columns: the cells keep the first line in source order, and whatever else
+      lands in a row takes a full-width line of its own beneath them. The ads are
+      neither hidden nor moved. The ARIA roles restore what display:grid removes. */}
+  <style is:global>
+    @supports (grid-template-columns: subgrid) {
+      .occ-table { display:grid; grid-template-columns:repeat(3, auto); }
+      .occ-table > thead, .occ-table > tbody { display:contents; }
+      .occ-table tr { display:grid; grid-column:1 / -1; grid-template-columns:subgrid; }
+      .occ-table tr > th, .occ-table tr > td { grid-row:1; align-content:center; }
+      .occ-table tr > :not(th, td) { grid-row:2; grid-column:1 / -1; contain:inline-size; }
+      .occ-table > tbody > :not(tr) { grid-column:1 / -1; contain:inline-size; }
+    }
+  </style>
 
   <footer class="site-footer">
     {t.footer}
